@@ -1,0 +1,9 @@
+.DS_Store
+**/.idea/
+*.iml
+**/target/
+**/node_modules/
+.env
+.env.*
+!.env.example
+*.log

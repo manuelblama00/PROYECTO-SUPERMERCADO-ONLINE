@@ -165,4 +165,8 @@ Se decidió desarrollar con una base MySQL local por integrante. Se añadieron `
 
 El `.gitignore` de la raíz excluye configuración de IntelliJ, archivos `.env`, compilaciones y otros archivos locales. El repositorio abarcará toda la carpeta del proyecto, no solamente `backend`, para compartir también SQL, guía y futuro frontend.
 
-Estado: archivos preparados; publicación en GitHub y acceso de los compañeros pendientes. La configuración de ejecución de IntelliJ fue completada por el usuario, pero todavía no se ha recibido el resultado de arranque.
+Estado: repositorio local creado en la rama `main`, primer commit `e8535bf` («Configuracion inicial del proyecto») y publicación mediante GitHub Desktop confirmada por la interfaz. Repositorio privado: `https://github.com/manuelblama00/PROYECTO-SUPERMERCADO-ONLINE`. El remoto local se llama `origin`.
+
+Secuencia aprendida: `git init -b main` inicia el historial; `git status` consulta cambios; `git add .` prepara archivos; `git diff --cached --stat` resume lo preparado; `git commit` guarda una versión local. Publicar sube el historial a GitHub. GitHub Desktop y la terminal operan sobre el mismo repositorio. El aviso LF/CRLF de `mvnw.cmd` corresponde a los saltos de línea del ejecutable de Windows.
+
+Pendiente: invitar a los compañeros, que acepten y clonen el repositorio. La configuración de ejecución de IntelliJ fue completada por el usuario, pero todavía no se ha recibido el resultado de arranque. Esta actualización de la guía necesitará un nuevo commit y una subida para aparecer en GitHub.

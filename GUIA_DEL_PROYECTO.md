@@ -123,7 +123,7 @@ Importante para el equipo: IntelliJ utiliza ahora su Maven incluido, pero el wra
 
 ## 5. Próximo paso: conectar Spring Boot con MySQL
 
-Estado: configuración del archivo completada. Se añadieron la URL de conexión y las referencias a variables de entorno en `application.properties`. Todavía no se han configurado las credenciales en IntelliJ ni verificado el arranque del backend o una consulta JDBC.
+Estado: archivo configurado, arranque confirmado mediante captura de IntelliJ (Java 21.0.10 y Tomcat en el puerto 8080) y consulta JDBC confirmada por el usuario mediante el endpoint de estado.
 
 Configuración implementada:
 
@@ -137,12 +137,48 @@ spring.datasource.password=${DB_PASSWORD}
 
 En la configuración de ejecución de IntelliJ se establecerán `DB_USER` y `DB_PASSWORD`. La contraseña no se guardará en el código ni en esta guía. Se propuso `root` para la primera comprobación; posteriormente crearemos un usuario propio de la aplicación.
 
-Comprobaciones pendientes:
+Comprobaciones:
 
-1. Arrancar `BackendApplication` con Java 21 y observar `Started BackendApplication`.
-2. Ejecutar una consulta real contra MySQL: el mensaje de arranque por sí solo no demuestra que se haya consultado la base.
+1. Arranque de `BackendApplication` con Java 21 confirmado.
+2. Consulta real confirmada: `/api/estado/bd` devolvió `{"baseDeDatos":"conectada","estado":"OK"}`.
+
+### Comprobación JDBC implementada
+
+Se añadieron `dao/ConexionDao.java` y `controller/EstadoController.java` dentro del paquete `com.supermercado.backend`.
+
+Flujo: navegador → `GET /api/estado/bd` → controlador → DAO → MySQL. El DAO recibe un `DataSource` configurado por Spring y ejecuta `SELECT 1` con `PreparedStatement`. La consulta no modifica datos. El bloque try-with-resources cierra automáticamente resultado, consulta y conexión (devolviéndola al pool).
+
+El controlador devuelve HTTP 200 con `{"estado":"OK","baseDeDatos":"conectada"}` si la consulta funciona, o HTTP 503 con un mensaje genérico si no está disponible. No devuelve detalles internos del error. Esta comprobación técnica no contiene reglas de negocio; los futuros CRUD incorporarán una capa de servicios.
+
+Verificación realizada por el usuario: reinició la aplicación y abrió `http://localhost:8080/api/estado/bd`, obteniendo la respuesta correcta. Esto verifica que la aplicación compiló y ejecutó la consulta con las credenciales configuradas.
+
+### Primera tabla: producto
+
+Se añadió a `database/schema.sql` la tabla `producto`. Creación confirmada mediante capturas de `SHOW TABLES` y `DESCRIBE`: aparecen sus siete columnas. Incluye identificador autoincremental, nombre (incluida la variedad), marca, contenido por envase, unidad (`g`, `ml` o `ud`), número de envases y EAN opcional y único. El EAN es texto para conservar posibles ceros iniciales. BIGINT es un entero de 64 bits, equivalente a long en Java; AUTO_INCREMENT genera el identificador y PRIMARY KEY lo hace único y no nulo.
+
+Normalización de formatos: 1 litro se registra como 1000 ml; 1 kg como 1000 g. Un pack de seis botellas de un litro tiene contenido 1000, unidad ml y unidades_pack 6. Las restricciones CHECK impiden contenidos y tamaños de pack no positivos y unidades no admitidas. DECIMAL representa cantidades con precisión decimal.
+
+El precio no pertenece a esta tabla: un mismo producto puede tener distintos precios según supermercado y fecha. Esos datos se modelarán por separado. No se han introducido productos ficticios.
+
+Para comprobar la creación: ejecutar el script actualizado completo y después `SHOW TABLES FROM supermercado_inteligente;` y `DESCRIBE supermercado_inteligente.producto;`. `IF NOT EXISTS` permite repetir la creación sin borrar tablas; no modifica la estructura de una tabla ya existente.
 
 ## 6. Siguientes hitos
+
+### Consulta de productos implementada
+
+Se implementó `GET /api/productos`, la primera operación de lectura del CRUD. Después se añadió `POST /api/productos` para crear. Modificar, eliminar y consultar por identificador todavía están pendientes.
+
+| Componente | Responsabilidad |
+| --- | --- |
+| `model/Producto.java` | Record Java con los siete campos del producto. BigDecimal representa contenido sin los errores de aproximación de los tipos de coma flotante. |
+| `controller/ProductoController.java` | Recibe GET y devuelve la lista como JSON. |
+| `service/ProductoService.java` | Punto de entrada a la lógica de negocio; por ahora delega la lectura al DAO. |
+| `dao/ProductoDao.java` | Consulta MySQL con JDBC y PreparedStatement y transforma cada fila en Producto. |
+| `controller/ApiExceptionHandler.java` | Gestiona SQLException centralmente: responde 503 sin detalles internos y registra únicamente SQLState y código del error. |
+
+Flujo: navegador → controlador → servicio → DAO → MySQL → lista de productos → JSON. Spring inyecta las dependencias mediante los constructores. `@RestController`, `@Service` y `@Repository` identifican sus funciones. El DAO cierra automáticamente todos los recursos con try-with-resources. La consulta está ordenada por id y no modifica datos; se devolverá `[]` cuando la tabla esté vacía. No se usan datos simulados.
+
+Verificación: compilación correcta con Java 21 y Maven 3.9.11 disponible localmente (`BUILD SUCCESS`). No se ejecutó el test de contexto que requiere configuración de MySQL. Pendiente: reiniciar en IntelliJ con las credenciales privadas y abrir `http://localhost:8080/api/productos` para verificar la respuesta contra la base real.
 
 1. Diseñar tablas y relaciones, con script SQL y E/R.
 2. Crear el primer modelo, DAO JDBC, servicio y controlador.
@@ -154,6 +190,25 @@ Comprobaciones pendientes:
 8. Verificar el recorrido completo, documentar y ensayar la defensa.
 
 ## 7. Cómo estudiar y mantener esta guía
+
+### Conceptos Java y JDBC explicados
+
+- `record`: tipo de clase para representar datos. Genera constructor, métodos de lectura (por ejemplo `nombre()`, sin prefijo get), equals, hashCode y toString. Sus componentes no se pueden reasignar y no tiene setters. Esto no impide actualizar una fila SQL: se puede construir otro objeto con los nuevos valores.
+- `DataSource`: interfaz que proporciona conexiones. Spring configura su implementación con la URL y las credenciales e inyecta el objeto en el constructor del DAO. Habitualmente las conexiones se gestionan con un pool; al cerrarlas vuelven al pool.
+- `ResultSet`: resultado JDBC de una consulta. En nuestro código aparece como `var resultado = consulta.executeQuery()`: Java deduce el tipo ResultSet al compilar. El cursor comienza antes de la primera fila; `next()` avanza y devuelve false al terminar. Los métodos getLong, getString o getBigDecimal leen las columnas de la fila actual.
+- `var`: inferencia del tipo de una variable local, no un tipo dinámico.
+
+### Creación de productos implementada
+
+Endpoint: `POST /api/productos`. Recibe JSON, lo valida y devuelve HTTP 201 con el producto y su identificador generado. No se han insertado datos de ejemplo.
+
+Nuevo archivo: `dto/CrearProductoRequest.java`. Un DTO es el objeto de datos de entrada de la API: no incluye id, porque MySQL lo genera. Su constructor elimina espacios exteriores y convierte EAN vacío en null. `@Valid` activa las restricciones: nombre y marca obligatorios y con longitud máxima, contenido positivo compatible con DECIMAL(10,3), unidad g/ml/ud y número de envases positivo. El EAN es opcional; si se facilita, se comprueba su formato de 8 o 13 dígitos (no su dígito de control).
+
+Flujo: controlador → servicio (convierte entrada a Producto) → DAO. El INSERT utiliza seis marcadores `?` y métodos setString/setBigDecimal/setInt: los datos no se concatenan al SQL. `executeUpdate()` ejecuta la inserción y `getGeneratedKeys()` obtiene el id AUTO_INCREMENT. Se cierran conexión, consulta y resultado con try-with-resources.
+
+Errores centralizados: 400 para datos inválidos o JSON incorrecto, 409 para EAN duplicado (restricción UNIQUE de MySQL) y 503 para otros fallos SQL. Una lista vacía sigue siendo una respuesta válida de GET.
+
+Pendiente de verificación funcional: reiniciar IntelliJ y probar con Postman un producto real del catálogo recogido por el equipo. POST necesita cuerpo JSON; escribir la URL en el navegador solo ejecuta GET. Comprobar después que GET devuelve el registro y que sigue existiendo tras reiniciar. Probar también una unidad no admitida o contenido negativo (400) y un EAN ya registrado (409). No compartir credenciales en capturas ni insertar ejemplos ficticios en el catálogo.
 
 Para cada funcionalidad añadiremos: objetivo, archivos o componentes implicados, flujo de datos, comprobación realizada y errores relevantes con su solución.
 
@@ -169,4 +224,4 @@ Estado: repositorio local creado en la rama `main`, primer commit `e8535bf` («C
 
 Secuencia aprendida: `git init -b main` inicia el historial; `git status` consulta cambios; `git add .` prepara archivos; `git diff --cached --stat` resume lo preparado; `git commit` guarda una versión local. Publicar sube el historial a GitHub. GitHub Desktop y la terminal operan sobre el mismo repositorio. El aviso LF/CRLF de `mvnw.cmd` corresponde a los saltos de línea del ejecutable de Windows.
 
-Pendiente: invitar a los compañeros, que acepten y clonen el repositorio. La configuración de ejecución de IntelliJ fue completada por el usuario, pero todavía no se ha recibido el resultado de arranque. Esta actualización de la guía necesitará un nuevo commit y una subida para aparecer en GitHub.
+El usuario confirmó el push de la actualización de la guía. Pendiente de confirmar: invitaciones y clonación por los compañeros. Posteriormente se verificaron arranque y conexión JDBC. Los nuevos cambios de código, SQL y documentación necesitan su propio commit y push.

@@ -1,12 +1,12 @@
 # Supermercado inteligente
 
-Proyecto intermodular de 2.º de DAM. En desarrollo: todavía no se ha verificado el arranque del backend ni una consulta JDBC.
+Proyecto intermodular de 2.º de DAM. Arranque del backend y consulta JDBC a MySQL confirmados en el Mac del equipo mediante `GET /api/estado/bd`.
 
 ## Preparar cada equipo
 
 1. Clonar el repositorio.
 2. Instalar Java 21, IntelliJ IDEA y MySQL Server. Workbench permite administrar la base de datos.
-3. Ejecutar `database/schema.sql` en el MySQL local. Por ahora crea la base, sin tablas.
+3. Ejecutar `database/schema.sql` en el MySQL local. Crea la base y la primera tabla, `producto`.
 4. Abrir la carpeta `backend` en IntelliJ como proyecto Maven.
 5. Seleccionar Java 21 como SDK del proyecto, nivel del lenguaje sin Preview y JDK de importación y ejecución de Maven.
 6. Si la importación falla con `ArtifactHandlerManager`, seleccionar el Maven 3 incluido en IntelliJ («Bundled (Maven 3)») y recargar los proyectos Maven. El wrapper apunta actualmente a Maven 3.10.0; su funcionamiento por terminal y en Windows está pendiente de comprobar.

@@ -1,0 +1,42 @@
+package com.supermercado.backend.controller;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+    private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    @ExceptionHandler(SQLException.class)
+    public ResponseEntity<Map<String, String>> gestionarErrorSql(SQLException excepcion) {
+        if (excepcion.getErrorCode() == 1062) {
+            return ResponseEntity.status(409).body(Map.of("mensaje", "Ya existe un producto con ese EAN."));
+        }
+        log.error("Error de acceso a datos (SQLState: {}, código: {})",
+                excepcion.getSQLState(), excepcion.getErrorCode());
+        return ResponseEntity.status(503).body(Map.of(
+                "mensaje", "No se pudo acceder a los datos. Inténtalo de nuevo más tarde."));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> gestionarValidacion(MethodArgumentNotValidException excepcion) {
+        var errores = excepcion.getBindingResult().getFieldErrors().stream()
+                .map(error -> Map.of("campo", error.getField(),
+                        "mensaje", error.getDefaultMessage() == null ? "Valor incorrecto" : error.getDefaultMessage()))
+                .toList();
+        return ResponseEntity.badRequest().body(Map.of("mensaje", "Revisa los datos del producto.", "errores", errores));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> gestionarJsonIncorrecto() {
+        return ResponseEntity.badRequest().body(Map.of("mensaje", "El cuerpo JSON o los tipos de datos no son válidos."));
+    }
+}

@@ -1,0 +1,84 @@
+.catalogo__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espacio-2) var(--espacio-4);
+    margin-bottom: var(--espacio-6);
+}
+
+.catalogo__cabecera h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-primario);
+}
+
+.catalogo__total {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-texto-suave);
+}
+
+/* Rejilla responsive: tantas columnas como quepan, de al menos 240 px.
+   En el móvil queda una sola columna sin necesidad de media queries. */
+.catalogo__rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--espacio-5);
+}
+
+.catalogo__aviso {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-3);
+    padding: var(--espacio-8) var(--espacio-5);
+    text-align: center;
+    color: var(--color-texto-suave);
+    background: var(--color-superficie);
+    border: 1px dashed var(--color-borde);
+    border-radius: var(--radio);
+}
+
+.catalogo__aviso p {
+    margin: 0;
+}
+
+.catalogo__aviso-titulo {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-texto);
+}
+
+.catalogo__aviso--error {
+    border-style: solid;
+    border-color: var(--color-error-borde);
+    background: var(--color-error-fondo);
+}
+
+.catalogo__aviso--error .catalogo__aviso-titulo {
+    color: var(--color-error);
+}
+
+.catalogo__spinner {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--color-borde);
+    border-top-color: var(--color-primario);
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .catalogo__spinner {
+        animation-duration: 2.4s;
+    }
+}

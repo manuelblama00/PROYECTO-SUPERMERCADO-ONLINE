@@ -1,0 +1,47 @@
+.tarjeta-producto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    padding: var(--espacio-5);
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra-suave);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.tarjeta-producto:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-primario-claro);
+    box-shadow: var(--sombra-elevada);
+}
+
+.tarjeta-producto__marca {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-producto__nombre {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-texto);
+}
+
+/* margin-top: auto empuja la etiqueta al fondo de la tarjeta,
+   así todas quedan alineadas aunque el nombre ocupe varias líneas. */
+.tarjeta-producto__formato {
+    align-self: flex-start;
+    margin: auto 0 0;
+    padding: var(--espacio-1) var(--espacio-3);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-acento-texto);
+    background: var(--color-acento-fondo);
+    border-radius: 999px;
+}

@@ -1,6 +1,6 @@
 # Guía de estudio y seguimiento: supermercado inteligente
 
-Última actualización: 6 de noviembre de 2026.
+Última actualización: 7 de noviembre de 2026.
 
 Este documento recoge de forma resumida las decisiones, los pasos realizados, su finalidad y las comprobaciones. Se actualizará durante el desarrollo. Los pasos propuestos no se marcarán como completados hasta verificarlos. No se incluirán contraseñas ni claves privadas.
 
@@ -178,7 +178,7 @@ Se implementó `GET /api/productos`, la primera operación de lectura del CRUD. 
 
 Flujo: navegador → controlador → servicio → DAO → MySQL → lista de productos → JSON. Spring inyecta las dependencias mediante los constructores. `@RestController`, `@Service` y `@Repository` identifican sus funciones. El DAO cierra automáticamente todos los recursos con try-with-resources. La consulta está ordenada por id y no modifica datos; se devolverá `[]` cuando la tabla esté vacía. No se usan datos simulados.
 
-Verificación: compilación correcta con Java 21 y Maven 3.9.11 disponible localmente (`BUILD SUCCESS`). No se ejecutó el test de contexto que requiere configuración de MySQL. Pendiente: reiniciar en IntelliJ con las credenciales privadas y abrir `http://localhost:8080/api/productos` para verificar la respuesta contra la base real.
+El código compiló con Java 21 y Maven 3.9.11 (`BUILD SUCCESS`). El 7 de noviembre, Manuel confirmó que `GET /api/productos` devolvió en la lista el producto real dado de alta en MySQL.
 
 1. Diseñar tablas y relaciones, con script SQL y E/R.
 2. Crear el primer modelo, DAO JDBC, servicio y controlador.
@@ -208,7 +208,11 @@ Flujo: controlador → servicio (convierte entrada a Producto) → DAO. El INSER
 
 Errores centralizados: 400 para datos inválidos o JSON incorrecto, 409 para EAN duplicado (restricción UNIQUE de MySQL) y 503 para otros fallos SQL. Una lista vacía sigue siendo una respuesta válida de GET.
 
-Pendiente de verificación funcional: reiniciar IntelliJ y probar con Postman un producto real del catálogo recogido por el equipo. POST necesita cuerpo JSON; escribir la URL en el navegador solo ejecuta GET. Comprobar después que GET devuelve el registro y que sigue existiendo tras reiniciar. Probar también una unidad no admitida o contenido negativo (400) y un EAN ya registrado (409). No compartir credenciales en capturas ni insertar ejemplos ficticios en el catálogo.
+El 7 de noviembre se probó `POST /api/productos` desde Postman con un bote de Nocilla original de 360 g. La API respondió `201 Created` y devolvió el producto con el identificador `1` generado por MySQL. Después se comprobó que `GET /api/productos` incluía el mismo registro.
+
+El 7 de noviembre, Manuel repitió el `POST /api/productos` con `contenido: -1`. La API devolvió `400 Bad Request`. El `GET /api/productos` posterior devolvió solo la Nocilla original, lo que confirmó que la petición inválida no creó otro producto.
+
+Queda por comprobar que el producto sigue disponible tras reiniciar y que un EAN duplicado devuelve `409`.
 
 Para cada funcionalidad añadiremos: objetivo, archivos o componentes implicados, flujo de datos, comprobación realizada y errores relevantes con su solución.
 
@@ -225,3 +229,9 @@ Estado: repositorio local creado en la rama `main`, primer commit `e8535bf` («C
 Secuencia aprendida: `git init -b main` inicia el historial; `git status` consulta cambios; `git add .` prepara archivos; `git diff --cached --stat` resume lo preparado; `git commit` guarda una versión local. Publicar sube el historial a GitHub. GitHub Desktop y la terminal operan sobre el mismo repositorio. El aviso LF/CRLF de `mvnw.cmd` corresponde a los saltos de línea del ejecutable de Windows.
 
 El usuario confirmó el push de la actualización de la guía. Pendiente de confirmar: invitaciones y clonación por los compañeros. Posteriormente se verificaron arranque y conexión JDBC. Los nuevos cambios de código, SQL y documentación necesitan su propio commit y push.
+
+### Acceso de React a la API durante el desarrollo
+
+Se incorporó la configuración CORS aportada por el compañero 3 en `config/CorsConfig.java`. Spring permite por defecto que React en `http://localhost:5173` lea respuestas de las rutas `/api/**` en el backend del puerto 8080. Los puertos distintos constituyen orígenes distintos. La variable `FRONTEND_URL` permite indicar otro origen si cambia el puerto del frontend. Para verificar la integración, reiniciar Spring Boot y comprobar que el catálogo carga desde React.
+
+El 7 de noviembre, Manuel probó el catálogo desde una copia de trabajo separada de la rama `frontend/catalogo` (commit `332201a`). Arrancó Vite en esa copia y utilizó el backend del proyecto original y su MySQL local. El navegador mostró un producto en el catálogo, la Nocilla original de 360 g que se había creado con Postman. La prueba confirmó el recorrido completo de alta en MySQL y consulta desde React.

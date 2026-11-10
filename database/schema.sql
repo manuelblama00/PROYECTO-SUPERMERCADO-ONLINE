@@ -20,3 +20,22 @@ CREATE TABLE IF NOT EXISTS producto (
     CONSTRAINT chk_producto_pack CHECK (unidades_pack > 0),
     CONSTRAINT chk_producto_unidad CHECK (unidad_medida IN ('g', 'ml', 'ud'))
 );
+
+CREATE TABLE IF NOT EXISTS tienda (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS precio_producto (
+   id BIGINT AUTO_INCREMENT PRIMARY KEY,
+   producto_id BIGINT NOT NULL,
+   tienda_id BIGINT NOT NULL,
+   precio DECIMAL(8,2) NOT NULL,
+    fecha_consulta DATE NOT NULL,
+    codigo_postal CHAR(5) NOT NULL,
+    fuente_url VARCHAR(500) NOT NULL,
+    CONSTRAINT fk_precio_producto FOREIGN KEY (producto_id) REFERENCES producto(id),
+    CONSTRAINT fk_precio_tienda FOREIGN KEY (tienda_id) REFERENCES tienda(id),
+    CONSTRAINT chk_precio_positivo CHECK (precio > 0),
+    CONSTRAINT uq_observacion UNIQUE (producto_id, tienda_id, fecha_consulta, codigo_postal)
+);

@@ -1,6 +1,6 @@
 # Guía de estudio y seguimiento: supermercado inteligente
 
-Última actualización: 7 de noviembre de 2026.
+Última actualización: 10 de noviembre de 2026.
 
 Este documento recoge de forma resumida las decisiones, los pasos realizados, su finalidad y las comprobaciones. Se actualizará durante el desarrollo. Los pasos propuestos no se marcarán como completados hasta verificarlos. No se incluirán contraseñas ni claves privadas.
 
@@ -235,3 +235,90 @@ El usuario confirmó el push de la actualización de la guía. Pendiente de conf
 Se incorporó la configuración CORS aportada por el compañero 3 en `config/CorsConfig.java`. Spring permite por defecto que React en `http://localhost:5173` lea respuestas de las rutas `/api/**` en el backend del puerto 8080. Los puertos distintos constituyen orígenes distintos. La variable `FRONTEND_URL` permite indicar otro origen si cambia el puerto del frontend. Para verificar la integración, reiniciar Spring Boot y comprobar que el catálogo carga desde React.
 
 El 7 de noviembre, Manuel probó el catálogo desde una copia de trabajo separada de la rama `frontend/catalogo` (commit `332201a`). Arrancó Vite en esa copia y utilizó el backend del proyecto original y su MySQL local. El navegador mostró un producto en el catálogo, la Nocilla original de 360 g que se había creado con Postman. La prueba confirmó el recorrido completo de alta en MySQL y consulta desde React.
+
+## 9. Tiendas y precios en MySQL (hito del 10 de noviembre)
+
+Objetivo: preparar en MySQL los precios de la Nocilla original de 360 g en Mercadona y DIA, para que se puedan consultar después desde la API. Trabajo en la rama `database/precios`, creada con `git checkout -b database/precios`.
+
+### Tablas nuevas
+
+Se añadieron a `database/schema.sql`, después de `producto`, con `CREATE TABLE IF NOT EXISTS`:
+
+| Tabla | Columnas y restricciones |
+|---|---|
+| `tienda` | `id` (BIGINT, AUTO_INCREMENT, clave primaria) y `nombre` (VARCHAR(100), NOT NULL, UNIQUE). Para este hito, cada tienda representa una cadena online. |
+| `precio_producto` | `id`, `producto_id` y `tienda_id` (claves foráneas a `producto.id` y `tienda.id`), `precio` DECIMAL(8,2) con `CHECK (precio > 0)`, `fecha_consulta` DATE, `codigo_postal` CHAR(5) y `fuente_url` VARCHAR(500). Todas NOT NULL. |
+
+Además, `UNIQUE (producto_id, tienda_id, fecha_consulta, codigo_postal)` evita guardar dos veces la misma observación del mismo día.
+
+Comprobación realizada: tras ejecutar `schema.sql` desde IntelliJ, `SHOW TABLES` mostró `precio_producto`, `producto` y `tienda`.
+
+Conceptos:
+- **Clave foránea (`FOREIGN KEY`)**: obliga a que `producto_id` y `tienda_id` apunten a filas que existen. Por eso `precio_producto` va después de `producto` y `tienda` en el script.
+- **`CHECK (precio > 0)`**: MySQL rechaza precios cero o negativos. Solo se aplica desde MySQL 8.0.16.
+- **`UNIQUE` compuesto**: la combinación de las cuatro columnas no puede repetirse, aunque cada columna por separado sí pueda.
+- **`DECIMAL(8,2)`**: precio exacto con dos decimales. No se usan `float` ni `double`, que aproximan.
+
+### Datos de prueba
+
+Archivo nuevo: `database/datos_prueba_precios.sql`. Contiene las dos observaciones de la Nocilla original de 360 g, consultadas el 06/11/2026 para el código postal 41010:
+
+| Tienda | Precio | Enlace |
+|---|---|---|
+| Mercadona | 2.95 | `https://tienda.mercadona.es/product/16264/crema-cacao-con-avellanas-nocilla-original-bote` |
+| DIA | 3.99 | `https://www.dia.es/chocolates-y-golosinas/cremas-de-cacao-y-de-untar/p/101751` |
+
+En SQL los importes llevan punto decimal (`2.95`, `3.99`) y la fecha se escribe `2026-11-06`.
+
+Decisiones sobre las fuentes:
+- Los enlaces proceden del PDF `POSIBLES_PRODUCTOS.pdf`. Al saltar de línea, el PDF cortaba las URL y se perdía algún guion; se repusieron y deben abrirse en el navegador para confirmar que llevan a la Nocilla. Lo que identifica cada producto es el número final (`16264` en Mercadona y `101751` en DIA).
+- El enlace de DIA incluía parámetros de seguimiento (`_gl`, `gclid`...) que se eliminaron, porque no forman parte de la dirección del producto.
+- Se mantiene el supuesto acordado: los precios online se consideran iguales a los físicos para este proyecto. Es un supuesto, no una coincidencia verificada.
+
+Cómo está escrito el script:
+- `INSERT IGNORE INTO tienda ...` crea Mercadona y DIA y no falla si ya existen, gracias al `UNIQUE` del nombre.
+- Cada precio usa `INSERT INTO precio_producto ... SELECT ... FROM producto JOIN tienda ...`: el producto se busca por nombre, marca y formato (`nombre`, `marca`, `contenido = 360`, `unidad_medida = 'g'`, `unidades_pack = 1`). No se escribe ningún `id` a mano, porque cada integrante tiene un `id` distinto en su MySQL local.
+- `ON DUPLICATE KEY UPDATE` hace el script repetible: si la observación ya existe, actualiza el precio y la fuente en vez de duplicarla. Tras ejecutarlo dos veces debe seguir habiendo 2 filas.
+- Si el producto no existe, el `SELECT` no devuelve filas, no se inserta nada y tampoco aparece ningún error.
+
+### Incidencias y cómo se resolvieron
+
+1. **La consulta de verificación devolvió 0 filas.** `SELECT ... WHERE marca LIKE '%Nocilla%'` también devolvió 0: la Nocilla no existía en el MySQL local de este equipo. En la guía consta el alta con Postman, pero cada integrante tiene su propia base, así que hubo que crearla otra vez con `POST /api/productos`.
+2. **El `POST` devolvió 503.** El backend estaba en marcha, pero no conectaba con MySQL. El registro mostró `SQLState: 28000, código: 1045`, que significa acceso denegado: el usuario o la contraseña no llegaban a la aplicación.
+3. **Causa:** la configuración de ejecución de `BackendApplication` no tenía `DB_USER` ni `DB_PASSWORD`. No se comparten por el repositorio (el README indica dejar desmarcado «Store as project file»), así que cada copia debe configurarlas. En IntelliJ el campo no se ve por defecto: se activa en **Modify options → Environment variables**.
+4. **Solución:** se añadieron las variables y se reinició la aplicación (se leen solo al arrancar). Después de reiniciar, el endpoint de estado y el `POST` respondieron correctamente.
+
+Los datos del `POST` fueron: `nombre` «Crema de cacao con avellanas original», `marca` «Nocilla», `contenido` 360, `unidadMedida` «g», `unidadesPack` 1 y sin EAN (opcional, y el PDF no lo incluye).
+
+### Cómo se ejecutan los scripts sin cliente `mysql`
+
+El comando `mysql` no estaba en el PATH de Windows. En su lugar se usó la conexión del panel **Database** de IntelliJ: con el archivo `.sql` abierto, **Ctrl+Shift+F10** lo ejecuta contra `supermercado_inteligente@localhost`, y las consultas sueltas se lanzan desde una **Query Console** con **Ctrl+Enter**.
+
+### Consulta de verificación
+
+```sql
+USE supermercado_inteligente;
+SELECT t.nombre, pp.precio, pp.fecha_consulta, pp.codigo_postal
+FROM precio_producto pp
+JOIN tienda t ON t.id = pp.tienda_id
+JOIN producto p ON p.id = pp.producto_id
+WHERE p.nombre = 'Crema de cacao con avellanas original'
+  AND p.marca = 'Nocilla' AND p.contenido = 360
+  AND p.unidad_medida = 'g' AND p.unidades_pack = 1
+ORDER BY pp.precio;
+```
+
+Resultado esperado: Mercadona 2.95 y DIA 3.99, ambos con fecha 2026-11-06 y código postal 41010.
+
+### Estado
+
+Confirmado el 10 de noviembre:
+- Rama `database/precios` creada.
+- `schema.sql` con las tablas `tienda` y `precio_producto` ejecutado (`SHOW TABLES` muestra `precio_producto`, `producto` y `tienda`).
+- `datos_prueba_precios.sql` creado con las URL del PDF y ejecutado.
+- Nocilla dada de alta en el MySQL local mediante `POST /api/productos` tras corregir las credenciales; la búsqueda por marca encuentra una sola ficha.
+- La consulta de verificación devuelve las dos filas esperadas: Mercadona 2.95 y DIA 3.99, con fecha 2026-11-06 y código postal 41010. Al repetir el script el total sigue siendo 2 filas en `precio_producto`.
+- Los dos enlaces de la hoja de fuentes se abren y llevan a la Nocilla.
+- Commit y push de la rama `database/precios` con `database/schema.sql` y `database/datos_prueba_precios.sql`. Se evita `git add .` para no subir configuración local de `.idea`.
+
+Entregado a Manuel: la hoja con las fuentes (`Fuentes_precios_Nocilla.xlsx`: tienda, precio, fecha, código postal y enlace de cada observación) y la captura de la consulta con las dos filas.

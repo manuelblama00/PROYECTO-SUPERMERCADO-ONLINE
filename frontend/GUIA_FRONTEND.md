@@ -1,6 +1,6 @@
 # Guía del frontend: pantalla de catálogo
 
-Última actualización: 7 de noviembre de 2026.
+Última actualización: 10 de noviembre de 2026.
 
 Esta guía recoge las decisiones, los archivos, el flujo de datos y los conceptos del frontend, para poder explicarlo y modificarlo en la defensa. Sigue el mismo formato que `GUIA_DEL_PROYECTO.md`.
 
@@ -189,7 +189,78 @@ git push -u origin frontend/catalogo
 
 Después, en GitHub se puede abrir un *pull request* de `frontend/catalogo` hacia `main` para que el equipo lo revise antes de unirlo.
 
-## 9. Preguntas probables en la defensa
+## 9. Hito del martes 10 de noviembre: precios por supermercado
+
+### Qué se añadió
+
+Cada tarjeta tiene un botón **Ver precios** que abre, dentro de la propia tarjeta, una fila por supermercado con el importe y la fecha de consulta. El botón pasa a **Ocultar precios** para cerrarla. Solo puede haber una ficha abierta: al abrir otra, la anterior se cierra.
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `src/api/precios.js` | `obtenerPrecios(productoId)`. Con `USAR_MUESTRA = true` devuelve la muestra; con `false` hace el `fetch` a la API. |
+| `src/api/muestraPrecios.js` | **La muestra temporal** (Mercadona 2,95 € y DIA 3,99 €) y el id del producto al que se aplica. |
+| `src/components/PreciosProducto.jsx` | Sección de precios con sus estados: cargando, lista, vacía y error. |
+| `src/components/TarjetaProducto.jsx` | Botón Ver/Ocultar precios y la sección cuando está abierta. |
+| `src/pages/Catalogo.jsx` | Guarda qué tarjeta está abierta (`productoAbiertoId`). |
+| `src/utils/formato.js` | `formatearPrecio` (euros) y `formatearFecha` (dd/mm/aaaa). |
+
+### Dónde está la muestra y cómo cambiar a la API
+
+- La muestra está en **`src/api/muestraPrecios.js`**. Se aplica al producto cuyo id sea `ID_PRODUCTO_MUESTRA` (por defecto, 1). Los demás productos responden `[]`, igual que hará la API con un producto sin precios. Si en vuestro MySQL la Nocilla tiene otro id, cámbialo; se consulta con `SELECT id, nombre FROM producto;`.
+- Para usar la API real, en **`src/api/precios.js`** cambia `const USAR_MUESTRA = true;` por `false`. No hay que tocar nada más: la URL ya es `http://localhost:8080/api/productos/{id}/precios`, con el id de la tarjeta.
+
+### Cómo responde cada caso
+
+| Respuesta de la API | `respuesta.ok` | Se muestra |
+| --- | --- | --- |
+| Petición en curso | — | Cargando precios... |
+| 200 con lista | sí | Una fila por supermercado |
+| 200 con `[]` | sí | Todavía no hay precios para este producto |
+| 404 (producto inexistente) | no → se lanza un error | No se pudieron cargar los precios |
+| 503, servidor caído o CORS | no / excepción de `fetch` | No se pudieron cargar los precios |
+
+### Una sola ficha abierta: «levantar el estado»
+
+Si cada tarjeta tuviera su propio `useState` para saber si está abierta, ninguna sabría que otra se ha abierto. Por eso el estado se **sube** al componente padre, `Catalogo`, que guarda un único valor: el id abierto (`null` si no hay ninguno). Cada tarjeta recibe por props si está abierta (`abierta`) y la función para avisar al padre (`onAlternarPrecios`). Es el mismo patrón que el total del carrito de los ejercicios de clase: el padre guarda el dato y los hijos lo piden mediante una función.
+
+```js
+function alternarPrecios(productoId) {
+    if (productoAbiertoId === productoId) {
+        setProductoAbiertoId(null);          // estaba abierta → se cierra
+    } else {
+        setProductoAbiertoId(productoId);    // se abre esta y se cierra la anterior
+    }
+}
+```
+
+### Por qué nunca se mezclan los precios de dos productos
+
+`PreciosProducto` solo se pinta en la tarjeta abierta (`{abierta && <PreciosProducto ... />}`). Al cerrarla o abrir otra, React **desmonta** el componente y su estado (`precios`, `cargando`, `error`) desaparece. La tarjeta nueva monta un componente nuevo que empieza desde cero, con «Cargando precios...». Si una respuesta antigua llega tarde, va a un componente que ya no existe y React la descarta.
+
+### `Intl.NumberFormat`
+
+```js
+const formatoEuros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+formatoEuros.format(2.95);   // "2,95 €"
+```
+
+`Intl` es la API de internacionalización que trae JavaScript. Con el locale `es-ES` usa la coma decimal y pone el símbolo detrás con un espacio. El formateador se crea una sola vez, fuera de la función, y se reutiliza.
+
+### La fecha
+
+`"2026-11-06"` se trocea con `split("-")` y se recompone como `06/11/2026`. No se usa `new Date("2026-11-06")`, porque JavaScript interpreta esa fecha en UTC y, en zonas horarias por detrás de UTC, mostraría el día anterior.
+
+### Accesibilidad del botón
+
+`aria-expanded` indica a los lectores de pantalla si la sección está abierta, y `aria-controls` dice qué sección abre el botón (`precios-{id}`).
+
+### Comprobaciones realizadas
+
+- Con la muestra: Ver precios muestra «Cargando precios...» y luego Mercadona 2,95 € y DIA 3,99 €, ambos con fecha 06/11/2026. Otro producto muestra «Todavía no hay precios para este producto». Ocultar precios cierra la sección. Al abrir otra tarjeta, la anterior se cierra.
+- Con `USAR_MUESTRA = false` y una API de prueba: lista, `[]` y 404 muestran lo esperado. Al cambiar rápido de tarjeta solo queda abierta la última, con sus propios precios.
+- **Pendiente (jueves):** probar con los precios de MySQL a través de Spring Boot.
+
+## 10. Preguntas probables en la defensa
 
 - **¿Cómo llega un producto de MySQL a la pantalla?** Sección 4.
 - **¿Por qué la URL funciona en el navegador y `fetch` no?** CORS, sección 6.
@@ -198,3 +269,6 @@ Después, en GitHub se puede abrir un *pull request* de `frontend/catalogo` haci
 - **¿Por qué el formato no coincide con lo guardado en la base?** La base guarda valores normalizados; `formato.js` solo cambia la presentación.
 - **Cambia el color principal.** Variable `--color-primario` en `src/index.css`.
 - **Añade la marca o el EAN a la tarjeta.** En `TarjetaProducto.jsx`, con `producto.ean`.
+- **¿Cómo consigues que solo haya una ficha abierta?** El estado sube a `Catalogo`, sección 9.
+- **¿Qué pasa si la API devuelve 404?** `respuesta.ok` es falso, se lanza un error y se muestra «No se pudieron cargar los precios».
+- **Conecta los precios con la API.** `USAR_MUESTRA = false` en `src/api/precios.js`.

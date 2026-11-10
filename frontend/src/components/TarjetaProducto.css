@@ -33,15 +33,46 @@
     color: var(--color-texto);
 }
 
-/* margin-top: auto empuja la etiqueta al fondo de la tarjeta,
-   así todas quedan alineadas aunque el nombre ocupe varias líneas. */
+.tarjeta-producto--abierta,
+.tarjeta-producto--abierta:hover {
+    transform: none;
+    border-color: var(--color-primario-claro);
+    box-shadow: var(--sombra-elevada);
+}
+
 .tarjeta-producto__formato {
     align-self: flex-start;
-    margin: auto 0 0;
+    margin: 0;
     padding: var(--espacio-1) var(--espacio-3);
     font-size: 0.875rem;
     font-weight: 700;
     color: var(--color-acento-texto);
     background: var(--color-acento-fondo);
     border-radius: 999px;
+}
+
+.tarjeta-producto__boton {
+    margin-top: var(--espacio-2);
+    padding: var(--espacio-2) var(--espacio-4);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-primario);
+    background: transparent;
+    border: 1.5px solid var(--color-primario);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tarjeta-producto__boton:hover,
+.tarjeta-producto--abierta .tarjeta-producto__boton {
+    color: var(--color-sobre-primario);
+    background: var(--color-primario);
+}
+
+/* Marca visible al navegar con el teclado (tecla Tab). */
+.tarjeta-producto__boton:focus-visible {
+    outline: 3px solid var(--color-acento);
+    outline-offset: 2px;
 }

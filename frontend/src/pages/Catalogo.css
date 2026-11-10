@@ -27,6 +27,9 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: var(--espacio-5);
+    /* start: al abrir los precios de una tarjeta, solo crece esa tarjeta
+       y no se estiran las demás de su misma fila. */
+    align-items: start;
 }
 
 .catalogo__aviso {

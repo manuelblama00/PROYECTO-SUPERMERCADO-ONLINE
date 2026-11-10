@@ -21,6 +21,24 @@ export function formatearContenido(contenido, unidadMedida) {
     return `${formatearNumero(cantidad)} ${unidadMedida}`;
 }
 
+// Se crea una sola vez y se reutiliza: 2.95 → "2,95 €".
+const formatoEuros = new Intl.NumberFormat("es-ES", {
+    style: "currency",
+    currency: "EUR",
+});
+
+export function formatearPrecio(precio) {
+    return formatoEuros.format(precio);
+}
+
+// "2026-11-06" → "06/11/2026". Se trocea el texto en vez de usar new Date(),
+// porque new Date("2026-11-06") se interpreta en UTC y en algunas zonas
+// horarias mostraría el día anterior.
+export function formatearFecha(fechaIso) {
+    const [anio, mes, dia] = fechaIso.split("-");
+    return `${dia}/${mes}/${anio}`;
+}
+
 export function formatearFormato(producto) {
     const contenido = formatearContenido(producto.contenido, producto.unidadMedida);
 

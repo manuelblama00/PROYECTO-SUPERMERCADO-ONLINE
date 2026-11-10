@@ -60,6 +60,20 @@ src/
 | Lista vacía (`[]`) | Todavía no hay productos en el catálogo. |
 | Error (servidor caído, 503, CORS) | No se pudo cargar el catálogo. |
 
+## Precios por supermercado
+
+Cada tarjeta tiene **Ver precios** / **Ocultar precios** (una sola ficha abierta a la vez).
+
+- Ahora se usa una **muestra** en `src/api/muestraPrecios.js` (Nocilla 360 g, producto con id `ID_PRODUCTO_MUESTRA`).
+- Para usar la API (`GET /api/productos/{id}/precios`), cambia `USAR_MUESTRA` a `false` en `src/api/precios.js`.
+
+| Situación | Se muestra |
+| --- | --- |
+| Petición en curso | Cargando precios... |
+| Lista con precios | Una fila por supermercado: importe en euros y fecha |
+| Lista vacía (`[]`) | Todavía no hay precios para este producto |
+| Error (404, 503, servidor caído) | No se pudieron cargar los precios |
+
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |

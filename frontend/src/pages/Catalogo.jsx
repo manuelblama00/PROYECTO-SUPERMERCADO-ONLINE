@@ -7,6 +7,17 @@ function Catalogo() {
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(false);
+    // id del producto con los precios abiertos; null si no hay ninguno.
+    // Vive aquí y no en cada tarjeta para que solo pueda haber una abierta.
+    const [productoAbiertoId, setProductoAbiertoId] = useState(null);
+
+    function alternarPrecios(productoId) {
+        if (productoAbiertoId === productoId) {
+            setProductoAbiertoId(null);
+        } else {
+            setProductoAbiertoId(productoId);
+        }
+    }
 
     // [] → la petición se lanza una sola vez, al montar la pantalla.
     // useEffect no admite una función async directamente, por eso se declara
@@ -59,7 +70,12 @@ function Catalogo() {
         return (
             <div className="catalogo__rejilla">
                 {productos.map(producto => (
-                    <TarjetaProducto key={producto.id} producto={producto} />
+                    <TarjetaProducto
+                        key={producto.id}
+                        producto={producto}
+                        abierta={producto.id === productoAbiertoId}
+                        onAlternarPrecios={alternarPrecios}
+                    />
                 ))}
             </div>
         );

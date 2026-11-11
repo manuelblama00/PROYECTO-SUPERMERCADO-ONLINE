@@ -1,6 +1,6 @@
 # Guía de estudio y seguimiento: supermercado inteligente
 
-Última actualización: 7 de noviembre de 2026.
+Última actualización: 11 de noviembre de 2026.
 
 Este documento recoge de forma resumida las decisiones, los pasos realizados, su finalidad y las comprobaciones. Se actualizará durante el desarrollo. Los pasos propuestos no se marcarán como completados hasta verificarlos. No se incluirán contraseñas ni claves privadas.
 
@@ -235,3 +235,22 @@ El usuario confirmó el push de la actualización de la guía. Pendiente de conf
 Se incorporó la configuración CORS aportada por el compañero 3 en `config/CorsConfig.java`. Spring permite por defecto que React en `http://localhost:5173` lea respuestas de las rutas `/api/**` en el backend del puerto 8080. Los puertos distintos constituyen orígenes distintos. La variable `FRONTEND_URL` permite indicar otro origen si cambia el puerto del frontend. Para verificar la integración, reiniciar Spring Boot y comprobar que el catálogo carga desde React.
 
 El 7 de noviembre, Manuel probó el catálogo desde una copia de trabajo separada de la rama `frontend/catalogo` (commit `332201a`). Arrancó Vite en esa copia y utilizó el backend del proyecto original y su MySQL local. El navegador mostró un producto en el catálogo, la Nocilla original de 360 g que se había creado con Postman. La prueba confirmó el recorrido completo de alta en MySQL y consulta desde React.
+
+## 9. Consulta de precios por producto
+
+El 11 de noviembre, Manuel ejecutó `schema.sql` y `datos_prueba_precios.sql` de la rama `database/precios`. Workbench mostró las dos observaciones asociadas al producto 1, Nocilla original de 360 g. Los importes fueron 2,95 € en Mercadona y 3,99 € en DIA, consultados el 6 de noviembre de 2026 para el código postal 41010.
+
+Se implementó `GET /api/productos/{id}/precios`. `ProductoController` obtiene el identificador con `@PathVariable` y llama a `ProductoService`, que delega en `ProductoDao`. El DAO pasa el identificador a un `PreparedStatement` y consulta las tablas `producto`, `precio_producto` y `tienda`. La consulta ordena las observaciones por precio ascendente.
+
+El `LEFT JOIN` conserva una fila del producto aunque todavía no tenga precios. Si el DAO encuentra esa fila sin observación, devuelve una lista vacía. Si la consulta no devuelve ninguna fila, el producto no existe y el DAO devuelve `Optional.empty()`. `ResponseEntity.of` traduce esos casos a `200 OK` con `[]` y `404 Not Found`, respectivamente.
+
+`PrecioProductoResponse` define los tres campos del JSON. Usa `String` para `supermercado`, `BigDecimal` para `precio` y `LocalDate` para `fechaConsulta`. Spring serializa la fecha en formato ISO `AAAA-MM-DD`.
+
+La compilación con Java 21 y Maven 3.9.11 terminó correctamente. El 11 de noviembre, Manuel arrancó el backend y confirmó en Postman que `GET /api/productos/1/precios` devolvió `200 OK` con estos dos precios de la Nocilla de 360 g:
+
+| Supermercado | Precio | Fecha de consulta |
+| --- | ---: | --- |
+| Mercadona | 2,95 € | `2026-11-06` |
+| DIA | 3,99 € | `2026-11-06` |
+
+Quedan por probar en Postman la respuesta `200 OK` con `[]` para un producto existente sin precios y el `404 Not Found` para un identificador inexistente. La prueba del botón «Ver precios» en React también queda pendiente.

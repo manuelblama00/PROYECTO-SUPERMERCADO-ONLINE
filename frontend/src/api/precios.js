@@ -4,7 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
 // true  → usa la muestra de src/api/muestraPrecios.js (sin backend).
 // false → pide los precios a la API. Cambiarlo cuando Manuel confirme el endpoint.
-const USAR_MUESTRA = true;
+const USAR_MUESTRA = false;
 
 export async function obtenerPrecios(productoId) {
     if (USAR_MUESTRA) {

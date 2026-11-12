@@ -27,8 +27,9 @@ public class ProductoService {
     }
 
     public Producto crear(CrearProductoRequest datos) throws SQLException {
+        // La imagen todavía no se envía al crear un producto: se guarda vacía (null).
         var producto = new Producto(null, datos.nombre(), datos.marca(), datos.contenido(),
-                datos.unidadMedida(), datos.unidadesPack(), datos.ean());
+                datos.unidadMedida(), datos.unidadesPack(), datos.ean(), null);
         return productoDao.crear(producto);
     }
 }

@@ -64,8 +64,7 @@ src/
 
 Cada tarjeta tiene **Ver precios** / **Ocultar precios** (una sola ficha abierta a la vez).
 
-- Ahora se usa una **muestra** en `src/api/muestraPrecios.js` (Nocilla 360 g, producto con id `ID_PRODUCTO_MUESTRA`).
-- Para usar la API (`GET /api/productos/{id}/precios`), cambia `USAR_MUESTRA` a `false` en `src/api/precios.js`.
+Los precios se piden a `GET /api/productos/{id}/precios`.
 
 | Situación | Se muestra |
 | --- | --- |

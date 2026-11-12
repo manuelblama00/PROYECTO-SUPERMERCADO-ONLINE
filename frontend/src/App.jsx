@@ -21,6 +21,17 @@ function App() {
             <main className="contenido">
                 <Catalogo />
             </main>
+
+            {/* La licencia CC BY-SA de las fotos obliga a citar la fuente. */}
+            <footer className="pie">
+                <p>
+                    Imágenes de productos:{" "}
+                    <a href="https://es.openfoodfacts.org" target="_blank" rel="noreferrer">
+                        Open Food Facts
+                    </a>{" "}
+                    (CC BY-SA)
+                </p>
+            </footer>
         </>
     );
 }

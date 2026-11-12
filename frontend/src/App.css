@@ -50,3 +50,19 @@
         padding: var(--espacio-6) var(--espacio-4);
     }
 }
+
+.pie {
+    max-width: var(--ancho-maximo);
+    margin: 0 auto;
+    padding: 0 var(--espacio-5) var(--espacio-8);
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave);
+}
+
+.pie p {
+    margin: 0;
+}
+
+.pie a {
+    color: var(--color-primario);
+}

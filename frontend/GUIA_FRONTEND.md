@@ -1,6 +1,6 @@
 # Guía del frontend: pantalla de catálogo
 
-Última actualización: 10 de noviembre de 2026.
+Última actualización: 12 de noviembre de 2026.
 
 Esta guía recoge las decisiones, los archivos, el flujo de datos y los conceptos del frontend, para poder explicarlo y modificarlo en la defensa. Sigue el mismo formato que `GUIA_DEL_PROYECTO.md`.
 
@@ -197,17 +197,15 @@ Cada tarjeta tiene un botón **Ver precios** que abre, dentro de la propia tarje
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `src/api/precios.js` | `obtenerPrecios(productoId)`. Con `USAR_MUESTRA = true` devuelve la muestra; con `false` hace el `fetch` a la API. |
-| `src/api/muestraPrecios.js` | **La muestra temporal** (Mercadona 2,95 € y DIA 3,99 €) y el id del producto al que se aplica. |
+| `src/api/precios.js` | `obtenerPrecios(productoId)`: `fetch` a `GET /api/productos/{id}/precios` y comprobación de `respuesta.ok`. |
 | `src/components/PreciosProducto.jsx` | Sección de precios con sus estados: cargando, lista, vacía y error. |
 | `src/components/TarjetaProducto.jsx` | Botón Ver/Ocultar precios y la sección cuando está abierta. |
 | `src/pages/Catalogo.jsx` | Guarda qué tarjeta está abierta (`productoAbiertoId`). |
 | `src/utils/formato.js` | `formatearPrecio` (euros) y `formatearFecha` (dd/mm/aaaa). |
 
-### Dónde está la muestra y cómo cambiar a la API
+### La muestra (martes) y la conexión con la API (jueves)
 
-- La muestra está en **`src/api/muestraPrecios.js`**. Se aplica al producto cuyo id sea `ID_PRODUCTO_MUESTRA` (por defecto, 1). Los demás productos responden `[]`, igual que hará la API con un producto sin precios. Si en vuestro MySQL la Nocilla tiene otro id, cámbialo; se consulta con `SELECT id, nombre FROM producto;`.
-- Para usar la API real, en **`src/api/precios.js`** cambia `const USAR_MUESTRA = true;` por `false`. No hay que tocar nada más: la URL ya es `http://localhost:8080/api/productos/{id}/precios`, con el id de la tarjeta.
+El martes la sección usaba una muestra fija (Mercadona 2,95 € y DIA 3,99 €) en `src/api/muestraPrecios.js`, activada con `USAR_MUESTRA = true` en `src/api/precios.js`. El jueves, con la API de Manuel confirmada, se eliminaron la muestra y el interruptor: `obtenerPrecios` hace siempre el `fetch` a `http://localhost:8080/api/productos/{id}/precios`, con el id de la tarjeta.
 
 ### Cómo responde cada caso
 
@@ -260,7 +258,46 @@ formatoEuros.format(2.95);   // "2,95 €"
 - Con `USAR_MUESTRA = false` y una API de prueba: lista, `[]` y 404 muestran lo esperado. Al cambiar rápido de tarjeta solo queda abierta la última, con sus propios precios.
 - **Pendiente (jueves):** probar con los precios de MySQL a través de Spring Boot.
 
-## 10. Preguntas probables en la defensa
+## 10. Hito del jueves 12 de noviembre: precios desde MySQL e imágenes
+
+### Qué se cambió
+
+| Parte | Cambio |
+| --- | --- |
+| `database/02_imagen_producto.sql` | Añade la columna `imagen_url` a `producto`. Se ejecuta una sola vez. |
+| `database/03_datos_productos.sql` | Carga los 20 productos del Excel y sus 40 precios (Mercadona y DIA, CP 41010). |
+| `backend/.../model/Producto.java` | Nuevo campo `imagenUrl`; el JSON de `/api/productos` lo incluye. |
+| `backend/.../dao/ProductoDao.java` | Lee y guarda la columna `imagen_url`. |
+| `backend/.../service/ProductoService.java` | Al crear un producto por `POST`, la imagen queda vacía (`null`). |
+| `src/api/precios.js` | Siempre usa la API; la muestra se eliminó. |
+| `src/components/TarjetaProducto.jsx` | Foto del producto con un icono de cesta como respaldo. |
+| `src/App.jsx` | Pie con la atribución de las imágenes (Open Food Facts, CC BY-SA). |
+
+### Cómo carga los datos el script
+
+1. Mete los productos y los precios en **tablas temporales** (`CREATE TEMPORARY TABLE`), que solo existen mientras dura la conexión.
+2. `INSERT ... SELECT ... WHERE NOT EXISTS`: crea solo los productos que no existen (mismo nombre y marca). Así la Nocilla, que ya estaba, no se duplica.
+3. `UPDATE ... JOIN`: completa la imagen y el EAN de los productos que ya existían.
+4. `INSERT ... SELECT ... JOIN ... ON DUPLICATE KEY UPDATE`: busca el id del producto y de la tienda por su nombre y guarda el precio. Si ese precio ya existe (misma clave `uq_observacion`: producto, tienda, fecha y código postal), lo actualiza en vez de fallar.
+5. Todo va entre `START TRANSACTION` y `COMMIT`: o se guarda todo o nada.
+
+Por eso el script se puede ejecutar varias veces sin duplicar nada.
+
+### Datos adaptados del Excel
+
+- La tabla solo admite `g`, `ml` y `ud`: los litros se guardaron en mililitros (2 L → 2000 ml). En pantalla se siguen viendo como `2 L`.
+- Marca: solo la marca, sin la variedad (`Nocilla original sin gluten` → `Nocilla`).
+- El texto `'null'` del EAN se guardó como `NULL`. Los EAN salen de Open Food Facts y solo se rellenaron cuando el formato coincide exactamente con el del Excel (13 de 20). En packs o formatos dudosos se dejó `NULL` para no guardar un código de otro producto.
+
+## 11. Imágenes de los productos
+
+- Salen de **Open Food Facts** (y Open Beauty Facts para el enjuague bucal), bases de datos abiertas con licencia **CC BY-SA**. La licencia permite usarlas si se cita la fuente: por eso el pie de la web dice «Imágenes de productos: Open Food Facts (CC BY-SA)».
+- 19 de 20 tienen foto. El anís La Castellana no está en Open Food Facts.
+- Si un producto no tiene `imagenUrl` o la foto no carga, el evento `onError` de `<img>` cambia el estado `imagenRota` y se pinta un icono de cesta en su lugar.
+- `object-fit: contain` encaja la foto entera en un marco de proporción 4:3 sin deformarla, aunque cada foto tenga un tamaño distinto.
+- `loading="lazy"` hace que el navegador solo descargue las fotos cuando van a verse.
+
+## 12. Preguntas probables en la defensa
 
 - **¿Cómo llega un producto de MySQL a la pantalla?** Sección 4.
 - **¿Por qué la URL funciona en el navegador y `fetch` no?** CORS, sección 6.
@@ -271,4 +308,5 @@ formatoEuros.format(2.95);   // "2,95 €"
 - **Añade la marca o el EAN a la tarjeta.** En `TarjetaProducto.jsx`, con `producto.ean`.
 - **¿Cómo consigues que solo haya una ficha abierta?** El estado sube a `Catalogo`, sección 9.
 - **¿Qué pasa si la API devuelve 404?** `respuesta.ok` es falso, se lanza un error y se muestra «No se pudieron cargar los precios».
-- **Conecta los precios con la API.** `USAR_MUESTRA = false` en `src/api/precios.js`.
+- **¿Dónde estaba la muestra?** En `src/api/muestraPrecios.js`; se eliminó al conectar con la API (sección 9).
+- **¿De dónde salen las fotos y por qué se cita a Open Food Facts?** Sección 11.

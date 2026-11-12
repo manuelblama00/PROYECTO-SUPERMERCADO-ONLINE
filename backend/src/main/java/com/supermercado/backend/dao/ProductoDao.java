@@ -22,7 +22,7 @@ public class ProductoDao {
 
     public List<Producto> listar() throws SQLException {
         var productos = new ArrayList<Producto>();
-        String sql = "SELECT id, nombre, marca, contenido, unidad_medida, unidades_pack, ean "
+        String sql = "SELECT id, nombre, marca, contenido, unidad_medida, unidades_pack, ean, imagen_url "
                 + "FROM producto ORDER BY id";
         try (var conexion = dataSource.getConnection();
              var consulta = conexion.prepareStatement(sql);
@@ -35,7 +35,8 @@ public class ProductoDao {
                         resultado.getBigDecimal("contenido"),
                         resultado.getString("unidad_medida"),
                         resultado.getInt("unidades_pack"),
-                        resultado.getString("ean")));
+                        resultado.getString("ean"),
+                        resultado.getString("imagen_url")));
             }
         }
         return productos;
@@ -74,8 +75,8 @@ public class ProductoDao {
     }
 
     public Producto crear(Producto producto) throws SQLException {
-        String sql = "INSERT INTO producto (nombre, marca, contenido, unidad_medida, unidades_pack, ean) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO producto (nombre, marca, contenido, unidad_medida, unidades_pack, ean, imagen_url) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (var conexion = dataSource.getConnection();
              var consulta = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             consulta.setString(1, producto.nombre());
@@ -84,13 +85,15 @@ public class ProductoDao {
             consulta.setString(4, producto.unidadMedida());
             consulta.setInt(5, producto.unidadesPack());
             consulta.setString(6, producto.ean());
+            consulta.setString(7, producto.imagenUrl());
             consulta.executeUpdate();
             try (var claves = consulta.getGeneratedKeys()) {
                 if (!claves.next()) {
                     throw new SQLException("No se obtuvo el identificador del producto");
                 }
                 return new Producto(claves.getLong(1), producto.nombre(), producto.marca(),
-                        producto.contenido(), producto.unidadMedida(), producto.unidadesPack(), producto.ean());
+                        producto.contenido(), producto.unidadMedida(), producto.unidadesPack(),
+                        producto.ean(), producto.imagenUrl());
             }
         }
     }

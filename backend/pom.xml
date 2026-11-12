@@ -66,6 +66,20 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- Los scripts de ../database se copian al classpath (database/*.sql)
+			     para que Spring Boot los ejecute al arrancar. Sin filtrado. -->
+			<resource>
+				<directory>${project.basedir}/../database</directory>
+				<targetPath>database</targetPath>
+				<includes>
+					<include>*.sql</include>
+				</includes>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

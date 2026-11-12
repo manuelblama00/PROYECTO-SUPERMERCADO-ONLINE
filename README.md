@@ -6,7 +6,7 @@ Proyecto intermodular de 2.º de DAM. Arranque del backend y consulta JDBC a MyS
 
 1. Clonar el repositorio.
 2. Instalar Java 21, IntelliJ IDEA y MySQL Server. Workbench permite administrar la base de datos.
-3. Ejecutar `database/schema.sql` en el MySQL local. Crea la base y la primera tabla, `producto`.
+3. No hace falta ejecutar los scripts a mano: al arrancar el backend, Spring Boot ejecuta los de `database/` (`schema.sql`, `01_tiendas_y_precios.sql`, `02_imagen_producto.sql` y `03_datos_productos.sql`) y crea la base `supermercado_inteligente` si no existe. Son repetibles y no duplican datos. Para que se ejecuten con el orden correcto, los nuevos scripts de `database/` deben añadirse a `spring.sql.init.*` en `application.properties`.
 4. Abrir la carpeta `backend` en IntelliJ como proyecto Maven.
 5. Seleccionar Java 21 como SDK del proyecto, nivel del lenguaje sin Preview y JDK de importación y ejecución de Maven.
 6. Si la importación falla con `ArtifactHandlerManager`, seleccionar el Maven 3 incluido en IntelliJ («Bundled (Maven 3)») y recargar los proyectos Maven. El wrapper apunta actualmente a Maven 3.10.0; su funcionamiento por terminal y en Windows está pendiente de comprobar.

@@ -1,11 +1,11 @@
 -- Carga de los 20 productos del estudio de precios (Mercadona y DIA, Sevilla 41010).
 -- Fuente de datos: Productos_Mercadona_DIA.xlsx (consultas del 6 y 7 de noviembre de 2026).
 -- Imágenes y EAN: Open Food Facts / Open Beauty Facts (licencia CC BY-SA).
+--   Excepción: la foto del anís La Castellana es de la tienda online de Mercadona.
 --   El EAN solo se rellena cuando el formato de Open Food Facts coincide exactamente
 --   con el del Excel; en packs o formatos dudosos se deja NULL.
 --
--- Requisitos: tablas producto, tienda y precio_producto creadas y columna
--- producto.imagen_url añadida (02_imagen_producto.sql).
+-- Orden de ejecución: schema.sql → 01_tiendas_y_precios.sql → 02_imagen_producto.sql → este script.
 --
 -- Se puede ejecutar varias veces: no duplica productos ni precios.
 --   · Un producto ya existente (mismo nombre y marca) no se vuelve a crear.
@@ -48,7 +48,7 @@ INSERT INTO carga_producto (nombre, marca, contenido, unidad_medida, unidades_pa
     ('Cerveza sin filtrar', 'El Águila', 330, 'ml', 1, NULL, 'https://images.openfoodfacts.org/images/products/841/059/011/1086/front_es.20.400.jpg'),
     ('Whisky escocés', 'J&B', 700, 'ml', 1, NULL, 'https://images.openfoodfacts.org/images/products/501/010/380/0945/front_es.3.400.jpg'),
     ('Vino tinto reserva DO Rioja', 'Coto de Imaz', 750, 'ml', 1, '8410537050126', 'https://images.openfoodfacts.org/images/products/841/053/705/0126/front_es.35.400.jpg'),
-    ('Licor de anís dulce', 'La Castellana', 700, 'ml', 1, NULL, NULL),
+    ('Licor de anís dulce', 'La Castellana', 700, 'ml', 1, NULL, 'https://prod-mercadona.imgix.net/images/e9a19a6e0253c2b12044399d1de198a0.jpg?fit=crop&h=600&w=600'),
     ('Refresco de cola', 'Coca-Cola', 2000, 'ml', 1, '5449000009067', 'https://images.openfoodfacts.org/images/products/544/900/000/9067/front_es.222.400.jpg'),
     ('Mayonesa', 'Ybarra', 500, 'ml', 1, '8410086311501', 'https://images.openfoodfacts.org/images/products/841/008/631/1501/front_es.43.400.jpg'),
     ('Agua mineral natural', 'Font Vella', 1500, 'ml', 1, '8410055150018', 'https://images.openfoodfacts.org/images/products/841/005/515/0018/front_es.58.400.jpg'),

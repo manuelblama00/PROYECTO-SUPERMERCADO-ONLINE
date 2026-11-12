@@ -264,6 +264,7 @@ formatoEuros.format(2.95);   // "2,95 €"
 
 | Parte | Cambio |
 | --- | --- |
+| `database/01_tiendas_y_precios.sql` | Crea `tienda` y `precio_producto` (las tablas que ya usaba el backend). Orden: `schema.sql` → `01` → `02` → `03`. |
 | `database/02_imagen_producto.sql` | Añade la columna `imagen_url` a `producto`. Se ejecuta una sola vez. |
 | `database/03_datos_productos.sql` | Carga los 20 productos del Excel y sus 40 precios (Mercadona y DIA, CP 41010). |
 | `backend/.../model/Producto.java` | Nuevo campo `imagenUrl`; el JSON de `/api/productos` lo incluye. |
@@ -291,8 +292,8 @@ Por eso el script se puede ejecutar varias veces sin duplicar nada.
 
 ## 11. Imágenes de los productos
 
-- Salen de **Open Food Facts** (y Open Beauty Facts para el enjuague bucal), bases de datos abiertas con licencia **CC BY-SA**. La licencia permite usarlas si se cita la fuente: por eso el pie de la web dice «Imágenes de productos: Open Food Facts (CC BY-SA)».
-- 19 de 20 tienen foto. El anís La Castellana no está en Open Food Facts.
+- Salen de **Open Food Facts** (y Open Beauty Facts para el enjuague bucal), bases de datos abiertas con licencia **CC BY-SA**. La licencia permite usarlas si se cita la fuente: por eso el pie de la web dice «Imágenes de productos: Open Food Facts (CC BY-SA) y Mercadona».
+- El anís La Castellana no está en Open Food Facts: su foto es un enlace a la imagen de la tienda online de Mercadona, también citada en el pie. Si Mercadona cambia esa imagen, la tarjeta mostrará el icono de respaldo.
 - Si un producto no tiene `imagenUrl` o la foto no carga, el evento `onError` de `<img>` cambia el estado `imagenRota` y se pinta un icono de cesta en su lugar.
 - `object-fit: contain` encaja la foto entera en un marco de proporción 4:3 sin deformarla, aunque cada foto tenga un tamaño distinto.
 - `loading="lazy"` hace que el navegador solo descargue las fotos cuando van a verse.

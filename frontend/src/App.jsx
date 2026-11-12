@@ -29,7 +29,7 @@ function App() {
                     <a href="https://es.openfoodfacts.org" target="_blank" rel="noreferrer">
                         Open Food Facts
                     </a>{" "}
-                    (CC BY-SA)
+                    (CC BY-SA) y Mercadona
                 </p>
             </footer>
         </>

@@ -1,5 +1,6 @@
 package com.supermercado.backend.controller;
 
+import com.supermercado.backend.exception.GeolocalizacionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,12 @@ public class ApiExceptionHandler {
                 excepcion.getSQLState(), excepcion.getErrorCode());
         return ResponseEntity.status(503).body(Map.of(
                 "mensaje", "No se pudo acceder a los datos. Inténtalo de nuevo más tarde."));
+    }
+
+    // Errores previstos de la búsqueda de supermercados: el estado y el mensaje ya vienen decididos.
+    @ExceptionHandler(GeolocalizacionException.class)
+    public ResponseEntity<Map<String, String>> gestionarGeolocalizacion(GeolocalizacionException excepcion) {
+        return ResponseEntity.status(excepcion.getEstado()).body(Map.of("mensaje", excepcion.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

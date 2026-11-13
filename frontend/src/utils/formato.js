@@ -48,3 +48,12 @@ export function formatearFormato(producto) {
 
     return contenido;
 }
+
+// 850 → "850 m"; 1234 → "1,2 km". Por debajo de 1 km se muestran metros.
+export function formatearDistancia(metros) {
+    if (metros < 1000) {
+        return `${Math.round(metros)} m`;
+    }
+
+    return `${(metros / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} km`;
+}

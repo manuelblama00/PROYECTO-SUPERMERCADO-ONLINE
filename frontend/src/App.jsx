@@ -1,4 +1,5 @@
 import Catalogo from "./pages/Catalogo";
+import BuscadorSupermercados from "./components/BuscadorSupermercados";
 import "./App.css";
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
             </header>
 
             <main className="contenido">
+                <BuscadorSupermercados />
                 <Catalogo />
             </main>
 

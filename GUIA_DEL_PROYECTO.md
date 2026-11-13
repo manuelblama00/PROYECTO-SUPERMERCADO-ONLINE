@@ -1,6 +1,6 @@
 # Guía de estudio y seguimiento: supermercado inteligente
 
-Última actualización: 11 de noviembre de 2026.
+Última actualización: 13 de noviembre de 2026.
 
 Este documento recoge de forma resumida las decisiones, los pasos realizados, su finalidad y las comprobaciones. Se actualizará durante el desarrollo. Los pasos propuestos no se marcarán como completados hasta verificarlos. No se incluirán contraseñas ni claves privadas.
 
@@ -259,27 +259,35 @@ Quedan por probar en Postman la respuesta `200 OK` con `[]` para un producto exi
 
 Objetivo: el cliente escribe su código postal y la web le muestra los Mercadona y DIA de la zona, ordenados por distancia. Cumple el requisito de integrar un servicio externo desde el backend.
 
+### Cambio de proveedor: de OpenStreetMap a Google Maps
+
+La primera versión usaba OpenStreetMap (Nominatim y Overpass), gratuito y sin clave. El 13 de noviembre de 2026 los registros del backend mostraron errores 502 y tiempos de espera agotados al consultar Overpass; con un servidor principal y dos de respaldo agotando el tiempo, no se podía depender de él. Se decidió usar Google Maps como proveedor. OpenStreetMap sigue disponible en el código como alternativa (`geolocalizacion.proveedor=osm`).
+
 ### Decisiones
 
 | Decisión | Elegido | Motivo |
 | --- | --- | --- |
-| Proveedor | OpenStreetMap: Nominatim (código postal → coordenadas) y Overpass (tiendas alrededor de un punto) | Gratuitos y sin clave, así que no hay secretos que proteger ni cuenta que crear. |
-| Quién llama | Solo el backend | El navegador nunca contacta con OpenStreetMap: se centralizan las normas de uso, la caché y los errores. |
-| Cadenas | Mercadona y DIA, identificadas por la marca o el nombre de la tienda en OpenStreetMap | Son las dos de la primera muestra de precios. |
+| Proveedor | Google Maps: Geocoding API (código postal → coordenadas) y Places API (New), Text Search (tiendas cerca de un punto) | Más fiable que los servidores públicos de OpenStreetMap, que fallaban por saturación. |
+| Clave | Variable de entorno `GOOGLE_MAPS_API_KEY`, leída desde `application.properties` | La clave es un secreto: no se escribe en el código, en la guía ni en Git. Se configura en IntelliJ igual que `DB_USER` y `DB_PASSWORD`. |
+| Cuenta | Proyecto de Google Cloud con la facturación activada, con Geocoding API y Places API (New) habilitadas; la clave se restringe a esas dos APIs | Google exige facturación aunque haya una cuota gratuita; hay que consultar los precios vigentes. |
+| Quién llama | Solo el backend | El navegador nunca contacta con las APIs de búsqueda: así la clave no sale del servidor y se centralizan la caché y los errores. |
+| Cadenas | Mercadona y DIA, identificadas por el nombre del lugar que devuelve Google («Mercadona», «Supermercados DIA», «Dia», «Día»...) | Son las dos de la primera muestra de precios. |
 | Radio | 1, 3, 5 o 10 km (3 km por defecto) | El centro de un código postal es aproximado; con un selector el usuario amplía la búsqueda si no sale nada. |
-| Caché | En memoria: coordenadas 24 h y resultados 1 h | La política de Nominatim pide no repetir consultas iguales. |
+| Caché | En memoria: coordenadas 24 h y resultados 1 h | Reduce las llamadas repetidas y, por tanto, el coste. |
+| Enlace «Ver en el mapa» | Abre Google Maps con un marcador en las coordenadas de la tienda | Coherencia con el proveedor elegido. Es un enlace normal (`https://www.google.com/maps/search/?api=1&query=lat,lng`) y no consume cuota. |
 
 ### Archivos
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `client/GeolocalizacionClient.java` | Llama a Nominatim y Overpass con `HttpClient` (con tiempos máximos), identifica la aplicación con un `User-Agent`, espera al menos 1,1 s entre peticiones a Nominatim y convierte el JSON en objetos del proyecto. Es el equivalente a un DAO, pero de una API externa. |
-| `service/SupermercadoService.java` | Valida el código postal (01000–52999) y el radio (500–10000 m), usa la caché, calcula la distancia en línea recta (Haversine), ordena y deja como máximo las 5 más cercanas de cada cadena. |
+| `client/GeolocalizacionClient.java` | Llama a Google (Geocoding y Places Text Search) con `HttpClient` y tiempos máximos, y convierte el JSON en objetos del proyecto. Conserva también el código de OpenStreetMap. Reintenta con espera creciente ante errores pasajeros (502, 503, 504 y fallos de red) y, con OpenStreetMap, prueba servidores Overpass de respaldo. Es el equivalente a un DAO, pero de una API externa. |
+| `service/SupermercadoService.java` | Valida el código postal (01000–52999) y el radio (500–10000 m), usa la caché, calcula la distancia en línea recta (Haversine), descarta las tiendas fuera del radio, ordena y deja como máximo las 5 más cercanas de cada cadena. Si el proveedor falla y existe un resultado antiguo de la misma búsqueda, lo devuelve en lugar de un error. |
 | `controller/SupermercadoController.java` | `GET /api/supermercados/cercanos?codigoPostal=41010&radio=3000`. |
 | `exception/GeolocalizacionException.java` | Error previsto con su estado HTTP y un mensaje seguro. `ApiExceptionHandler` lo convierte en JSON `{ "mensaje": ... }`. |
 | `model/Coordenadas.java`, `model/Supermercado.java`, `dto/SupermercadosCercanosResponse.java`, `dto/SupermercadoCercanoResponse.java` | Datos que viajan entre capas y hacia el frontend. |
+| `resources/application.properties` | `geolocalizacion.proveedor` (`google` u `osm`), `geolocalizacion.google-api-key` (toma el valor de `GOOGLE_MAPS_API_KEY`), `geolocalizacion.intentos-por-servidor` y los servidores de respaldo de Overpass. |
 | `frontend/src/api/supermercados.js` | Única función que pide la búsqueda al backend y extrae el mensaje de error. |
-| `frontend/src/components/BuscadorSupermercados.jsx` y `.css` | Formulario (código postal y distancia), estados cargando / error / sin resultados / lista, y enlace «Ver en el mapa». |
+| `frontend/src/components/BuscadorSupermercados.jsx` y `.css` | Formulario (código postal y distancia), estados cargando / error / sin resultados / lista, y enlace «Ver en el mapa» a Google Maps. |
 | `frontend/src/utils/formato.js` | Nueva función `formatearDistancia` (850 → «850 m», 1234 → «1,2 km»). |
 
 ### Flujo de datos
@@ -290,30 +298,32 @@ BuscadorSupermercados.jsx (envío del formulario)
   → GET /api/supermercados/cercanos?codigoPostal=41010&radio=3000
   → SupermercadoController → SupermercadoService (valida, caché)
   → GeolocalizacionClient
-      → Nominatim: 41010 → latitud, longitud, nombre de la zona
-      → Overpass: Mercadona y DIA a menos de 3000 m de ese punto
+      → Google Geocoding API: 41010 → latitud, longitud, nombre de la zona
+      → Google Places API (Text Search): «Mercadona» y «Supermercados DIA» cerca de ese punto
+  ← el servicio descarta las tiendas fuera del radio, ordena y limita
   ← JSON: { codigoPostal, zona, radioMetros, supermercados: [{ cadena, nombre, direccion, distanciaMetros, latitud, longitud }] }
   → React agrupa por cadena y pinta la lista
 ```
+
+Detalle de Places API: la búsqueda envía un círculo de «sesgo» (`locationBias`), que favorece los resultados cercanos pero no los limita a ese radio. Por eso el servicio filtra después por distancia. La petición indica con `X-Goog-FieldMask` los únicos campos que se piden (id, nombre, dirección y ubicación), que es también la forma de no pedir ni pagar datos innecesarios.
 
 ### Errores y seguridad
 
 | Caso | Respuesta |
 | --- | --- |
 | Código postal o radio inválidos | 400 con mensaje claro |
-| Código postal que Nominatim no conoce | 404 |
-| Nominatim u Overpass caídos, lentos o con respuesta incorrecta | 502 con mensaje genérico; el detalle solo va al registro del servidor, sin URL ni cuerpo |
+| Código postal que el proveedor no conoce | 404 |
+| Proveedor caído, lento, con clave rechazada o con respuesta incorrecta | 502 con mensaje genérico; el detalle (servicio, host, estado) solo va al registro del servidor, sin URL, clave ni cuerpo |
 | Código postal válido pero sin tiendas | 200 con lista vacía (no es un error) |
 
-El código postal se valida con una expresión regular antes de usarse y nunca se escribe dentro de la consulta de Overpass (solo se usan coordenadas y radio generados por el servidor), así que no hay inyección. La licencia de OpenStreetMap (ODbL) obliga a citar la fuente: aparece bajo el buscador.
+Google Geocoding responde con HTTP 200 incluso cuando hay un error; el resultado real viene en el campo `status` (por ejemplo `REQUEST_DENIED` si la clave es incorrecta, la API no está habilitada o falta la facturación). El backend lo registra y devuelve un 502 genérico al cliente.
+
+El código postal se valida con una expresión regular antes de usarse. Las consultas a Places las construye el servidor con textos fijos y números propios, sin texto del usuario, así que no hay inyección. La clave viaja solo del backend a Google y nunca se registra.
 
 ### Comprobaciones
 
-Realizadas el 13 de noviembre de 2026 en un entorno sin acceso a OpenStreetMap ni a Maven Central:
-- La lógica del cliente y del servicio se ejecutó contra un servidor que imita a Nominatim y Overpass: validación, clasificación Mercadona/DIA (incluida «Día» con tilde y descarte de «Diamante»), duplicados, tiendas sin dirección o con coordenadas en `center`, límite por cadena, caché, y los errores 404 y 502.
-- El frontend se probó en un navegador contra un backend simulado: estados de carga, error y lista vacía, radio, filtrado de caracteres no numéricos y diseño en móvil. `npm run lint` y `npm run build` pasan sin errores.
-
-Pendiente de comprobar en vuestros equipos (no se marca como hecho hasta verificarlo):
-- Compilar y arrancar el backend con Maven (`GeolocalizacionClient` usa `JsonParserFactory` de Spring Boot).
-- Una búsqueda real, por ejemplo `http://localhost:8080/api/supermercados/cercanos?codigoPostal=41010`, y comprobar que salen tiendas de Sevilla.
-- Que el `User-Agent` de `application.properties` identifica al proyecto (opcionalmente con un correo de contacto).
+Realizadas el 13 de noviembre de 2026 en un entorno sin acceso a Google, a OpenStreetMap ni a Maven Central:
+- El cliente se ejecutó contra un servidor local que imita a Google: geocodificación correcta, código postal sin resultados, clave rechazada (`REQUEST_DENIED`), búsqueda con las dos cadenas, descarte de nombres que no son de la cadena («Diagonal Bar») y eliminación de duplicados entre las dos búsquedas. También se comprobó que la petición envía la clave y los campos solicitados.
+- Se probó la tolerancia a fallos del cliente (reintentos ante 502 y cambio a un servidor de respaldo) contra un servidor local que devolvía 502.
+- No se probaron los casos de 429 ni de tiempo de espera agotado.
+- El cambio del enlace «Ver en el mapa» no se abrió en un navegador.

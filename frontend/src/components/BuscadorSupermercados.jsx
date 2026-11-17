@@ -11,7 +11,7 @@ const RADIOS = [
 ];
 
 // Las cadenas que muestra la búsqueda, en el orden en que aparecen.
-const CADENAS = ["Mercadona", "DIA"];
+const CADENAS = ["Mercadona", "DIA", "El Corte Inglés"];
 
 function enlaceMapa(supermercado) {
     const { latitud, longitud } = supermercado;
@@ -86,7 +86,7 @@ function BuscadorSupermercados() {
             return (
                 <div className="buscador__aviso" role="status">
                     <p className="buscador__aviso-titulo">
-                        No hay ningún Mercadona ni DIA a menos de {distancia} de este código postal.
+                        No hay ningún Mercadona, DIA ni El Corte Inglés a menos de {distancia} de este código postal.
                     </p>
                     <p>Prueba con un radio mayor.</p>
                 </div>
@@ -151,7 +151,7 @@ function BuscadorSupermercados() {
                 Supermercados cerca de ti
             </h2>
             <p className="buscador__descripcion">
-                Escribe tu código postal y te mostramos los Mercadona y DIA de la zona.
+                Escribe tu código postal y te mostramos los Mercadona, DIA y El Corte Inglés (incluido Hipercor) de la zona.
             </p>
 
             <form className="buscador__formulario" onSubmit={buscar} noValidate>

@@ -128,7 +128,7 @@ public class GeolocalizacionClient {
         }
     }
 
-    /** Busca los Mercadona y DIA a menos de radioMetros del punto indicado. */
+    /** Busca los Mercadona, DIA y El Corte Inglés (incluido Hipercor) a menos de radioMetros del punto indicado. */
     public List<Supermercado> buscarSupermercados(Coordenadas centro, int radioMetros) {
         if (usarGoogle) {
             return buscarConGoogle(centro, radioMetros);
@@ -175,7 +175,9 @@ public class GeolocalizacionClient {
      * genera el propio servidor, y el código postal nunca entra aquí, así que no hay
      * forma de inyectar texto en la consulta.
      * El filtro busca tiendas cuya marca o nombre sea Mercadona o DIA (sin distinguir
-     * mayúsculas); la clasificación final se repite en convertirElemento.
+     * mayúsculas), y los centros de El Corte Inglés e Hipercor, que tienen su supermercado
+     * dentro (en OpenStreetMap suelen estar como department_store). La clasificación final
+     * se repite en convertirElemento.
      */
     private static String construirConsultaOverpass(Coordenadas centro, int radioMetros) {
         String alrededor = String.format(Locale.ROOT, "(around:%d,%.6f,%.6f)",
@@ -183,6 +185,8 @@ public class GeolocalizacionClient {
         return "[out:json][timeout:" + TIMEOUT_SERVIDOR_OVERPASS_S + "];("
                 + "nwr[\"shop\"~\"^(supermarket|convenience)$\"][\"brand\"~\"^(mercadona|d[ií]a)( |$)\",i]" + alrededor + ";"
                 + "nwr[\"shop\"~\"^(supermarket|convenience)$\"][\"name\"~\"^(mercadona|d[ií]a)( |$)\",i]" + alrededor + ";"
+                + "nwr[\"shop\"~\"^(supermarket|department_store)$\"][\"brand\"~\"^(el corte ingl[eé]s|hipercor)\",i]" + alrededor + ";"
+                + "nwr[\"shop\"~\"^(supermarket|department_store)$\"][\"name\"~\"^(el corte ingl[eé]s|hipercor)\",i]" + alrededor + ";"
                 + ");out center " + MAX_RESULTADOS_OVERPASS + ";";
     }
 
@@ -215,7 +219,7 @@ public class GeolocalizacionClient {
                 comoNumero(latitud), comoNumero(longitud));
     }
 
-    /** "Mercadona" o "DIA" según la marca o el nombre; null si no es de ninguna de las dos. */
+    /** "Mercadona", "DIA" o "El Corte Inglés" según la marca o el nombre; null si no es de ninguna. */
     private static String identificarCadena(Map<?, ?> etiquetas) {
         for (String clave : List.of("brand", "name")) {
             String valor = comoTexto(etiquetas.get(clave));
@@ -230,6 +234,9 @@ public class GeolocalizacionClient {
             }
             if (normalizado.equals("dia") || normalizado.startsWith("dia ")) {
                 return "DIA";
+            }
+            if (esElCorteIngles(normalizado)) {
+                return "El Corte Inglés";
             }
         }
         return null;
@@ -293,7 +300,7 @@ public class GeolocalizacionClient {
     private List<Supermercado> buscarConGoogle(Coordenadas centro, int radioMetros) {
         // LinkedHashMap por id de lugar: una misma tienda no debe aparecer dos veces.
         var tiendas = new LinkedHashMap<String, Supermercado>();
-        for (String consulta : List.of("Mercadona", "Supermercados DIA")) {
+        for (String consulta : List.of("Mercadona", "Supermercados DIA", "El Corte Inglés", "Hipercor")) {
             // Las consultas son constantes y el resto son números generados por el servidor: no hay texto del usuario.
             String cuerpoPeticion = String.format(Locale.ROOT,
                     "{\"textQuery\":\"%s\",\"languageCode\":\"es\",\"regionCode\":\"ES\",\"pageSize\":20,"
@@ -342,7 +349,10 @@ public class GeolocalizacionClient {
         }
     }
 
-    /** "Mercadona" o "DIA" según el nombre del lugar ("Supermercados DIA", "Dia", "Día Market"...); null si no es ninguna. */
+    /**
+     * "Mercadona", "DIA" o "El Corte Inglés" según el nombre del lugar ("Supermercados DIA",
+     * "Día Market", "El Corte Inglés Nervión", "Hipercor"...); null si no es ninguna.
+     */
     private static String identificarCadenaGoogle(String nombre) {
         String normalizado = Normalizer.normalize(nombre.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");
@@ -352,7 +362,20 @@ public class GeolocalizacionClient {
         if (normalizado.matches("^(supermercados? )?dia( .*)?$")) {
             return "DIA";
         }
+        if (esElCorteIngles(normalizado)) {
+            return "El Corte Inglés";
+        }
         return null;
+    }
+
+    /**
+     * Centros de El Corte Inglés e Hipercor: el supermercado está dentro y usa los mismos
+     * precios que la tienda online. Recibe el nombre ya sin tildes ni mayúsculas.
+     * Supercor no se incluye (tienda de conveniencia con otro surtido).
+     */
+    private static boolean esElCorteIngles(String normalizado) {
+        return normalizado.matches("^(supermercado )?el corte ingles( .*)?$")
+                || normalizado.matches("^hipercor( .*)?$");
     }
 
     // ---------------------------------------------------------------- Servicios genéricos

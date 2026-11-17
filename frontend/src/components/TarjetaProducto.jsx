@@ -5,7 +5,7 @@ import "./TarjetaProducto.css";
 
 // La tarjeta no decide si está abierta: se lo dice Catalogo (props "abierta"),
 // porque solo puede haber una ficha abierta a la vez en toda la pantalla.
-function TarjetaProducto({ producto, abierta, onAlternarPrecios }) {
+function TarjetaProducto({ producto, abierta, onAlternarPrecios, enLista, onAlternarLista }) {
     const [imagenRota, setImagenRota] = useState(false);
     const idSeccion = `precios-${producto.id}`;
     const hayImagen = producto.imagenUrl && !imagenRota;
@@ -33,6 +33,15 @@ function TarjetaProducto({ producto, abierta, onAlternarPrecios }) {
             <p className="tarjeta-producto__marca">{producto.marca}</p>
             <h2 className="tarjeta-producto__nombre">{producto.nombre}</h2>
             <p className="tarjeta-producto__formato">{formatearFormato(producto)}</p>
+
+            <button
+                type="button"
+                className={`tarjeta-producto__lista${enLista ? " tarjeta-producto__lista--activa" : ""}`}
+                onClick={() => onAlternarLista(producto.id)}
+                aria-pressed={enLista}
+            >
+                {enLista ? "✓ En la lista · Quitar" : "Añadir a la lista"}
+            </button>
 
             <button
                 type="button"

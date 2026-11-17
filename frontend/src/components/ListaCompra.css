@@ -1,0 +1,300 @@
+.lista-compra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-4);
+    padding: var(--espacio-5);
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra-suave);
+}
+
+.lista-compra__titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--color-primario);
+}
+
+.lista-compra__contador {
+    min-width: 1.5rem;
+    padding: 0 var(--espacio-2);
+    font-size: 0.8125rem;
+    line-height: 1.5rem;
+    text-align: center;
+    color: var(--color-acento-texto);
+    background: var(--color-acento-fondo);
+    border-radius: 999px;
+}
+
+.lista-compra__vacia {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-texto-suave);
+}
+
+.lista-compra__productos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Fila: producto | cantidad | quitar. El error, si lo hay, ocupa la fila de abajo. */
+.lista-compra__fila {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: var(--espacio-2) var(--espacio-3);
+    padding: var(--espacio-2) var(--espacio-3);
+    background: var(--color-fondo);
+    border-radius: 10px;
+}
+
+.lista-compra__producto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.lista-compra__nombre {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.lista-compra__detalle {
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave);
+}
+
+.lista-compra__cantidad {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    background: var(--color-superficie);
+}
+
+.lista-compra__cantidad button {
+    width: 2rem;
+    height: 2rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--color-primario);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.lista-compra__cantidad button:disabled {
+    color: var(--color-borde);
+    cursor: default;
+}
+
+.lista-compra__cantidad input {
+    width: 2.5rem;
+    height: 2rem;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    border: none;
+    border-inline: 1px solid var(--color-borde);
+}
+
+.lista-compra__cantidad input[aria-invalid="true"],
+.lista-compra__formulario input[aria-invalid="true"] {
+    color: var(--color-error);
+    background: var(--color-error-fondo);
+}
+
+.lista-compra__quitar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-texto-suave);
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.lista-compra__quitar:hover {
+    color: var(--color-error);
+    background: var(--color-error-fondo);
+}
+
+.lista-compra__error-campo {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-error);
+}
+
+.lista-compra__formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    padding-top: var(--espacio-4);
+    border-top: 1px solid var(--color-borde);
+}
+
+.lista-compra__formulario label {
+    font-weight: 700;
+}
+
+.lista-compra__fila-formulario {
+    display: flex;
+    gap: var(--espacio-2);
+}
+
+.lista-compra__fila-formulario input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--espacio-2) var(--espacio-3);
+    font: inherit;
+    border: 1.5px solid var(--color-borde);
+    border-radius: 10px;
+}
+
+.lista-compra__fila-formulario button {
+    padding: var(--espacio-2) var(--espacio-5);
+    font: inherit;
+    font-weight: 700;
+    color: var(--color-sobre-primario);
+    background: var(--color-primario);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.lista-compra__fila-formulario button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.lista-compra button:focus-visible,
+.lista-compra input:focus-visible {
+    outline: 3px solid var(--color-acento);
+    outline-offset: 2px;
+}
+
+.lista-compra__ayuda {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave);
+}
+
+.lista-compra__aviso {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-texto-suave);
+}
+
+.lista-compra__aviso p {
+    margin: 0;
+}
+
+.lista-compra__aviso--error {
+    padding: var(--espacio-3);
+    color: var(--color-error);
+    background: var(--color-error-fondo);
+    border: 1px solid var(--color-error-borde);
+    border-radius: 10px;
+}
+
+.lista-compra__aviso-titulo {
+    font-weight: 700;
+}
+
+.lista-compra__aviso--nota {
+    padding: var(--espacio-2) var(--espacio-3);
+    font-size: 0.8125rem;
+    color: var(--color-acento-texto);
+    background: var(--color-acento-fondo);
+    border-radius: 10px;
+}
+
+/* Oculto a la vista pero leído por los lectores de pantalla. */
+.lista-compra__oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Resultados de la comparación */
+.resultados {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.resultados__tienda {
+    padding: var(--espacio-3) var(--espacio-4);
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+}
+
+.resultados__tienda--mejor {
+    border-color: var(--color-primario-claro);
+    box-shadow: inset 4px 0 0 var(--color-primario);
+}
+
+.resultados__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-2);
+}
+
+.resultados__nombre {
+    font-weight: 700;
+}
+
+.resultados__etiqueta {
+    padding: 0 var(--espacio-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+    color: var(--color-sobre-primario);
+    background: var(--color-primario);
+    border-radius: 999px;
+}
+
+.resultados__total {
+    margin: var(--espacio-1) 0 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--color-primario);
+    font-variant-numeric: tabular-nums;
+}
+
+.resultados__total--incompleta {
+    font-size: 1.125rem;
+    color: var(--color-acento-texto);
+}
+
+.resultados__presupuesto,
+.resultados__detalle {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-texto-suave);
+}
+
+.resultados__presupuesto--supera {
+    font-weight: 700;
+    color: var(--color-error);
+}

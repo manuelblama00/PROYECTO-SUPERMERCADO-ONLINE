@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { obtenerProductos } from "../api/productos";
 import TarjetaProducto from "../components/TarjetaProducto";
+import ListaCompra from "../components/ListaCompra";
 import "./Catalogo.css";
 
 function Catalogo() {
@@ -11,12 +12,40 @@ function Catalogo() {
     // Vive aquí y no en cada tarjeta para que solo pueda haber una abierta.
     const [productoAbiertoId, setProductoAbiertoId] = useState(null);
 
+    // Lista de la compra: [{ productoId: 1, cantidad: "2" }, ...].
+    // La cantidad se guarda como texto para poder editarla libremente en el campo;
+    // ListaCompra la valida antes de comparar. Vive aquí porque la usan las tarjetas
+    // (añadir y quitar) y ListaCompra (cantidades y comparación).
+    const [lista, setLista] = useState([]);
+
     function alternarPrecios(productoId) {
         if (productoAbiertoId === productoId) {
             setProductoAbiertoId(null);
         } else {
             setProductoAbiertoId(productoId);
         }
+    }
+
+    function estaEnLista(productoId) {
+        return lista.some(elemento => elemento.productoId === productoId);
+    }
+
+    function alternarEnLista(productoId) {
+        if (estaEnLista(productoId)) {
+            quitarDeLista(productoId);
+        } else {
+            setLista([...lista, { productoId, cantidad: "1" }]);
+        }
+    }
+
+    function quitarDeLista(productoId) {
+        setLista(lista.filter(elemento => elemento.productoId !== productoId));
+    }
+
+    function cambiarCantidad(productoId, cantidad) {
+        setLista(lista.map(elemento =>
+            elemento.productoId === productoId ? { ...elemento, cantidad } : elemento,
+        ));
     }
 
     // [] → la petición se lanza una sola vez, al montar la pantalla.
@@ -68,15 +97,28 @@ function Catalogo() {
         }
 
         return (
-            <div className="catalogo__rejilla">
-                {productos.map(producto => (
-                    <TarjetaProducto
-                        key={producto.id}
-                        producto={producto}
-                        abierta={producto.id === productoAbiertoId}
-                        onAlternarPrecios={alternarPrecios}
+            <div className="catalogo__cuerpo">
+                <div className="catalogo__rejilla">
+                    {productos.map(producto => (
+                        <TarjetaProducto
+                            key={producto.id}
+                            producto={producto}
+                            abierta={producto.id === productoAbiertoId}
+                            onAlternarPrecios={alternarPrecios}
+                            enLista={estaEnLista(producto.id)}
+                            onAlternarLista={alternarEnLista}
+                        />
+                    ))}
+                </div>
+
+                <aside className="catalogo__lista">
+                    <ListaCompra
+                        lista={lista}
+                        productos={productos}
+                        onCambiarCantidad={cambiarCantidad}
+                        onQuitar={quitarDeLista}
                     />
-                ))}
+                </aside>
             </div>
         );
     }

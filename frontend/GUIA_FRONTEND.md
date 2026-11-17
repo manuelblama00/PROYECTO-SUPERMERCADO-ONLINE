@@ -1,6 +1,6 @@
 # Guía del frontend: pantalla de catálogo
 
-Última actualización: 12 de noviembre de 2026.
+Última actualización: 17 de noviembre de 2026.
 
 Esta guía recoge las decisiones, los archivos, el flujo de datos y los conceptos del frontend, para poder explicarlo y modificarlo en la defensa. Sigue el mismo formato que `GUIA_DEL_PROYECTO.md`.
 
@@ -298,7 +298,95 @@ Por eso el script se puede ejecutar varias veces sin duplicar nada.
 - `object-fit: contain` encaja la foto entera en un marco de proporción 4:3 sin deformarla, aunque cada foto tenga un tamaño distinto.
 - `loading="lazy"` hace que el navegador solo descargue las fotos cuando van a verse.
 
-## 12. Preguntas probables en la defensa
+## 12. Hito del lunes 16 de noviembre: lista de la compra y comparación
+
+### Qué se añadió
+
+Cada tarjeta tiene ahora el botón **Añadir a la lista**. Al pulsarlo pasa a **✓ En la lista · Quitar** y el producto aparece en el panel **Mi lista de la compra**, a la derecha (encima en el móvil). En el panel se edita la cantidad de cada producto, se escribe el **Presupuesto (€)** y se pulsa **Comparar** para ver cuánto cuesta la cesta en Mercadona y en DIA.
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `src/pages/Catalogo.jsx` | Guarda la lista (`lista`) y las funciones para añadir, quitar y cambiar cantidades. |
+| `src/components/TarjetaProducto.jsx` | Botón Añadir a la lista / Quitar. |
+| `src/components/ListaCompra.jsx` | Filas con cantidad, presupuesto, botón Comparar y estados de la comparación. |
+| `src/components/ResultadosComparacion.jsx` | Una tarjeta por supermercado: total, presupuesto, cesta incompleta y «Más barato». |
+| `src/api/comparaciones.js` | `compararCesta(cesta)`: `POST /api/comparaciones` o la respuesta de ejemplo. |
+| `src/api/ejemploComparacion.js` | **La respuesta de ejemplo** de la guía (Mercadona 11,62 € y DIA 13,10 €). |
+
+### Dónde está el ejemplo y cómo conectar la API
+
+- La respuesta de ejemplo está en **`src/api/ejemploComparacion.js`**.
+- Para usar la API real, en **`src/api/comparaciones.js`** cambia `const USAR_EJEMPLO = true;` por `false`. La petición ya está escrita: `POST` a la misma URL base del catálogo (`VITE_API_URL`) + `/api/comparaciones`, con `Content-Type: application/json`.
+- Lo que se envía, con los id reales del catálogo:
+
+```json
+{
+  "presupuesto": 12,
+  "codigoPostal": "41010",
+  "productos": [
+    { "productoId": 1, "cantidad": 1 },
+    { "productoId": 2, "cantidad": 2 },
+    { "productoId": 16, "cantidad": 1 }
+  ]
+}
+```
+
+### `fetch` con POST
+
+```js
+fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cesta),
+});
+```
+
+- Por defecto `fetch` hace GET. Con `method: "POST"` se envían datos en el **cuerpo** de la petición.
+- `JSON.stringify` convierte el objeto de JavaScript en texto JSON.
+- `Content-Type: application/json` le dice a Spring Boot que el cuerpo es JSON. Así `@RequestBody` lo convierte en un objeto Java.
+- **CORS y la petición previa:** un POST con `Content-Type: application/json` no es una petición «simple», así que el navegador envía antes una petición **OPTIONS** (*preflight*) para preguntar si el servidor acepta POST desde `localhost:5173`. `CorsConfig.java` ya permite POST, y Spring responde a esa OPTIONS solo. En la pestaña Red se ven las dos: la OPTIONS y el POST.
+
+### La lista: estado elevado otra vez
+
+La lista la necesitan dos partes: cada tarjeta (para saber si su producto está en la lista) y el panel (para las cantidades). Por eso vive en `Catalogo`, su padre común, igual que `productoAbiertoId`. Cada elemento es `{ productoId, cantidad }`. Las tres funciones crean **arrays nuevos** en lugar de modificar el actual, porque React solo vuelve a pintar si el estado cambia de referencia:
+
+| Acción | Código |
+| --- | --- |
+| Añadir | `[...lista, { productoId, cantidad: "1" }]` (operador *spread*: copia y añade) |
+| Quitar | `lista.filter(e => e.productoId !== productoId)` |
+| Cambiar cantidad | `lista.map(e => e.productoId === productoId ? { ...e, cantidad } : e)` |
+
+### Validación de cantidades y presupuesto
+
+- La cantidad se guarda como **texto** mientras se escribe. Si se guardara como número, al borrar el campo para escribir otra cifra quedaría `0` o `NaN` y el campo saltaría. Al comparar se convierte con `Number()`.
+- `replace(/\D/g, "")` elimina todo lo que no sea cifra, así que no se pueden escribir decimales ni negativos. Una cantidad vacía o 0 se marca en rojo con «Indica una cantidad entera mayor que cero».
+- El presupuesto admite coma o punto (`12,50` o `12.50`) y hasta dos decimales. Se comprueba con una expresión regular y se convierte cambiando la coma por punto.
+- **Comparar** está desactivado mientras la lista esté vacía o haya algún dato no válido. Así nunca se envía a la API una petición incorrecta.
+- Los botones − y + cambian la cantidad de uno en uno; − se desactiva en 1.
+
+### Resultados
+
+| Situación | Se muestra |
+| --- | --- |
+| Petición en curso | Comparando precios... |
+| `total` con importe | El total en euros y «Dentro del presupuesto» o «Supera el presupuesto en X €» |
+| `total` es `null` | «Cesta incompleta» y «Sin precio:» con los nombres de `productosSinPrecio` |
+| Error (servidor caído, 400, 503) | «No se pudo comparar la cesta» y el mensaje de la API |
+
+- La cesta completa más barata lleva la etiqueta **Más barato**.
+- Si después de comparar se cambia la lista o el presupuesto, aparece «Has cambiado la lista o el presupuesto. Pulsa Comparar para actualizar», para que nadie lea un total que ya no corresponde. Se detecta comparando la cesta actual con la última enviada (las dos convertidas en texto con `JSON.stringify`).
+- La diferencia con el presupuesto se redondea a céntimos (`Math.round(x * 100) / 100`), porque en JavaScript `13.1 - 12` no da exactamente `1.1`.
+- Si la API devuelve los productos sin precio como id en lugar de nombres, se buscan sus nombres en el catálogo.
+
+### Comprobaciones realizadas
+
+- Con el ejemplo: 1 Nocilla, 2 Saimaza y 1 Font Vella con 12 € muestran Mercadona **11,62 €** (Dentro del presupuesto, Más barato) y DIA **13,10 €** (Supera el presupuesto en 1,10 €).
+- Con `USAR_EJEMPLO = false` y una API de prueba que calcula la cesta con los precios de MySQL: la petición sale como POST con `Content-Type: application/json` y el cuerpo de la guía, y los totales coinciden (11,62 € y 13,10 €).
+- Quitando un precio de DIA: «Cesta incompleta» y «Sin precio: Agua mineral natural». Con el servidor apagado: «No se pudo comparar la cesta».
+- Cantidad 0 o vacía y presupuesto no válido desactivan Comparar.
+- **Pendiente:** probar con el endpoint real de Manuel cuando esté publicado.
+
+## 13. Preguntas probables en la defensa
 
 - **¿Cómo llega un producto de MySQL a la pantalla?** Sección 4.
 - **¿Por qué la URL funciona en el navegador y `fetch` no?** CORS, sección 6.
@@ -311,3 +399,6 @@ Por eso el script se puede ejecutar varias veces sin duplicar nada.
 - **¿Qué pasa si la API devuelve 404?** `respuesta.ok` es falso, se lanza un error y se muestra «No se pudieron cargar los precios».
 - **¿Dónde estaba la muestra?** En `src/api/muestraPrecios.js`; se eliminó al conectar con la API (sección 9).
 - **¿De dónde salen las fotos y por qué se cita a Open Food Facts?** Sección 11.
+- **¿Dónde está la respuesta de ejemplo de la comparación?** En `src/api/ejemploComparacion.js`; se conecta la API con `USAR_EJEMPLO = false` en `src/api/comparaciones.js` (sección 12).
+- **¿Por qué aparece una petición OPTIONS antes del POST?** Es el *preflight* de CORS (sección 12).
+- **¿Por qué la cantidad se guarda como texto?** Para poder editar el campo libremente; se valida y se convierte con `Number()` al comparar.

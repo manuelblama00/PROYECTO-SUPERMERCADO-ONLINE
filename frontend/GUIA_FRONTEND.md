@@ -386,7 +386,52 @@ La lista la necesitan dos partes: cada tarjeta (para saber si su producto está 
 - Cantidad 0 o vacía y presupuesto no válido desactivan Comparar.
 - **Pendiente:** probar con el endpoint real de Manuel cuando esté publicado.
 
-## 13. Preguntas probables en la defensa
+## 13. El Corte Inglés: tercer supermercado (17 de noviembre)
+
+### Por qué El Corte Inglés y no Lidl o Aldi
+
+El equipo quería ampliar la comparación con más supermercados. Lidl y Aldi casi no venden alimentación online en España, así que no hay precios oficiales con enlace, y además trabajan casi solo con marca propia, de modo que muchos de los 20 productos no los tienen. Carrefour y Alcampo sí tienen tienda online, pero sus webs no se pudieron consultar de forma automática. El Corte Inglés publica sus precios online con una ficha fija por producto y vende las marcas de fabricante, así que se pudo hacer igual que con Mercadona y DIA: precio real, enlace (`fuente_url`) y fecha.
+
+### Los datos: `database/04_precios_el_corte_ingles.sql`
+
+- 16 de los 20 productos, consultados el 17 de noviembre de 2026 en `elcorteingles.es/supermercado`. El precio online es el mismo en toda España; se guarda con el código postal 41010 para poder compararlo con los otros dos.
+- **4 productos sin precio**, porque no se venden en el mismo formato: Puleva Omega 3 (solo brik suelto, no el pack de 6), Coca-Cola 2 L (solo en packs), mayonesa Ybarra 500 ml (solo 400 y 450 ml) y Pringles Original 165 g (solo 70 y 185 g). No se usa otro formato porque compararía cosas distintas: la comparación los muestra como productos sin precio y la cesta sale «incompleta».
+- Condiciones anotadas: El Águila sin filtrar es en lata de 33 cl (mismo contenido que el botellín), el anís estaba de oferta (antes 9,68 €) y Font Vella se vende en múltiplos de 6 (se guarda el precio por botella).
+- El script sigue la misma técnica que el `03` (tabla temporal, `INSERT ... SELECT ... JOIN` y `ON DUPLICATE KEY UPDATE`), así que se puede repetir sin duplicar. Se añadió a `spring.sql.init.data-locations` en `application.properties`, por lo que el backend lo ejecuta al arrancar.
+- Con la cesta de la guía (1 Nocilla, 2 Saimaza y 1 Font Vella), El Corte Inglés sale a **17,16 €**, frente a 11,62 € en Mercadona y 13,10 € en DIA.
+
+### En el frontend del catálogo no hubo que cambiar nada
+
+«Ver precios» pinta una fila por cada supermercado que devuelve la API, y la comparación pinta una tarjeta por cada resultado. Por eso El Corte Inglés aparece solo en cuanto hay precios en MySQL. Es la ventaja de no escribir los nombres de las cadenas en esos componentes.
+
+### El buscador de supermercados cercanos
+
+El buscador sí tenía las cadenas escritas en el código, así que hubo que tocar tres sitios:
+
+| Archivo | Cambio |
+| --- | --- |
+| `frontend/src/components/BuscadorSupermercados.jsx` | `CADENAS = ["Mercadona", "DIA", "El Corte Inglés"]` y los textos. La cuadrícula (`repeat(auto-fit, minmax(...))`) pasa sola a tres columnas. |
+| `backend/.../client/GeolocalizacionClient.java` | Con Google: dos búsquedas más («El Corte Inglés» e «Hipercor»). Con OpenStreetMap: se añaden los `department_store` y `supermarket` cuya marca o nombre empiece por «El Corte Inglés» o «Hipercor». |
+| `backend/.../model/Supermercado.java` | Solo el comentario: la cadena ya no es siempre Mercadona o DIA. |
+
+**Qué cuenta como «El Corte Inglés»:** los centros de El Corte Inglés (el supermercado está dentro) y los **Hipercor**, que son del mismo grupo y venden el mismo catálogo. **Supercor no**, porque es una tienda de conveniencia con menos surtido. El método `esElCorteIngles` compara el nombre ya sin tildes ni mayúsculas con dos expresiones regulares:
+
+```java
+normalizado.matches("^(supermercado )?el corte ingles( .*)?$")
+        || normalizado.matches("^hipercor( .*)?$");
+```
+
+El `^` obliga a que el nombre **empiece** así. Por eso «El Corte Inglés Nervión» e «Hipercor San Juan» cuentan, y «Viajes El Corte Inglés» u «Óptica 2000 El Corte Inglés», que son negocios dentro del centro, no.
+
+**Para probarlo:** reiniciar el backend (los cambios de Java no se aplican sin volver a compilar, y además guarda en memoria las búsquedas anteriores) y buscar, por ejemplo, 41006 con 3 km.
+
+### Comprobaciones realizadas
+
+- Los cinco scripts SQL, ejecutados desde cero y el `04` dos veces: 20 precios de Mercadona, 20 de DIA y 16 de El Corte Inglés, sin duplicados.
+- El reconocimiento de nombres, probado con «El Corte Inglés», «El Corte Inglés Nervión», «Supermercado El Corte Inglés», «Hipercor», «Viajes El Corte Inglés», «Óptica 2000 El Corte Inglés» y «Supercor».
+- **Pendiente:** la búsqueda real con Google y OpenStreetMap en el ordenador del equipo, y revisar dos o tres precios en la web antes de la demo, porque algunas fichas mostraban banners de promociones antiguas.
+
+## 14. Preguntas probables en la defensa
 
 - **¿Cómo llega un producto de MySQL a la pantalla?** Sección 4.
 - **¿Por qué la URL funciona en el navegador y `fetch` no?** CORS, sección 6.
@@ -402,3 +447,7 @@ La lista la necesitan dos partes: cada tarjeta (para saber si su producto está 
 - **¿Dónde está la respuesta de ejemplo de la comparación?** En `src/api/ejemploComparacion.js`; se conecta la API con `USAR_EJEMPLO = false` en `src/api/comparaciones.js` (sección 12).
 - **¿Por qué aparece una petición OPTIONS antes del POST?** Es el *preflight* de CORS (sección 12).
 - **¿Por qué la cantidad se guarda como texto?** Para poder editar el campo libremente; se valida y se convierte con `Number()` al comparar.
+- **¿Por qué El Corte Inglés y no Lidl o Aldi?** No publican precios de alimentación online con enlace y casi no venden marcas de fabricante (sección 13).
+- **¿Por qué hay productos sin precio en El Corte Inglés?** Porque no los vende en el mismo formato, y comparar otro tamaño falsearía el resultado (sección 13).
+- **¿Por qué «Viajes El Corte Inglés» no sale en el buscador?** La expresión regular exige que el nombre empiece por «El Corte Inglés» o «Hipercor» (sección 13).
+- **¿Qué hubo que cambiar en el catálogo para mostrar un supermercado más?** Nada: los componentes pintan los supermercados que devuelve la API.

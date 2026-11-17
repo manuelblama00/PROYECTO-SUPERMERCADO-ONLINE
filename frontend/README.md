@@ -73,6 +73,13 @@ Los precios se piden a `GET /api/productos/{id}/precios`.
 | Lista vacía (`[]`) | Todavía no hay precios para este producto |
 | Error (404, 503, servidor caído) | No se pudieron cargar los precios |
 
+## Lista de la compra y comparación
+
+Cada tarjeta tiene **Añadir a la lista**. En el panel **Mi lista de la compra** se editan las cantidades, se indica el presupuesto y **Comparar** muestra el total de la cesta en Mercadona y DIA.
+
+- Ahora se usa la **respuesta de ejemplo** de `src/api/ejemploComparacion.js`.
+- Para usar la API (`POST /api/comparaciones`), cambia `USAR_EJEMPLO` a `false` en `src/api/comparaciones.js`.
+
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |

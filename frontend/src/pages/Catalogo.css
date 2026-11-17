@@ -21,11 +21,40 @@
     color: var(--color-texto-suave);
 }
 
-/* Rejilla responsive: tantas columnas como quepan, de al menos 240 px.
+/* Catálogo y lista de la compra. En pantallas anchas, la lista va en una columna
+   a la derecha y se queda fija al hacer scroll (sticky). En el móvil va encima. */
+.catalogo__cuerpo {
+    display: grid;
+    /* minmax(0, 1fr) y no 1fr: con 1fr la columna nunca baja del ancho mínimo
+       de su contenido y en el móvil se salía de la pantalla. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-6);
+}
+
+.catalogo__lista {
+    order: -1;
+}
+
+@media (min-width: 960px) {
+    .catalogo__cuerpo {
+        grid-template-columns: minmax(0, 1fr) 360px;
+        align-items: start;
+    }
+
+    .catalogo__lista {
+        order: 0;
+        position: sticky;
+        top: var(--espacio-5);
+        max-height: calc(100vh - 2 * var(--espacio-5));
+        overflow-y: auto;
+    }
+}
+
+/* Rejilla responsive: tantas columnas como quepan, de al menos 220 px.
    En el móvil queda una sola columna sin necesidad de media queries. */
 .catalogo__rejilla {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: var(--espacio-5);
     /* start: al abrir los precios de una tarjeta, solo crece esa tarjeta
        y no se estiran las demás de su misma fila. */

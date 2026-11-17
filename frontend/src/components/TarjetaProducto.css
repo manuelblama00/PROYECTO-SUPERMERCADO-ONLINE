@@ -107,3 +107,39 @@
     outline: 3px solid var(--color-acento);
     outline-offset: 2px;
 }
+
+/* Botón principal de la tarjeta: añadir o quitar de la lista de la compra. */
+.tarjeta-producto__lista {
+    margin-top: var(--espacio-2);
+    padding: var(--espacio-2) var(--espacio-4);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-acento-texto);
+    background: var(--color-acento);
+    border: 1.5px solid var(--color-acento);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tarjeta-producto__lista:hover {
+    background: #d4981a;
+}
+
+.tarjeta-producto__lista--activa,
+.tarjeta-producto__lista--activa:hover {
+    color: var(--color-primario);
+    background: var(--color-acento-fondo);
+    border-color: var(--color-acento-fondo);
+}
+
+.tarjeta-producto__lista:focus-visible {
+    outline: 3px solid var(--color-primario);
+    outline-offset: 2px;
+}
+
+/* Con dos botones, el de precios no necesita separación extra. */
+.tarjeta-producto__lista + .tarjeta-producto__boton {
+    margin-top: 0;
+}

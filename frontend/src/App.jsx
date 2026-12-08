@@ -1,8 +1,12 @@
+import { useState } from "react";
+import Gestion from "./pages/Gestion";
 import Catalogo from "./pages/Catalogo";
 import BuscadorSupermercados from "./components/BuscadorSupermercados";
 import "./App.css";
 
 function App() {
+    const [vista, setVista] = useState("catalogo");
+    const [revision, setRevision] = useState(0);
     return (
         <>
             <header className="cabecera">
@@ -20,8 +24,15 @@ function App() {
             </header>
 
             <main className="contenido">
-                <BuscadorSupermercados />
-                <Catalogo />
+                <nav aria-label="Secciones" className="navegacion">
+                    <button aria-pressed={vista === "catalogo"} onClick={() => setVista("catalogo")}>Catálogo</button>
+                    <button aria-pressed={vista === "gestion"} onClick={() => setVista("gestion")}>Gestión</button>
+                </nav>
+                <div hidden={vista !== "catalogo"}>
+                    <BuscadorSupermercados />
+                    <Catalogo revision={revision} />
+                </div>
+                {vista === "gestion" && <Gestion onCambio={() => setRevision(actual => actual + 1)} />}
             </main>
 
             {/* La licencia CC BY-SA de las fotos obliga a citar la fuente. */}

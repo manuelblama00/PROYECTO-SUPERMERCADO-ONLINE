@@ -1,0 +1,3 @@
+﻿nombre;marca;contenido;unidad_medida;unidades_pack;ean;imagen_url;supermercado;precio;fecha_consulta;codigo_postal;fuente_url;multiplo_compra
+Producto de prueba CSV;Datos sintéticos;100;g;1;;;Mercadona;1,25;2026-11-06;41010;https://example.com/prueba-mercadona;1
+Producto de prueba CSV;Datos sintéticos;100;g;1;;;DIA;1,35;2026-11-06;41010;https://example.com/prueba-dia;1

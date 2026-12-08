@@ -4,7 +4,7 @@ import TarjetaProducto from "../components/TarjetaProducto";
 import ListaCompra from "../components/ListaCompra";
 import "./Catalogo.css";
 
-function Catalogo() {
+function Catalogo({ revision = 0 }) {
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(false);
@@ -17,6 +17,8 @@ function Catalogo() {
     // ListaCompra la valida antes de comparar. Vive aquí porque la usan las tarjetas
     // (añadir y quitar) y ListaCompra (cantidades y comparación).
     const [lista, setLista] = useState([]);
+    const [aviso, setAviso] = useState("");
+    const [recarga, setRecarga] = useState(0);
 
     function alternarPrecios(productoId) {
         if (productoAbiertoId === productoId) {
@@ -52,20 +54,30 @@ function Catalogo() {
     // useEffect no admite una función async directamente, por eso se declara
     // una función interna async y se llama justo después.
     useEffect(() => {
+        let activo = true;
         async function cargarProductos() {
             try {
                 const datos = await obtenerProductos();
+                if (!activo) return;
                 setProductos(datos);
+                setError(false);
+                setProductoAbiertoId(null);
+                setLista(actual => {
+                    const conservada = actual.filter(item => datos.some(p => p.id === item.productoId));
+                    return conservada;
+                });
+                if (revision > 0) setAviso("Catálogo actualizado. Los productos eliminados se retiran de la lista; vuelve a comparar los precios.");
             } catch (excepcion) {
                 console.error("No se pudo cargar el catálogo:", excepcion);
-                setError(true);
+                if (activo) setError(true);
             } finally {
-                setCargando(false);
+                if (activo) setCargando(false);
             }
         }
 
         cargarProductos();
-    }, []);
+        return () => { activo = false; };
+    }, [revision, recarga]);
 
     function mostrarContenido() {
         if (cargando) {
@@ -113,10 +125,15 @@ function Catalogo() {
 
                 <aside className="catalogo__lista">
                     <ListaCompra
+                        revision={`${revision}-${recarga}`}
                         lista={lista}
                         productos={productos}
                         onCambiarCantidad={cambiarCantidad}
                         onQuitar={quitarDeLista}
+                        onAplicarPropuesta={nueva => {
+                            setLista(nueva.map(item => ({ ...item, cantidad: String(item.cantidad) })));
+                            setAviso("Propuesta aplicada a tu lista. Pulsa Comparar para actualizar los resultados.");
+                        }}
                     />
                 </aside>
             </div>
@@ -136,6 +153,8 @@ function Catalogo() {
                 )}
             </header>
 
+            <button type="button" onClick={() => setRecarga(actual => actual + 1)}>Actualizar catálogo</button>
+            {aviso && <p role="status">{aviso}</p>}
             {mostrarContenido()}
         </section>
     );

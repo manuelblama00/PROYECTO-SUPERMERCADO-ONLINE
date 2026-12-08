@@ -327,3 +327,16 @@ Realizadas el 13 de noviembre de 2026 en un entorno sin acceso a Google, a OpenS
 - Se probó la tolerancia a fallos del cliente (reintentos ante 502 y cambio a un servidor de respaldo) contra un servidor local que devolvía 502.
 - No se probaron los casos de 429 ni de tiempo de espera agotado.
 - El cambio del enlace «Ver en el mapa» no se abrió en un navegador.
+
+## Gestión de catálogo aprobada el 8 de diciembre de 2026
+
+Las secciones anteriores conservan la evolución histórica. El contrato actual de alta, edición y eliminación exige sesión ADMIN y CSRF y utiliza ProductoGestionRequest y PrecioGestionRequest. El catálogo y la comparación permanecen públicos. La ficha individual de producto incluye versión y ETag. La carga inicial ahora registra operaciones y conserva las ediciones al reiniciar.
+
+La explicación del código y el recorrido de prueba están en [docs/GESTION_CATALOGO.md](docs/GESTION_CATALOGO.md). Los métodos, campos, permisos, estados y errores están en [docs/API_GESTION.md](docs/API_GESTION.md). La evidencia y los pendientes se conservan en [specs/002-catalog-management/validation.md](specs/002-catalog-management/validation.md).
+
+
+## Importación CSV aprobada el 8 de diciembre de 2026
+
+Se implementó CSV-001 para el DAO de archivos y la subida, validación y procesamiento real del proyecto. El archivo pasa por ArchivoCsvDao, ImportacionCsvService e ImportacionCsvDao; cada capa conserva su responsabilidad. La revisión no escribe y la confirmación agrupa altas, auditoría y recibo en una transacción JDBC. Las observaciones existentes diferentes se corrigen mediante Gestión y un archivo repetido no restaura valores anteriores.
+
+La guía de uso y la explicación del código están en [docs/IMPORTACION_CSV.md](docs/IMPORTACION_CSV.md). Las evidencias, la confirmación de Manuel en React y los límites se registran en [specs/003-csv-import/validation.md](specs/003-csv-import/validation.md).

@@ -1,0 +1,28 @@
+[hidden] { display: none !important; }
+.navegacion, .gestion__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3); margin-bottom: var(--espacio-5); }
+.navegacion button, .gestion button { cursor: pointer; border: 1px solid var(--color-borde); border-radius: 8px; padding: .6rem .9rem; background: var(--color-superficie); color: var(--color-primario); font: inherit; }
+.navegacion button[aria-pressed="true"], .gestion__productos button[aria-pressed="true"] { background: var(--color-primario); color: var(--color-sobre-primario); }
+.gestion button:disabled { opacity: .5; cursor: not-allowed; }
+.gestion :focus-visible, .navegacion :focus-visible { outline: 3px solid var(--color-acento); outline-offset: 3px; }
+.gestion h1, .gestion h2 { color: var(--color-primario); }
+.gestion__columnas { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr); gap: var(--espacio-6); }
+.gestion__productos { list-style: none; padding: 0; max-height: 65vh; overflow: auto; }
+.gestion__productos button { width: 100%; text-align: left; margin-bottom: .5rem; }
+.gestion fieldset { border: 1px solid var(--color-borde); border-radius: var(--radio); background: var(--color-superficie); margin: 0 0 var(--espacio-5); padding: var(--espacio-5); min-width: 0; }
+.gestion legend { font-weight: 700; }
+.gestion__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--espacio-4); margin-bottom: var(--espacio-5); }
+.gestion label { display: flex; flex-direction: column; gap: var(--espacio-1); }
+.gestion input, .gestion select { width: 100%; min-width: 0; font: inherit; padding: .65rem; border: 1px solid var(--color-borde); border-radius: 6px; background: var(--color-fondo); color: var(--color-texto); }
+.gestion__acceso { max-width: 480px; }
+.gestion__acceso label { margin-bottom: var(--espacio-4); }
+.gestion__error { background: var(--color-error-fondo); color: var(--color-error); border: 1px solid var(--color-error-borde); padding: var(--espacio-4); border-radius: 8px; }
+.gestion__aviso { background: var(--color-acento-fondo); padding: var(--espacio-4); border-radius: 8px; }
+.gestion .gestion__borrar { color: var(--color-error); }
+.gestion__tabla { overflow-x: auto; margin-bottom: var(--espacio-5); }
+.gestion table { border-collapse: collapse; width: 100%; }
+.gestion th, .gestion td { text-align: left; border-bottom: 1px solid var(--color-borde); padding: .6rem; }
+.gestion caption { text-align: left; font-weight: bold; }
+.gestion pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; padding: 1rem; background: var(--color-superficie); }
+.gestion__historial { padding-left: 1.5rem; }
+.gestion__historial li { margin-bottom: 1rem; }
+@media (max-width: 760px) { .gestion__columnas { grid-template-columns: 1fr; } .gestion__productos { max-height: 250px; } }

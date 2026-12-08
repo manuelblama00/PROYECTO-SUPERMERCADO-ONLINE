@@ -463,3 +463,12 @@ ResultadosComparacion distingue precios ausentes de condiciones de venta incompa
 La muestra de Font Vella en El Corte Inglés exige múltiplos de seis. Una botella deja esa tienda sin total. Con seis, la cesta de 1 Nocilla y 2 Saimaza suma 21,01 € en El Corte Inglés, 15,47 € en Mercadona y 16,75 € en DIA. La selección usa la observación más reciente de cada zona anterior o igual a la fecha de ejecución.
 
 Comprobación de componentes y comunicación de API con respuestas simuladas: node --test tests/comparacion.test.js. La ejecución real con el navegador se registra en ../specs/001-basket-comparison/validation.md.
+
+
+## Gestión añadida el 8 de diciembre de 2026
+
+App ofrece Catálogo y Gestión. El catálogo se conserva montado para mantener la cesta al cambiar de sección. Gestion.jsx presenta sesión, formularios de productos, observaciones de precio e historial. api/gestion.js envía cookies y CSRF y comunica 401, 403, 409 y validaciones. No se guardan contraseñas ni tokens en localStorage.
+
+Cada cambio refresca el catálogo y señala que la comparación debe repetirse. Los productos eliminados se retiran de la cesta. Actualizar catálogo permite incorporar cambios de otra pestaña. La API y la explicación vigente están en ../docs/API_GESTION.md y ../docs/GESTION_CATALOGO.md. Las instrucciones históricas de ejecutar scripts 03/04 repetidamente quedan sustituidas por la inicialización controlada del backend.
+
+Comprobaciones: desde frontend, npm test, npm run lint y npm run build. Las pruebas de cliente simulan fetch y renderizan componentes en servidor; el recorrido interactivo con navegador se registra por separado.

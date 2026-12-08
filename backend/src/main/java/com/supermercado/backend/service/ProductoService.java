@@ -1,7 +1,6 @@
 package com.supermercado.backend.service;
 
 import com.supermercado.backend.dao.ProductoDao;
-import com.supermercado.backend.dto.CrearProductoRequest;
 import com.supermercado.backend.dto.PrecioProductoResponse;
 import com.supermercado.backend.model.Producto;
 import org.springframework.stereotype.Service;
@@ -26,10 +25,4 @@ public class ProductoService {
         return productoDao.listarPrecios(productoId);
     }
 
-    public Producto crear(CrearProductoRequest datos) throws SQLException {
-        // La imagen todavía no se envía al crear un producto: se guarda vacía (null).
-        var producto = new Producto(null, datos.nombre(), datos.marca(), datos.contenido(),
-                datos.unidadMedida(), datos.unidadesPack(), datos.ean(), null);
-        return productoDao.crear(producto);
-    }
 }

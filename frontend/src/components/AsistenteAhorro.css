@@ -1,0 +1,8 @@
+.asistente { margin-top: 1.5rem; border-top: 1px solid #d5dacd; padding-top: 1rem; }
+.asistente label { display: block; margin: .65rem 0; line-height: 1.5; }
+.asistente input[type="checkbox"] { margin-right: .5rem; }
+.asistente fieldset { border: 1px solid #d5dacd; border-radius: .5rem; }
+.asistente button { margin: .5rem 0; padding: .65rem; cursor: pointer; }
+.asistente button:disabled { cursor: default; opacity: .6; }
+.asistente [role="alert"] { color: #9c2525; }
+.asistente__propuesta { margin-top: 1rem; padding: .75rem; border: 1px solid #43644e; border-radius: .5rem; }

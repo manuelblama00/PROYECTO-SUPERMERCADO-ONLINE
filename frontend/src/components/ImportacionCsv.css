@@ -1,0 +1,10 @@
+.csv { border: 1px solid var(--color-borde); border-radius: var(--radio); padding: var(--espacio-5); margin-bottom: var(--espacio-8); background: var(--color-superficie); }
+.csv h2 { margin-top: 0; }
+.csv input[type="file"] { max-width: 100%; }
+.csv__contadores { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: var(--espacio-3); }
+.csv__contadores div { padding: var(--espacio-3); border-radius: 8px; background: var(--color-fondo); }
+.csv__contadores dt { font-size: .85rem; color: var(--color-texto-suave); }
+.csv__contadores dd { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.csv__revision { margin-bottom: var(--espacio-5); }
+.csv details { margin-top: var(--espacio-5); }
+.csv li { overflow-wrap: anywhere; }

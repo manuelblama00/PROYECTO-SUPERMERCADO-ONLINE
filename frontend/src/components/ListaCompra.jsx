@@ -2,13 +2,14 @@ import { useState } from "react";
 import { compararCesta } from "../api/comparaciones";
 import { formatearFormato } from "../utils/formato";
 import ResultadosComparacion from "./ResultadosComparacion";
+import AsistenteAhorro from "./AsistenteAhorro";
 import "./ListaCompra.css";
 
 import {
     esCantidadValida, leerPresupuesto, esCodigoPostalValido, MAX_PRODUCTOS_CESTA, MAX_CANTIDAD,
 } from "../utils/cesta";
 
-function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
+function ListaCompra({ revision = "0", lista, productos, onCambiarCantidad, onQuitar, onAplicarPropuesta }) {
     const [presupuestoTexto, setPresupuestoTexto] = useState("");
     const [codigoPostal, setCodigoPostal] = useState("41010");
     // "inicial" | "cargando" | "error" | "listo"
@@ -17,6 +18,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
     const [mensajeError, setMensajeError] = useState("");
     // Cesta que se comparó por última vez (como texto), para detectar cambios posteriores.
     const [cestaComparada, setCestaComparada] = useState("");
+    const [revisionComparada, setRevisionComparada] = useState(revision);
 
     const presupuesto = leerPresupuesto(presupuestoTexto);
     const cantidadesValidas = lista.every(elemento => esCantidadValida(elemento.cantidad));
@@ -32,7 +34,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
             cantidad: Number(elemento.cantidad),
         })),
     };
-    const resultadosDesactualizados = estado === "listo" && JSON.stringify(cesta) !== cestaComparada;
+    const resultadosDesactualizados = estado === "listo" && (JSON.stringify(cesta) !== cestaComparada || revision !== revisionComparada);
 
     function buscarProducto(productoId) {
         return productos.find(producto => producto.id === productoId);
@@ -62,6 +64,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
             const datos = await compararCesta(cesta);
             setResultados(datos);
             setCestaComparada(JSON.stringify(cesta));
+            setRevisionComparada(revision);
             setEstado("listo");
         } catch (excepcion) {
             console.error("No se pudo comparar la cesta:", excepcion);
@@ -89,7 +92,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
                 <>
                     {resultadosDesactualizados && (
                         <p className="lista-compra__aviso lista-compra__aviso--nota" role="status">
-                            Has cambiado la lista, el presupuesto o el código postal. Pulsa Comparar para actualizar.
+                            La lista, el presupuesto, la zona o los datos del catálogo han cambiado. Pulsa Comparar para actualizar.
                         </p>
                     )}
                     <ResultadosComparacion
@@ -224,6 +227,10 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
                 </p>
             </form>
 
+            {puedeComparar && lista.length <= 20 && <AsistenteAhorro
+                key={`${JSON.stringify(cesta)}-${revision}`}
+                cesta={cesta} productos={productos} onAplicar={onAplicarPropuesta} />}
+            {lista.length > 20 && <p>El asistente de IA admite hasta 20 productos; la comparación habitual admite 100.</p>}
             {mostrarResultados()}
         </section>
     );

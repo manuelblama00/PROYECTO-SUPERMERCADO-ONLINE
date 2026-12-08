@@ -50,8 +50,8 @@ function PreciosProducto({ productoId, id }) {
 
         return (
             <ul className="precios__lista">
-                {precios.map(precio => (
-                    <li key={precio.supermercado} className="precios__fila">
+                {precios.map((precio, indice) => (
+                    <li key={`${precio.supermercado}-${precio.fechaConsulta}-${indice}`} className="precios__fila">
                         <span className="precios__supermercado">{precio.supermercado}</span>
                         <span className="precios__importe">{formatearPrecio(precio.precio)}</span>
                         <span className="precios__fecha">{formatearFecha(precio.fechaConsulta)}</span>

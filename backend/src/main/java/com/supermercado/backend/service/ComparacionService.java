@@ -37,6 +37,10 @@ public class ComparacionService {
     }
 
     public List<ComparacionResponse> comparar(ComparacionRequest cesta) throws SQLException {
+        return comparar(cesta, cargarDatos(cesta));
+    }
+
+    public ComparacionDao.Datos cargarDatos(ComparacionRequest cesta) throws SQLException {
         var ids = cesta.productos().stream().map(ProductoCestaRequest::productoId).toList();
         if (new HashSet<>(ids).size() != ids.size()) {
             throw new ComparacionException(400, "Cada producto debe aparecer una sola vez en la cesta.");
@@ -47,6 +51,11 @@ public class ComparacionService {
             throw new ComparacionException(404, "No existen los productos: " + inexistentes);
         }
 
+        return datos;
+    }
+
+    // Reutiliza una sola instantánea para contrastar dos cestas con los mismos precios.
+    public List<ComparacionResponse> comparar(ComparacionRequest cesta, ComparacionDao.Datos datos) {
         var preciosPorTienda = new HashMap<Long, Map<Long, ComparacionDao.Precio>>();
         for (var precio : datos.precios()) {
             preciosPorTienda.computeIfAbsent(precio.tiendaId(), id -> new HashMap<>())

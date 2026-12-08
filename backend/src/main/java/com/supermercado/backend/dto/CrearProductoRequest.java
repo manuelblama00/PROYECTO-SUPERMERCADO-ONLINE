@@ -10,6 +10,8 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
+/** DTO histórico de la primera alta. La gestión actual utiliza ProductoGestionRequest. */
+@Deprecated
 public record CrearProductoRequest(
         @NotBlank(message = "El nombre es obligatorio")
         @Size(max = 150, message = "El nombre admite hasta 150 caracteres") String nombre,

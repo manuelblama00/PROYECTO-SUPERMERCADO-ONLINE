@@ -435,10 +435,17 @@ public class GeolocalizacionClient {
             int estado = respuesta.statusCode();
             if (estado == 200) {
                 String cuerpo = respuesta.body();
-                // Overpass a veces responde 200 con un aviso de que la consulta no terminó (resultado incompleto).
-                if ("Overpass".equals(servicio) && cuerpo != null && cuerpo.contains("\"remark\"")
-                        && cuerpo.contains("runtime error")) {
-                    throw new FalloTransitorio("consulta no completada por el servidor", true, null);
+                // Validar aquí permite probar otro servidor aunque este haya respondido 200.
+                if ("Overpass".equals(servicio)) {
+                    Map<String, Object> datos;
+                    try {
+                        datos = jsonParser.parseMap(cuerpo);
+                    } catch (RuntimeException excepcion) {
+                        throw new FalloTransitorio("respuesta JSON no interpretable", true, excepcion);
+                    }
+                    if (datos.containsKey("remark") || !(datos.get("elements") instanceof List<?>)) {
+                        throw new FalloTransitorio("respuesta incompleta de Overpass", true, null);
+                    }
                 }
                 return cuerpo;
             }

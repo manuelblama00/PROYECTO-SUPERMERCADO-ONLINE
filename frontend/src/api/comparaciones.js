@@ -1,19 +1,7 @@
-import { EJEMPLO_COMPARACION } from "./ejemploComparacion";
-
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
-
-// true  → devuelve la respuesta de ejemplo de src/api/ejemploComparacion.js (sin backend).
-// false → envía la cesta a POST /api/comparaciones. Cambiarlo cuando Manuel publique el endpoint.
-const USAR_EJEMPLO = true;
 
 // cesta = { presupuesto: 12, codigoPostal: "41010", productos: [{ productoId: 1, cantidad: 2 }] }
 export async function compararCesta(cesta) {
-    if (USAR_EJEMPLO) {
-        // Pequeña espera para imitar la red y poder ver «Comparando precios...».
-        await new Promise(resolver => setTimeout(resolver, 500));
-        return EJEMPLO_COMPARACION;
-    }
-
     let respuesta;
     try {
         respuesta = await fetch(`${API_URL}/api/comparaciones`, {

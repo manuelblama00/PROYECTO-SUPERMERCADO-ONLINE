@@ -155,7 +155,8 @@
     gap: var(--espacio-2);
 }
 
-.lista-compra__fila-formulario input {
+.lista-compra__fila-formulario input,
+.lista-compra__formulario > input {
     flex: 1;
     min-width: 0;
     padding: var(--espacio-2) var(--espacio-3);
@@ -297,4 +298,32 @@
 .resultados__presupuesto--supera {
     font-weight: 700;
     color: var(--color-error);
+}
+
+.resultados__fuentes {
+    margin-top: var(--espacio-3);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+.resultados__fuentes summary {
+    cursor: pointer;
+    color: var(--color-primario);
+    font-weight: 700;
+}
+
+.resultados__fuentes ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+    padding-left: var(--espacio-4);
+}
+
+.resultados__fuentes li span,
+.resultados__fuentes li a {
+    display: block;
+}
+
+.resultados__fuentes a {
+    color: var(--color-primario);
 }

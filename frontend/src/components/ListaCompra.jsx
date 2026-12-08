@@ -4,25 +4,13 @@ import { formatearFormato } from "../utils/formato";
 import ResultadosComparacion from "./ResultadosComparacion";
 import "./ListaCompra.css";
 
-// Los precios de la primera muestra son de Sevilla; la guía pide probar con este código postal.
-const CODIGO_POSTAL = "41010";
-
-// Cantidad: solo cifras y mayor que cero ("2" sí; "", "0", "1,5" no).
-function esCantidadValida(texto) {
-    return /^\d+$/.test(texto) && Number(texto) > 0;
-}
-
-// Presupuesto: admite coma o punto y hasta dos decimales ("12", "12,5", "12.50").
-function leerPresupuesto(texto) {
-    if (!/^\d+([.,]\d{1,2})?$/.test(texto)) {
-        return null;
-    }
-    const importe = Number(texto.replace(",", "."));
-    return importe > 0 ? importe : null;
-}
+import {
+    esCantidadValida, leerPresupuesto, esCodigoPostalValido, MAX_PRODUCTOS_CESTA, MAX_CANTIDAD,
+} from "../utils/cesta";
 
 function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
     const [presupuestoTexto, setPresupuestoTexto] = useState("");
+    const [codigoPostal, setCodigoPostal] = useState("41010");
     // "inicial" | "cargando" | "error" | "listo"
     const [estado, setEstado] = useState("inicial");
     const [resultados, setResultados] = useState([]);
@@ -32,12 +20,13 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
 
     const presupuesto = leerPresupuesto(presupuestoTexto);
     const cantidadesValidas = lista.every(elemento => esCantidadValida(elemento.cantidad));
-    const puedeComparar = lista.length > 0 && cantidadesValidas && presupuesto !== null;
+    const puedeComparar = lista.length > 0 && lista.length <= MAX_PRODUCTOS_CESTA
+        && cantidadesValidas && presupuesto !== null && esCodigoPostalValido(codigoPostal);
 
     // Cuerpo exacto que espera POST /api/comparaciones.
     const cesta = {
         presupuesto,
-        codigoPostal: CODIGO_POSTAL,
+        codigoPostal: codigoPostal.trim(),
         productos: lista.map(elemento => ({
             productoId: elemento.productoId,
             cantidad: Number(elemento.cantidad),
@@ -50,18 +39,16 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
     }
 
     function cambiarPresupuesto(evento) {
-        // Solo cifras y un separador decimal.
-        setPresupuestoTexto(evento.target.value.replace(/[^\d.,]/g, ""));
+        setPresupuestoTexto(evento.target.value);
     }
 
     function cambiarCantidad(productoId, texto) {
-        // Solo cifras: así nunca se cuela un decimal o un signo negativo.
-        onCambiarCantidad(productoId, texto.replace(/\D/g, ""));
+        onCambiarCantidad(productoId, texto);
     }
 
     function sumarCantidad(elemento, incremento) {
         const actual = esCantidadValida(elemento.cantidad) ? Number(elemento.cantidad) : 1;
-        onCambiarCantidad(elemento.productoId, String(Math.max(1, actual + incremento)));
+        onCambiarCantidad(elemento.productoId, String(Math.min(MAX_CANTIDAD, Math.max(1, actual + incremento))));
     }
 
     async function comparar(evento) {
@@ -102,7 +89,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
                 <>
                     {resultadosDesactualizados && (
                         <p className="lista-compra__aviso lista-compra__aviso--nota" role="status">
-                            Has cambiado la lista o el presupuesto. Pulsa Comparar para actualizar.
+                            Has cambiado la lista, el presupuesto o el código postal. Pulsa Comparar para actualizar.
                         </p>
                     )}
                     <ResultadosComparacion
@@ -160,6 +147,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
                                         id={idCantidad}
                                         type="text"
                                         inputMode="numeric"
+                                        maxLength={16}
                                         value={elemento.cantidad}
                                         onChange={evento => cambiarCantidad(elemento.productoId, evento.target.value)}
                                         aria-invalid={!valida}
@@ -167,6 +155,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
                                     <button
                                         type="button"
                                         onClick={() => sumarCantidad(elemento, 1)}
+                                        disabled={valida && Number(elemento.cantidad) >= MAX_CANTIDAD}
                                         aria-label={`Añadir una unidad de ${producto.nombre}`}
                                     >
                                         +
@@ -184,7 +173,7 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
 
                                 {!valida && (
                                     <p className="lista-compra__error-campo">
-                                        Indica una cantidad entera mayor que cero.
+                                        Indica una cantidad entera entre 1 y 999.
                                     </p>
                                 )}
                             </li>
@@ -194,12 +183,26 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
             )}
 
             <form className="lista-compra__formulario" onSubmit={comparar}>
+                <label htmlFor="codigo-postal-comparacion">Código postal de los precios</label>
+                <input
+                    id="codigo-postal-comparacion"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={5}
+                    value={codigoPostal}
+                    onChange={evento => setCodigoPostal(evento.target.value)}
+                    aria-invalid={!esCodigoPostalValido(codigoPostal)}
+                />
+                {!esCodigoPostalValido(codigoPostal) && (
+                    <p className="lista-compra__error-campo">Introduce un código postal español de cinco cifras.</p>
+                )}
                 <label htmlFor="presupuesto">Presupuesto (€)</label>
                 <div className="lista-compra__fila-formulario">
                     <input
                         id="presupuesto"
                         type="text"
                         inputMode="decimal"
+                        maxLength={16}
                         placeholder="12,00"
                         value={presupuestoTexto}
                         onChange={cambiarPresupuesto}
@@ -210,9 +213,15 @@ function ListaCompra({ lista, productos, onCambiarCantidad, onQuitar }) {
                     </button>
                 </div>
                 {presupuestoTexto !== "" && presupuesto === null && (
-                    <p className="lista-compra__error-campo">Escribe un importe mayor que cero, por ejemplo 12,50.</p>
+                    <p className="lista-compra__error-campo">Escribe un importe entre 0,01 y 9.999.999,99 €, con hasta dos decimales.</p>
                 )}
-                <p className="lista-compra__ayuda">Precios de Sevilla (código postal {CODIGO_POSTAL}).</p>
+                {lista.length > MAX_PRODUCTOS_CESTA && (
+                    <p className="lista-compra__error-campo">La cesta admite hasta 100 productos distintos.</p>
+                )}
+                <p className="lista-compra__ayuda">
+                    Se compara cada unidad de venta del catálogo; un pack cuenta como una unidad.
+                    La muestra de precios corresponde a 41010.
+                </p>
             </form>
 
             {mostrarResultados()}

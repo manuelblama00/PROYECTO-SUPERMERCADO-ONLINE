@@ -1,4 +1,4 @@
-import { formatearPrecio } from "../utils/formato";
+import { formatearFecha, formatearPrecio } from "../utils/formato";
 
 // La API puede indicar los productos sin precio por su nombre o por su id.
 // Si llega un id, se busca su nombre en el catálogo.
@@ -16,7 +16,11 @@ function nombreSinPrecio(elemento, productos) {
 function ResultadosComparacion({ resultados, presupuesto, productos }) {
     // El más barato solo se marca entre las cestas completas (total distinto de null).
     const totales = resultados.filter(r => r.total !== null).map(r => r.total);
-    const masBarato = totales.length > 1 ? Math.min(...totales) : null;
+    const masBarato = totales.length > 0 ? Math.min(...totales) : null;
+
+    if (resultados.length === 0) {
+        return <p role="status">Todavía no hay supermercados registrados para comparar.</p>;
+    }
 
     return (
         <ul className="resultados">
@@ -43,10 +47,17 @@ function ResultadosComparacion({ resultados, presupuesto, productos }) {
                         {incompleta ? (
                             <>
                                 <p className="resultados__total resultados__total--incompleta">Cesta incompleta</p>
-                                <p className="resultados__detalle">
-                                    Sin precio:{" "}
-                                    {resultado.productosSinPrecio.map(e => nombreSinPrecio(e, productos)).join(", ")}
-                                </p>
+                                {resultado.productosSinPrecio.length > 0 && (
+                                    <p className="resultados__detalle">
+                                        Sin precio en este código postal:{" "}
+                                        {resultado.productosSinPrecio.map(e => nombreSinPrecio(e, productos)).join(", ")}
+                                    </p>
+                                )}
+                                {resultado.incidencias.map(incidencia => (
+                                    <p key={`${incidencia.productoId}-${incidencia.codigo}`} className="resultados__detalle">
+                                        {nombreSinPrecio(incidencia.productoId, productos)}: {incidencia.mensaje}
+                                    </p>
+                                ))}
                             </>
                         ) : (
                             <>
@@ -59,6 +70,29 @@ function ResultadosComparacion({ resultados, presupuesto, productos }) {
                                         : "Dentro del presupuesto"}
                                 </p>
                             </>
+                        )}
+                        {resultado.observaciones.length > 0 && (
+                            <details className="resultados__fuentes">
+                                <summary>Ver precios y fuentes</summary>
+                                <p>Precios de referencia con su fecha de consulta. Los formatos corresponden al catálogo.</p>
+                                <ul>
+                                    {resultado.observaciones.map(observacion => (
+                                        <li key={observacion.productoId}>
+                                            <strong>{nombreSinPrecio(observacion.productoId, productos)}</strong>
+                                            <span>
+                                                {observacion.cantidad} × {formatearPrecio(observacion.precioUnitario)}
+                                                {" = "}{formatearPrecio(observacion.subtotal)}
+                                                {" · "}{formatearFecha(observacion.fechaConsulta)}
+                                            </span>
+                                            {/^https?:\/\//i.test(observacion.fuenteUrl) && (
+                                                <a href={observacion.fuenteUrl} target="_blank" rel="noreferrer">
+                                                    Consultar fuente de {nombreSinPrecio(observacion.productoId, productos)}
+                                                </a>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </details>
                         )}
                     </li>
                 );

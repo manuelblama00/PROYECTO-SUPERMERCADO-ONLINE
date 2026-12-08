@@ -1,6 +1,7 @@
 package com.supermercado.backend.controller;
 
 import com.supermercado.backend.exception.GeolocalizacionException;
+import com.supermercado.backend.exception.ComparacionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -33,13 +34,18 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(excepcion.getEstado()).body(Map.of("mensaje", excepcion.getMessage()));
     }
 
+    @ExceptionHandler(ComparacionException.class)
+    public ResponseEntity<Map<String, String>> gestionarComparacion(ComparacionException excepcion) {
+        return ResponseEntity.status(excepcion.getEstado()).body(Map.of("mensaje", excepcion.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> gestionarValidacion(MethodArgumentNotValidException excepcion) {
         var errores = excepcion.getBindingResult().getFieldErrors().stream()
                 .map(error -> Map.of("campo", error.getField(),
                         "mensaje", error.getDefaultMessage() == null ? "Valor incorrecto" : error.getDefaultMessage()))
                 .toList();
-        return ResponseEntity.badRequest().body(Map.of("mensaje", "Revisa los datos del producto.", "errores", errores));
+        return ResponseEntity.badRequest().body(Map.of("mensaje", "Revisa los datos enviados.", "errores", errores));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

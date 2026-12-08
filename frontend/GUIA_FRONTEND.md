@@ -451,3 +451,15 @@ El `^` obliga a que el nombre **empiece** así. Por eso «El Corte Inglés Nervi
 - **¿Por qué hay productos sin precio en El Corte Inglés?** Porque no los vende en el mismo formato, y comparar otro tamaño falsearía el resultado (sección 13).
 - **¿Por qué «Viajes El Corte Inglés» no sale en el buscador?** La expresión regular exige que el nombre empiece por «El Corte Inglés» o «Hipercor» (sección 13).
 - **¿Qué hubo que cambiar en el catálogo para mostrar un supermercado más?** Nada: los componentes pintan los supermercados que devuelve la API.
+
+## Actualización del 8 de diciembre: comparación real
+
+La sección histórica 12 describe el desarrollo con respuesta de ejemplo. Desde esta entrega, api/comparaciones.js envía siempre POST /api/comparaciones y USAR_EJEMPLO se ha retirado. ejemploComparacion.js conserva únicamente el ejemplo histórico y carece de importación en la aplicación.
+
+ListaCompra permite elegir el código postal de los precios, valida 1 a 999 unidades, hasta 100 productos distintos y un presupuesto de 0,01 a 9.999.999,99 euros. Un pack del catálogo es una unidad de venta. Cambiar cesta, presupuesto o zona conserva el aviso de resultados desactualizados.
+
+ResultadosComparacion distingue precios ausentes de condiciones de venta incompatibles. Un total nulo representa una cesta incompleta y carece de clasificación de presupuesto. Los empates completos se marcan como más baratos. Ver precios y fuentes muestra el cálculo por producto, fecha y enlace de origen.
+
+La muestra de Font Vella en El Corte Inglés exige múltiplos de seis. Una botella deja esa tienda sin total. Con seis, la cesta de 1 Nocilla y 2 Saimaza suma 21,01 € en El Corte Inglés, 15,47 € en Mercadona y 16,75 € en DIA. La selección usa la observación más reciente de cada zona anterior o igual a la fecha de ejecución.
+
+Comprobación de componentes y comunicación de API con respuestas simuladas: node --test tests/comparacion.test.js. La ejecución real con el navegador se registra en ../specs/001-basket-comparison/validation.md.

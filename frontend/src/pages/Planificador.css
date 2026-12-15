@@ -1,0 +1,90 @@
+
+.plan { max-width:1360px; margin:auto; color:var(--color-primario); outline:none; scroll-margin-top:0 }
+.plan h1,.plan h2,.platos strong,.contador output,.importe { font-family:Georgia,serif; line-height:1.2; letter-spacing:-.03em }
+.plan h1 { font-size:var(--titulo-pagina); margin:.4em 0 }
+.plan button,.plan select { min-height:46px; border:1px solid var(--color-primario); border-radius:3rem; padding:.6rem 1rem; font:inherit; font-weight:700; color:inherit; background:transparent; cursor:pointer }
+.plan button:hover:not(:disabled) { box-shadow:0 0 0 2px var(--color-acento) }
+.plan button:disabled { opacity:.5; cursor:not-allowed }
+.plan .principal,.semanas-locales [aria-pressed=true] { background:var(--color-primario); color:white }
+.plan progress { width:100%; height:.75rem; accent-color:var(--color-acento); display:block; margin:1rem 0 }
+.flujo-menu { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:5%; max-width:1180px; margin:auto }
+.flujo-menu > * { min-width:0 }
+.flujo-menu img { width:100%; display:block; border-radius:var(--radio) }
+.mesa,.carrito { position:relative; overflow:hidden }
+.mesa > img:first-child,.carrito img,.flujo-menu > img { aspect-ratio:1; object-fit:cover }
+.mesa .vajilla { position:absolute; width:24%; aspect-ratio:1; object-fit:cover; border-radius:50%; top:38%; left:38%; transition:transform .35s; box-shadow:var(--sombra-elevada) }
+.carrito span { position:absolute; left:45%; top:0; font-size:3rem; animation:caer 2.4s infinite; opacity:0 }
+.carrito span:nth-of-type(2) { left:34%; animation-delay:.8s }
+.carrito span:nth-of-type(3) { left:57%; animation-delay:1.6s }
+@keyframes caer {
+    from { transform:translateY(-100%) rotate(-30deg); opacity:1 }
+    30% { opacity:1 }
+    42%,to { transform:translateY(clamp(80px,15vw,190px)) rotate(45deg); opacity:0 }
+}
+.preferencias { padding:1rem; font-size:1.1rem }
+.preferencias > button,.preferencias select { width:100%; margin-top:.65rem }
+.acciones,.contador,.semana header,.semanas-locales,.equipos,.envase { display:flex; gap:.7rem; flex-wrap:wrap; align-items:center }
+.acciones { margin-top:1.7rem }
+.acciones button,.contador output { flex:1 }
+.contador output { text-align:center; font-size:clamp(1.3rem,2.4vw,2.3rem) }
+.contador button { padding:0; width:50px; height:50px; font-size:2rem }
+.preferencias label { display:block; margin-top:1.3rem; font-weight:700 }
+.importe,.importe input { font: bold clamp(1.55rem,2.4vw,2.15rem) Georgia,serif }
+.importe input { width:80%; color:inherit; background:transparent; border:0; border-bottom:1px dashed var(--color-primario) }
+.preferencias input { accent-color:var(--color-primario) }
+.preferencias input[type=range] { width:100%; min-height:40px; margin:0 }
+.preferencias .permiso { font-size:.92rem; font-weight:400 }
+.plan [role=alert] { color:var(--color-error) }
+.equipos span,.plan mark { border-radius:10px; padding:.35rem .6rem; background:var(--color-acento-fondo); color:var(--color-acento-texto) }
+.plan { overflow-wrap:break-word }
+.platos > button { display:flex; flex-direction:column; align-self:stretch }
+.platos > button span { margin-top:auto; width:100% }
+.plan button { max-width:100% }
+.semana header h1 { margin-right:auto }
+.semanas-locales { margin:.6rem 0 1.5rem }
+.platos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; align-items:start; margin-top:1rem }
+.platos > button,.balance { border:1px solid var(--color-borde); border-radius:var(--radio); background:var(--color-superficie); overflow:hidden }
+.platos > button { position:relative; cursor:pointer; padding:0; text-align:left; width:100% }
+.platos > button:focus-visible { outline-offset:-4px }
+.platos img { display:block; width:100%; aspect-ratio:1.55; object-fit:cover }
+.platos > button b { position:absolute; top:.75rem; left:.75rem; background:var(--color-fondo); border-radius:2rem; padding:.35rem .7rem }
+.platos strong { display:block; font-size:clamp(1.08rem,1.35vw,1.3rem); padding:.75rem 1rem; min-height:0; text-wrap:pretty }
+.platos > button span { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:0 .8rem 1rem; gap:.35rem; font-size:.9rem }
+.platos > button span:after { content:"→" }
+.balance { padding:1.2rem; background:#e5ead6; align-self:stretch; display:flex; flex-direction:column; gap:.6rem; justify-content:center }
+.balance h2,.balance progress { margin:0 }
+.balance strong { padding:0; min-height:0; font-size:clamp(1.55rem,2.4vw,2.15rem) }
+.envase { justify-content:space-between; border-bottom:1px solid var(--color-borde); padding:.75rem 0 }
+#compra-plan { scroll-margin-top:6rem }
+@media(max-width:1050px) { .platos { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(max-width:780px) {
+    .flujo-menu { display:flex; flex-direction:column; gap:.5rem }
+    .flujo-menu > * { width:100%; max-width:490px }
+    .flujo-menu > :first-child { max-width:320px }
+    .preferencias { padding:.5rem 0 }
+    .platos { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .semanas-locales button { flex:1; padding:.4rem; white-space:normal }
+}
+@media(max-width:540px) { .platos { grid-template-columns:1fr } .platos strong { min-height:0 } }
+@media(prefers-reduced-motion:reduce) { .mesa .vajilla { transition:none } .carrito span { display:none } }
+.cocina__foto { position:relative }
+.cocina__foto img { display:block; width:100%; height:auto; border-radius:16px }
+.cocina__foto button { position:absolute; transform:translate(-50%,-50%); min-height:44px; padding:0; border-radius:12px; display:grid; place-items:center; background:transparent; border:2px dashed #fff9; transition:box-shadow .2s, background .2s }
+.cocina__foto button[aria-pressed=true] { border:2px solid #ffd272; background:#ffbe3215; box-shadow:0 0 12px #ffbf4577 }
+.cocina__foto span { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; font-size:20px; color:#213c25; background:white; box-shadow:0 2px 6px #0005; transition:transform .2s }
+.cocina__foto [aria-pressed=true] span { background:#ffd272 }
+.cocina__foto button:is(:hover,:focus-visible) span { transform:scale(1.15) }
+.cocina__foto button:focus-visible { outline:3px solid white; outline-offset:3px }
+.cocina__foto small { display:none; position:absolute; bottom:65%; background:#16381e; color:white; padding:5px 8px; border-radius:8px; white-space:normal; z-index:2 }
+.cocina__foto button:is(:hover,:focus-visible) small { display:block }
+.cocina__pie, .cocina__pie label { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin:0 }
+.cocina__pie { justify-content:space-between; margin-top:.75rem; font-size:.9rem }
+.cocina__pie input { width:18px; height:18px; margin:0; accent-color:var(--color-primario) }
+.cocina__pie button { width:auto; padding:0 .6rem }
+@media(prefers-reduced-motion:reduce) { .cocina__foto button, .cocina__foto span { transition:none } }
+
+.cocina__foto button:nth-of-type(2) small,.cocina__foto button:nth-of-type(5) small { right:0 }
+.cocina__foto button:nth-of-type(3) small { left:0 }
+.plan .acciones button { min-width:7rem }
+.plan .preferencias { font-size:1rem }
+.plan .preferencias label.permiso { font-weight:400; line-height:1.55 }

@@ -21,6 +21,7 @@ async function pedir(ruta, opciones = {}) {
 }
 
 export const sesionGestion = () => pedir("/api/gestion/sesion");
+export const categoriasGestion = () => pedir("/api/productos/categorias");
 export const productosGestion = () => pedir("/api/productos");
 export const tiendasGestion = () => pedir("/api/tiendas");
 export const preciosGestion = id => pedir(`/api/gestion/productos/${id}/precios`);
@@ -47,15 +48,15 @@ export async function salirGestion() {
     try { await escribir("/api/gestion/logout", "POST"); } finally { csrf = null; }
 }
 export const guardarProductoGestion = datos => {
-    const { nombre, marca, contenido, unidadMedida, unidadesPack, ean, imagenUrl, version } = datos;
+    const { nombre, marca, contenido, unidadMedida, unidadesPack, ean, imagenUrl, version, categoria } = datos;
     return escribir(datos.id ? `/api/productos/${datos.id}` : "/api/productos", datos.id ? "PUT" : "POST",
-        { nombre, marca, contenido, unidadMedida, unidadesPack, ean, imagenUrl, version });
+        { nombre, marca, contenido, unidadMedida, unidadesPack, ean, imagenUrl, version, categoria });
 };
 export const borrarProductoGestion = dato => escribir(`/api/productos/${dato.id}`, "DELETE", undefined, dato.version);
 export const guardarPrecioGestion = (productoId, datos) => {
-    const { tiendaId, precio, fechaConsulta, codigoPostal, fuenteUrl, multiploCompra, version } = datos;
+    const { tiendaId, precio, fechaConsulta, fuenteUrl, multiploCompra, version } = datos;
     return escribir(datos.id ? `/api/precios/${datos.id}` : `/api/productos/${productoId}/precios`, datos.id ? "PUT" : "POST",
-        { tiendaId, precio, fechaConsulta, codigoPostal, fuenteUrl, multiploCompra, version });
+        { tiendaId, precio, fechaConsulta, fuenteUrl, multiploCompra, version });
 };
 export const borrarPrecioGestion = dato => escribir(`/api/precios/${dato.id}`, "DELETE", undefined, dato.version);
 
@@ -83,3 +84,13 @@ export async function descargarPlantillaCsv() {
 
 // Reutiliza sesión y CSRF; la clave de OpenRouter nunca llega al navegador.
 export const solicitarAhorro = datos => escribir("/api/asistente/ahorro", "POST", datos);
+
+export const solicitarMenu = datos => escribir("/api/asistente/menu", "POST", datos);
+
+export function errorAsistente(error) {
+    if ([401,403].includes(error.estado)) return "Actualiza la página y vuelve a intentarlo.";
+    if (error.estado >= 500) return "La IA no está disponible en este momento.";
+    return error.message;
+}
+
+export const buscarPorUbicacion = punto => escribir("/api/supermercados/ubicacion", "POST", punto);

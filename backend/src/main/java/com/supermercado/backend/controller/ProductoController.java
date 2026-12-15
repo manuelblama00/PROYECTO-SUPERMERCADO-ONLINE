@@ -1,6 +1,7 @@
 package com.supermercado.backend.controller;
 
 import com.supermercado.backend.model.Producto;
+import com.supermercado.backend.dto.PrecioCatalogo;
 import com.supermercado.backend.dto.PrecioProductoResponse;
 import com.supermercado.backend.service.ProductoService;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,16 @@ public class ProductoController {
 
     public ProductoController(ProductoService productoService) {
         this.productoService = productoService;
+    }
+
+    @GetMapping("/precios-actuales")
+    public List<PrecioCatalogo> preciosActuales() throws SQLException {
+        return productoService.preciosActuales();
+    }
+
+    @GetMapping("/categorias")
+    public List<String> categorias() throws SQLException {
+        return productoService.categorias();
     }
 
     @GetMapping

@@ -33,6 +33,12 @@ public class AsistenteIaClient {
     private LocalDate dia;
     private int intentos;
     private Instant ultima;
+    @Value("${IA_LIMITE_DIARIO:50}") private int limiteDiario = 50;
+    @Value("${IA_LIMITE_IP:5}") private int limiteIp = 5;
+    @Value("${IA_VENTANA_MINUTOS:10}") private int ventana = 10;
+    @Value("${IA_PAUSA_SEGUNDOS:10}") private int pausa = 10;
+    private final java.util.Deque<Intento> recientes = new java.util.ArrayDeque<>();
+    private record Intento(String ip, Instant instante) {}
 
     @Autowired
     public AsistenteIaClient(@Value("${asistente.api-key:}") String clave) {
@@ -47,14 +53,28 @@ public class AsistenteIaClient {
     }
 
     public JsonNode proponer(Map<String, Object> contexto) {
-        if (clave.isEmpty()) throw new GestionException(503, "El asistente no está configurado. Añade OPENROUTER_API_KEY en el servidor.");
+        return consultar(contexto, INSTRUCCIONES, formato());
+    }
+
+    public JsonNode elegirMenu(Map<String, Object> recetas) {
+        var esquema = Map.of("type", "object", "additionalProperties", false,
+                "properties", Map.of("dias", Map.of("type", "array", "items", Map.of("type", "string"))),
+                "required", List.of("dias"));
+        return consultar(recetas, "Elige siete platos diferentes para lunes a domingo. Alterna bases, "
+                + "evita repetir pasta o arroz en días consecutivos y reparte las legumbres. "
+                + "Devuelve en dias solo siete claves exactas del diccionario recibido.",
+                Map.of("type", "json_schema", "json_schema", Map.of("name", "semana", "strict", true, "schema", esquema)));
+    }
+
+    private JsonNode consultar(Map<String, Object> contexto, String instrucciones, Map<String, Object> formatoSalida) {
+        if (clave.isEmpty()) throw new GestionException(503, "La IA no está disponible en este momento.");
         String cuerpo = json.writeValueAsString(Map.of(
                 "model", "openrouter/free", "stream", false, "max_tokens", 1200,
                 // Evita que el modelo consuma la salida pensando y no llegue a escribir el JSON.
                 "reasoning", Map.of("enabled", false),
                 "provider", Map.of("require_parameters", true),
-                "response_format", formato(),
-                "messages", List.of(Map.of("role", "system", "content", INSTRUCCIONES),
+                "response_format", formatoSalida,
+                "messages", List.of(Map.of("role", "system", "content", instrucciones),
                         Map.of("role", "user", "content", json.writeValueAsString(contexto)))));
         if (cuerpo.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES)
             throw new GestionException(400, "La cesta contiene demasiados datos para el asistente.");
@@ -86,15 +106,28 @@ public class AsistenteIaClient {
     private synchronized void reservarIntento() {
         LocalDate hoy = LocalDate.now(reloj);
         if (!hoy.equals(dia)) { dia = hoy; intentos = 0; }
-        if (intentos >= 50) throw new GestionException(429, "Se alcanzaron los 50 intentos diarios de este servidor. Vuelve mañana.");
-        if (ultima != null && Duration.between(ultima, reloj.instant()).toSeconds() < 10)
-            throw new GestionException(429, "Espera 10 segundos entre consultas al asistente.");
+        if (intentos >= limiteDiario) throw new GestionException(429, "Se alcanzó el límite diario de IA. Vuelve mañana.");
+        if (ultima != null && Duration.between(ultima, reloj.instant()).toSeconds() < pausa)
+            throw new GestionException(429, "Espera unos segundos antes de volver a consultar.");
+        var atributos = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+        if (atributos instanceof org.springframework.web.context.request.ServletRequestAttributes web) {
+            limitarDireccion(web.getRequest().getRemoteAddr());
+        }
         intentos++; ultima = reloj.instant(); // Los fallos externos también consumen cuota.
     }
 
+    synchronized void limitarDireccion(String ip) {
+        Instant ahora = reloj.instant();
+        Instant corte = ahora.minus(Duration.ofMinutes(Math.max(1, ventana)));
+        while (!recientes.isEmpty() && !recientes.getFirst().instante().isAfter(corte)) recientes.removeFirst();
+        if (recientes.stream().filter(i -> i.ip().equals(ip)).count() >= limiteIp)
+            throw new GestionException(429, "Has alcanzado el límite de consultas de tu red. Inténtalo más tarde.");
+        recientes.addLast(new Intento(ip, ahora));
+    }
+
     private JsonNode interpretar(int estado, byte[] cuerpo) {
-        if (estado == 429) throw new GestionException(429, "La cuota gratuita de OpenRouter está agotada o limitada. Espera; no se pasará a un modelo de pago.");
-        if (estado != 200) throw new GestionException(503, "OpenRouter no está disponible o no admite esta consulta gratuita. Revisa la clave y prueba más tarde.");
+        if (estado == 429) throw new GestionException(429, "La IA ha alcanzado su límite. Inténtalo más tarde.");
+        if (estado != 200) throw new GestionException(503, "La IA no está disponible en este momento.");
         try {
             var respuesta = json.readTree(cuerpo);
             var eleccion = respuesta.path("choices").path(0);

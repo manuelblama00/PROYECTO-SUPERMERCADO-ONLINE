@@ -1,6 +1,3 @@
-// Petición al backend para buscar los Mercadona y DIA cercanos a un código postal.
-// El backend es quien habla con OpenStreetMap; el navegador nunca llama a esa API.
-
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
 export async function buscarSupermercadosCercanos(codigoPostal, radioMetros) {

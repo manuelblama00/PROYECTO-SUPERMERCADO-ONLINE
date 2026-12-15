@@ -12,8 +12,14 @@ public record ProductoGestionRequest(
     @NotNull @Min(1) @Max(2147483647) @JsonDeserialize(using=EnteroJsonDeserializer.class) Long unidadesPack,
     @Pattern(regexp="(?:[0-9]{8}|[0-9]{13})") String ean,
     @UrlHttp @Size(max=500) String imagenUrl,
-    @PositiveOrZero @JsonDeserialize(using=EnteroJsonDeserializer.class) Long version
+    @PositiveOrZero @JsonDeserialize(using=EnteroJsonDeserializer.class) Long version,
+    @Size(max=60) String categoria
 ) {
+    public ProductoGestionRequest(String nombre, String marca, BigDecimal contenido, String unidadMedida,
+                                  Long unidadesPack, String ean, String imagenUrl, Long version) {
+        this(nombre, marca, contenido, unidadMedida, unidadesPack, ean, imagenUrl, version, null);
+    }
+
     public ProductoGestionRequest {
         nombre = nombre == null ? null : nombre.strip();
         marca = marca == null ? null : marca.strip();

@@ -45,7 +45,7 @@ public class ComparacionService {
         if (new HashSet<>(ids).size() != ids.size()) {
             throw new ComparacionException(400, "Cada producto debe aparecer una sola vez en la cesta.");
         }
-        var datos = comparacionDao.cargar(ids, cesta.codigoPostal(), LocalDate.now(reloj));
+        var datos = comparacionDao.cargar(ids, LocalDate.now(reloj));
         var inexistentes = ids.stream().filter(id -> !datos.productosExistentes().contains(id)).toList();
         if (!inexistentes.isEmpty()) {
             throw new ComparacionException(404, "No existen los productos: " + inexistentes);

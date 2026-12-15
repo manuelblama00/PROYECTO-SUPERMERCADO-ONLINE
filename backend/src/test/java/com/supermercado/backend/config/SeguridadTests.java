@@ -29,7 +29,7 @@ class SeguridadTests {
     static class RutasPrueba {
         @GetMapping("/api/productos") public Map<String,Object> leer() { return Map.of("ok",true); }
         @PostMapping("/api/comparaciones") public Map<String,Object> comparar() { return Map.of("ok",true); }
-        @PostMapping("/api/asistente/ahorro") public Map<String,Object> asistente() { return Map.of("ok",true); }
+        @PostMapping({"/api/asistente/ahorro", "/api/asistente/menu"}) public Map<String,Object> asistente() { return Map.of("ok",true); }
         @PutMapping("/api/productos/1") public Map<String,Object> editar() { return Map.of("ok",true); }
         @GetMapping("/api/gestion/cambios") public Map<String,Object> cambios() { return Map.of("ok",true); }
     }
@@ -56,12 +56,15 @@ class SeguridadTests {
         mvc.perform(put("/api/productos/1").with(user("prueba").roles("LECTOR")).with(csrf())).andExpect(status().isForbidden());
         mvc.perform(put("/api/productos/1").with(user("prueba").roles("ADMIN")).with(csrf())).andExpect(status().isOk());
     }
-    @Test void asistenteExigeAdminYCsrf() throws Exception {
+    @Test void asistentesPublicosExigenCsrfSinAbrirGestion() throws Exception {
         preparar(true);
-        mvc.perform(post("/api/asistente/ahorro").with(csrf())).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/asistente/ahorro").with(user("lector").roles("LECTOR")).with(csrf())).andExpect(status().isForbidden());
-        mvc.perform(post("/api/asistente/ahorro").with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
-        mvc.perform(post("/api/asistente/ahorro").with(user("admin").roles("ADMIN")).with(csrf())).andExpect(status().isOk());
+        for (String ruta : java.util.List.of("/api/asistente/menu", "/api/asistente/ahorro")) {
+            mvc.perform(post(ruta)).andExpect(status().isForbidden());
+            mvc.perform(post(ruta).with(csrf().useInvalidToken())).andExpect(status().isForbidden());
+            mvc.perform(post(ruta).with(csrf())).andExpect(status().isOk());
+            mvc.perform(post(ruta).with(user("admin").roles("ADMIN")).with(csrf())).andExpect(status().isOk());
+        }
+        mvc.perform(post("/api/asistente/otro").with(csrf())).andExpect(status().isUnauthorized());
     }
     @Test void accesoRealRotaSesionYTokenYLaSalidaRevocaElAcceso() throws Exception {
         preparar(true);

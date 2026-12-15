@@ -1,8 +1,13 @@
-.asistente { margin-top: 1.5rem; border-top: 1px solid #d5dacd; padding-top: 1rem; }
-.asistente label { display: block; margin: .65rem 0; line-height: 1.5; }
-.asistente input[type="checkbox"] { margin-right: .5rem; }
-.asistente fieldset { border: 1px solid #d5dacd; border-radius: .5rem; }
-.asistente button { margin: .5rem 0; padding: .65rem; cursor: pointer; }
-.asistente button:disabled { cursor: default; opacity: .6; }
-.asistente [role="alert"] { color: #9c2525; }
-.asistente__propuesta { margin-top: 1rem; padding: .75rem; border: 1px solid #43644e; border-radius: .5rem; }
+.asistente { background:#e9efdd; padding:1rem; border-radius:18px; margin-top:1rem }
+.asistente h3 { margin:0 0 .65rem; font:bold 1.4rem Georgia,serif }
+.asistente summary,.asistente label { cursor:pointer; font-size:.91rem }
+.asistente label { display:flex; gap:.6rem; align-items:start; margin:.75rem 0 }
+.asistente input { flex:none; width:19px; height:19px; accent-color:var(--color-primario) }
+.asistente .aplicar,.asistente .importes b { border-radius:24px; padding:.3rem .6rem; background:var(--color-primario); color:white }
+.asistente .aplicar { padding:.6rem 1rem; flex:1 }
+.asistente > .aplicar { width:100% }
+.importes,.cambio,.decision { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; margin:.65rem 0 }
+.importes strong { font-size:1.45rem }
+.cambio > span:not(.foto-cesta) { flex:1; min-width:7rem }
+.cambio img { width:36px; height:44px; object-fit:contain }
+.decision { margin-bottom:0 }

@@ -1,246 +1,59 @@
-.buscador {
-    margin-bottom: var(--espacio-8);
-    padding: var(--espacio-6);
-    background: var(--color-superficie);
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    box-shadow: var(--sombra-suave);
+.localizador { color:var(--color-primario); max-width:1420px; margin:auto }
+.localizador header,.zona-listado [role=status],.controles-zona form,.controles-zona [role=group],.mapa-ficha {
+    display:flex; align-items:center; justify-content:space-between; gap:.55rem; flex-wrap:wrap
 }
-
-.buscador__titulo {
-    margin: 0 0 var(--espacio-1);
-    font-size: 1.375rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: var(--color-primario);
+.localizador h1 { font-family:Georgia,serif; margin:0 }
+.localizador header { margin-bottom:1.5rem }
+.localizador :is(button,select,a) { cursor:pointer; color:inherit; font-weight:650 }
+.localizador button,.localizador select { min-height:44px; border:1px solid; border-radius:32px; padding:.55rem 1rem; background:transparent }
+.localizador button:disabled { cursor:wait; opacity:.65 }
+.localizador button:enabled:hover,.lista-zona a:hover { box-shadow:inset 0 0 0 2px var(--color-acento) }
+.tiendas-grid { display:grid; grid-template-columns:minmax(370px,36%) 1fr; gap:1.2rem 1.5rem; grid-template-rows:auto minmax(0,1fr); min-height:490px }
+.controles-zona { display:grid; gap:.85rem }
+.controles-zona form { background:white; padding:.35rem .4rem .35rem 1.25rem; border-radius:36px; border:1px solid var(--color-borde); flex-wrap:nowrap }
+.controles-zona input { min-width:0; flex:1; border:none; font-size:1.1rem; color:inherit }
+.controles-zona form button { display:grid; place-items:center; width:44px; padding:0 }
+.localizador svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round }
+.controles-zona [role=group] { gap:.35rem }
+.controles-zona [role=group] button { flex:auto; padding:.45rem; font-size:.88rem }
+.controles-zona :is(.usar-posicion,form button,[aria-pressed=true]) { color:white; background:var(--color-primario); border-color:var(--color-primario) }
+.controles-zona [role=alert] { color:var(--color-error) }
+.zona-listado [role=status] { margin-bottom:.75rem; font-weight:650 }
+.lista-zona { display:grid; position:relative; gap:.75rem; max-height:clamp(335px,46vh,580px); overflow:auto; padding:3px; margin:0 -3px .6rem }
+.lista-zona article { position:relative }
+.lista-zona button { display:grid; width:100%; min-height:112px; grid-template-columns:48px minmax(0,1fr) 116px; gap:.65rem; align-items:center; border-radius:16px; background:white; border:1px solid var(--color-borde); text-align:left; font-size:.9rem; font-weight:400; overflow-wrap:anywhere }
+.lista-zona button[aria-pressed=true] { border-color:var(--color-primario); box-shadow:inset 0 0 0 1px; background:#eff5e5 }
+.lista-zona img,.mapa-ficha img { width:46px; height:46px; object-fit:contain }
+.lista-zona b,.lista-zona strong { display:block; font:bold 1.15rem/1.2 Georgia,serif; margin-bottom:.35rem }
+.lista-zona strong { text-align:right; align-self:start; margin-top:.5rem }
+.lista-zona a,.mapa-ficha a { display:block; width:fit-content; padding:.42rem .65rem; text-decoration:none; border:1px solid; border-radius:24px; font-size:.85rem }
+.lista-zona a { position:absolute; bottom:.85rem; right:.9rem }
+.mapa-tiendas { grid-column:2; grid-row:1/3; min-width:0; position:relative; border-radius:22px; background:#ebeede; overflow:hidden }
+.mapa-lienzo,.mapa-aviso { position:absolute; inset:0 }
+.mapa-aviso { display:grid; place-content:center; justify-items:center; gap:1rem; font-weight:650; background:radial-gradient(circle,#fffdf7,transparent 70%) }
+.mapa-aviso svg { width:54px; height:54px }
+.mapa-ficha,.mapa-tiendas .centrar { position:absolute; background:white; box-shadow:0 3px 14px #14362233; border-radius:16px; border:none }
+.mapa-ficha { top:1rem; left:50%; transform:translateX(-50%); flex-wrap:nowrap; padding:.85rem; width:min(94%,365px); overflow-wrap:anywhere }
+.mapa-ficha a { margin-top:.4rem }
+.mapa-ficha button { align-self:start; padding:0; width:36px; border:0; font-size:1.5rem; flex:none }
+.mapa-tiendas .centrar { left:12px; bottom:40px; padding:0; width:44px; font-size:1.6rem }
+.pin-tienda { display:grid; place-items:center; height:48px; width:48px; border:3px solid var(--color-primario); background:white; border-radius:50% 50% 0 50%; transform:rotate(45deg); box-shadow:1px 3px 6px #0003 }
+.pin-tienda img { transform:rotate(-45deg); width:34px; height:34px; object-fit:contain }
+.pin-activo { border-color:var(--color-acento); outline:3px solid var(--color-primario); scale:1.12 }
+.punto-origen { background:#2679e3; width:20px; height:20px; border:3px solid white; border-radius:50%; box-shadow:0 0 0 12px #2679e338 }
+@media(max-width:840px) {
+    .tiendas-grid { display:flex; flex-direction:column; gap:1rem; min-height:0 }
+    .mapa-tiendas { height:clamp(310px,45vh,500px) }
+    .mapa-tiendas[data-activo=false] { height:110px }
+    .mapa-aviso svg { width:32px; height:32px }
+    .lista-zona { max-height:none }
+    .localizador header { margin-bottom:1rem }
 }
-
-.buscador__descripcion {
-    margin: 0 0 var(--espacio-5);
-    color: var(--color-texto-suave);
-}
-
-.buscador__formulario {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--espacio-4);
-}
-
-.buscador__campo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacio-1);
-}
-
-.buscador__campo label {
-    font-size: 0.875rem;
-    font-weight: 700;
-}
-
-.buscador__campo input,
-.buscador__campo select {
-    min-width: 10rem;
-    min-height: 3.125rem;
-    padding: var(--espacio-3) var(--espacio-4);
-    font: inherit;
-    color: var(--color-texto);
-    background: var(--color-superficie);
-    border: 1px solid var(--color-borde);
-    border-radius: 10px;
-}
-
-.buscador__campo input:focus-visible,
-.buscador__campo select:focus-visible,
-.buscador__boton:focus-visible,
-.buscador a:focus-visible {
-    outline: 3px solid var(--color-acento);
-    outline-offset: 2px;
-}
-
-.buscador__boton {
-    min-height: 3.125rem;
-    padding: var(--espacio-3) var(--espacio-6);
-    font: inherit;
-    font-weight: 700;
-    color: var(--color-sobre-primario);
-    background: var(--color-primario);
-    border: 0;
-    border-radius: 10px;
-    cursor: pointer;
-}
-
-.buscador__boton:hover:not(:disabled) {
-    background: var(--color-primario-claro);
-}
-
-.buscador__boton:disabled {
-    opacity: 0.7;
-    cursor: wait;
-}
-
-.buscador__aviso {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--espacio-2);
-    margin-top: var(--espacio-5);
-    padding: var(--espacio-6) var(--espacio-5);
-    text-align: center;
-    color: var(--color-texto-suave);
-    background: var(--color-fondo);
-    border: 1px dashed var(--color-borde);
-    border-radius: var(--radio);
-}
-
-.buscador__aviso p {
-    margin: 0;
-}
-
-.buscador__aviso-titulo {
-    font-weight: 700;
-    color: var(--color-texto);
-}
-
-.buscador__aviso--error {
-    border-style: solid;
-    border-color: var(--color-error-borde);
-    background: var(--color-error-fondo);
-}
-
-.buscador__aviso--error .buscador__aviso-titulo {
-    color: var(--color-error);
-}
-
-.buscador__spinner {
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 3px solid var(--color-borde);
-    border-top-color: var(--color-primario);
-    border-radius: 50%;
-    animation: buscador-girar 0.8s linear infinite;
-}
-
-@keyframes buscador-girar {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .buscador__spinner {
-        animation-duration: 2.4s;
-    }
-}
-
-.buscador__zona {
-    margin: var(--espacio-5) 0 var(--espacio-3);
-    color: var(--color-texto-suave);
-}
-
-.buscador__zona strong {
-    color: var(--color-texto);
-}
-
-/* Una columna por cadena; en el móvil quedan una debajo de otra sin media queries. */
-.buscador__cadenas {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: var(--espacio-5);
-    align-items: start;
-}
-
-.buscador__cadena-nombre {
-    display: flex;
-    align-items: center;
-    gap: var(--espacio-2);
-    margin: 0 0 var(--espacio-3);
-    font-size: 1.0625rem;
-    font-weight: 800;
-    color: var(--color-primario);
-}
-
-.buscador__cadena-total {
-    padding: 0 var(--espacio-2);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: var(--color-acento-texto);
-    background: var(--color-acento-fondo);
-    border-radius: 999px;
-}
-
-.buscador__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacio-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.buscador__tienda {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--espacio-3);
-    padding: var(--espacio-3) var(--espacio-4);
-    background: var(--color-fondo);
-    border: 1px solid var(--color-borde);
-    border-radius: 10px;
-}
-
-.buscador__tienda-datos {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.buscador__tienda-nombre {
-    font-weight: 700;
-}
-
-.buscador__tienda-direccion {
-    font-size: 0.875rem;
-    color: var(--color-texto-suave);
-    overflow-wrap: anywhere;
-}
-
-.buscador__tienda-mapa {
-    font-size: 0.875rem;
-    color: var(--color-primario);
-}
-
-.buscador__tienda-distancia {
-    flex-shrink: 0;
-    font-weight: 800;
-    color: var(--color-primario);
-}
-
-.buscador__vacio {
-    margin: 0;
-    color: var(--color-texto-suave);
-}
-
-.buscador__fuente {
-    margin: var(--espacio-5) 0 0;
-    font-size: 0.8125rem;
-    color: var(--color-texto-suave);
-}
-
-.buscador__fuente a {
-    color: var(--color-primario);
-}
-
-@media (max-width: 480px) {
-    .buscador {
-        padding: var(--espacio-4);
-    }
-
-    .buscador__campo,
-    .buscador__campo input,
-    .buscador__campo select,
-    .buscador__boton {
-        width: 100%;
-    }
+@media(max-width:480px) {
+    .controles-zona [role=group] button { padding:.35rem; font-size:.82rem }
+    .lista-zona button { grid-template-columns:36px 1fr; padding:.8rem; gap:.35rem .65rem }
+    .lista-zona img { width:36px }
+    .lista-zona strong { grid-column:1/3; text-align:left; font-size:1rem }
+    .mapa-ficha { padding:.65rem; font-size:.9rem }
+    .mapa-ficha img { width:32px }
 }

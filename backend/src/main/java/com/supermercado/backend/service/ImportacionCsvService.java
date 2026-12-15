@@ -56,7 +56,7 @@ public class ImportacionCsvService {
                 if (!texto.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw new DateTimeParseException("Formato incorrecto",texto,0);
                 fecha=LocalDate.parse(texto); ReglasCatalogo.validarFecha(fecha);
             } catch (DateTimeParseException | GestionException ex) { errores.agregar(numero,"fecha_consulta","Usa AAAA-MM-DD, desde el año 1000 hasta hoy en Europe/Madrid."); }
-            var producto=new ProductoGestionRequest(c.get("nombre"),c.get("marca"),contenido,c.get("unidad_medida"),pack,c.get("ean"),c.get("imagen_url"),null);
+            var producto=new ProductoGestionRequest(c.get("nombre"),c.get("marca"),contenido,c.get("unidad_medida"),pack,c.get("ean"),c.get("imagen_url"),null,c.get("categoria"));
             for (var error : validador.validate(producto)) errores.agregar(numero,cabecera(error.getPropertyPath().toString()),error.getMessage());
             // La tienda se resolverá por nombre en MySQL; validar el resto con los mismos DTO del CRUD.
             var precio=new PrecioGestionRequest(null,importe,fecha,c.get("codigo_postal"),c.get("fuente_url"),multiplo,null);

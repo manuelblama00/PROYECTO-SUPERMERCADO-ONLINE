@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 /**
  * Reglas de la búsqueda de supermercados cercanos: validar la entrada, pedir los datos
  * a la API externa, calcular distancias, ordenar y limitar. Guarda resultados en memoria
- * para no repetir consultas iguales (lo pide la política de uso de Nominatim).
+ * para no repetir consultas iguales de OpenStreetMap.
  */
 @Service
 public class SupermercadoService {
@@ -57,6 +57,13 @@ public class SupermercadoService {
             throw GeolocalizacionException.radioInvalido();
         }
 
+        // Las respuestas completas de Places no se guardan en la caché de OpenStreetMap.
+        if ("google".equals(cliente.proveedorActivo())) {
+            Coordenadas centro = cliente.geocodificarCodigoPostal(codigo)
+                    .orElseThrow(GeolocalizacionException::codigoPostalNoEncontrado);
+            return consultar(codigo, centro, radio);
+        }
+
         String claveResultado = codigo + "/" + radio;
         Optional<SupermercadosCercanosResponse> guardado = cacheResultados.obtener(claveResultado);
         if (guardado.isPresent()) {
@@ -70,9 +77,10 @@ public class SupermercadoService {
             return encontrada;
         });
 
-        List<Supermercado> tiendas;
         try {
-            tiendas = cliente.buscarSupermercados(centro, radio);
+            var respuesta = consultar(codigo, centro, radio);
+            cacheResultados.guardar(claveResultado, respuesta);
+            return respuesta;
         } catch (GeolocalizacionException excepcion) {
             // Si OpenStreetMap falla pero hay un resultado antiguo de esta misma búsqueda,
             // es mejor mostrarlo (las tiendas apenas cambian) que enseñar un error.
@@ -82,10 +90,26 @@ public class SupermercadoService {
             }
             throw excepcion;
         }
-        var respuesta = new SupermercadosCercanosResponse(codigo, centro.zona(), radio,
-                ordenarYLimitar(centro, tiendas, radio));
-        cacheResultados.guardar(claveResultado, respuesta);
-        return respuesta;
+    }
+
+    private SupermercadosCercanosResponse consultar(String codigo, Coordenadas centro, int radio) {
+        var tiendas = cliente.buscarSupermercados(centro, radio);
+        return new SupermercadosCercanosResponse(codigo, centro.zona(), radio,
+                ordenarYLimitar(centro, tiendas, radio), centro.latitud(), centro.longitud(), cliente.proveedorActivo());
+    }
+
+    // La ubicación del dispositivo no se incorpora a la caché postal.
+    public SupermercadosCercanosResponse buscarUbicacion(Double latitud, Double longitud, Integer radioMetros) {
+        if (latitud == null || longitud == null || !Double.isFinite(latitud) || !Double.isFinite(longitud)
+                || Math.abs(latitud) > 90 || Math.abs(longitud) > 180) {
+            throw GeolocalizacionException.ubicacionInvalida();
+        }
+        int radio = radioMetros == null ? radioPorDefecto : radioMetros;
+        if (radio < RADIO_MINIMO_METROS || radio > RADIO_MAXIMO_METROS) {
+            throw GeolocalizacionException.radioInvalido();
+        }
+        var centro = new Coordenadas(latitud, longitud, "Mi ubicación");
+        return consultar(null, centro, radio);
     }
 
     /** Ordena de más cerca a más lejos y deja las N más cercanas de cada cadena. */

@@ -91,6 +91,16 @@ class AsistenteIaClientTests {
             assertEquals(502,assertThrows(GestionException.class,()->cliente().proponer(Map.of())).getEstado());
         }
     }
+    @Test void ventanaMovilPorDireccion() {
+        var cliente = cliente();
+        for (int i=0; i<5; i++) cliente.limitarDireccion("red1");
+        cliente.limitarDireccion("red2");
+        reloj.avanzar(599);
+        assertEquals(429,assertThrows(GestionException.class, () -> cliente.limitarDireccion("red1")).getEstado());
+        reloj.avanzar(1);
+        cliente.limitarDireccion("red1");
+    }
+
     @Test void claveAusenteNoLlamaANingunServidor() {
         var cliente = new AsistenteIaClient("");
         assertEquals(503,assertThrows(GestionException.class,()->cliente.proponer(Map.of())).getEstado()); assertEquals(0,llamadas.get());

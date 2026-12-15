@@ -1,41 +1,30 @@
-import { useState } from "react";
+import FotoCesta from "./FotoCesta";
+import { useEffect, useState } from "react";
 import { compararCesta } from "../api/comparaciones";
-import { formatearFormato } from "../utils/formato";
-import ResultadosComparacion from "./ResultadosComparacion";
+import { formatearPrecio, formatearFormato } from "../utils/formato";
 import AsistenteAhorro from "./AsistenteAhorro";
 import "./ListaCompra.css";
 
 import {
-    esCantidadValida, leerPresupuesto, esCodigoPostalValido, MAX_PRODUCTOS_CESTA, MAX_CANTIDAD,
+    esCantidadValida, leerPresupuesto, MAX_PRODUCTOS_CESTA, MAX_CANTIDAD,
 } from "../utils/cesta";
 
-function ListaCompra({ revision = "0", lista, productos, onCambiarCantidad, onQuitar, onAplicarPropuesta }) {
-    const [presupuestoTexto, setPresupuestoTexto] = useState("");
-    const [codigoPostal, setCodigoPostal] = useState("41010");
-    // "inicial" | "cargando" | "error" | "listo"
-    const [estado, setEstado] = useState("inicial");
-    const [resultados, setResultados] = useState([]);
-    const [mensajeError, setMensajeError] = useState("");
-    // Cesta que se comparó por última vez (como texto), para detectar cambios posteriores.
-    const [cestaComparada, setCestaComparada] = useState("");
-    const [revisionComparada, setRevisionComparada] = useState(revision);
-
+function ListaCompra({ comparar, abierta, cerrar, vaciar, presupuestoInicial = "", revision = "0", lista, productos, onCambiarCantidad, onQuitar, onAplicarPropuesta }) {
+    const [presupuestoTexto, setPresupuestoTexto] = useState(presupuestoInicial);
+    const protegidos = lista.filter(item => item.protegido).map(item => item.productoId);
     const presupuesto = leerPresupuesto(presupuestoTexto);
     const cantidadesValidas = lista.every(elemento => esCantidadValida(elemento.cantidad));
     const puedeComparar = lista.length > 0 && lista.length <= MAX_PRODUCTOS_CESTA
-        && cantidadesValidas && presupuesto !== null && esCodigoPostalValido(codigoPostal);
+        && cantidadesValidas && presupuesto !== null;
 
     // Cuerpo exacto que espera POST /api/comparaciones.
     const cesta = {
         presupuesto,
-        codigoPostal: codigoPostal.trim(),
         productos: lista.map(elemento => ({
             productoId: elemento.productoId,
             cantidad: Number(elemento.cantidad),
         })),
     };
-    const resultadosDesactualizados = estado === "listo" && (JSON.stringify(cesta) !== cestaComparada || revision !== revisionComparada);
-
     function buscarProducto(productoId) {
         return productos.find(producto => producto.id === productoId);
     }
@@ -53,70 +42,12 @@ function ListaCompra({ revision = "0", lista, productos, onCambiarCantidad, onQu
         onCambiarCantidad(elemento.productoId, String(Math.min(MAX_CANTIDAD, Math.max(1, actual + incremento))));
     }
 
-    async function comparar(evento) {
-        evento.preventDefault();
-        if (!puedeComparar || estado === "cargando") {
-            return;
-        }
-
-        setEstado("cargando");
-        try {
-            const datos = await compararCesta(cesta);
-            setResultados(datos);
-            setCestaComparada(JSON.stringify(cesta));
-            setRevisionComparada(revision);
-            setEstado("listo");
-        } catch (excepcion) {
-            console.error("No se pudo comparar la cesta:", excepcion);
-            setMensajeError(excepcion.message);
-            setEstado("error");
-        }
-    }
-
-    function mostrarResultados() {
-        if (estado === "cargando") {
-            return <p className="lista-compra__aviso" role="status">Comparando precios...</p>;
-        }
-
-        if (estado === "error") {
-            return (
-                <div className="lista-compra__aviso lista-compra__aviso--error" role="alert">
-                    <p className="lista-compra__aviso-titulo">No se pudo comparar la cesta</p>
-                    <p>{mensajeError}</p>
-                </div>
-            );
-        }
-
-        if (estado === "listo") {
-            return (
-                <>
-                    {resultadosDesactualizados && (
-                        <p className="lista-compra__aviso lista-compra__aviso--nota" role="status">
-                            La lista, el presupuesto, la zona o los datos del catálogo han cambiado. Pulsa Comparar para actualizar.
-                        </p>
-                    )}
-                    <ResultadosComparacion
-                        resultados={resultados}
-                        presupuesto={JSON.parse(cestaComparada).presupuesto}
-                        productos={productos}
-                    />
-                </>
-            );
-        }
-
-        return null;
-    }
-
     return (
         <section className="lista-compra" aria-labelledby="titulo-lista">
-            <h2 id="titulo-lista" className="lista-compra__titulo">
-                Mi lista de la compra
-                {lista.length > 0 && <span className="lista-compra__contador">{lista.length}</span>}
-            </h2>
-
+            {abierta && <CabeceraCesta cantidad={lista.length} cerrar={cerrar} vaciar={vaciar}/>}
             {lista.length === 0 ? (
                 <p className="lista-compra__vacia">
-                    Añade productos desde el catálogo con el botón «Añadir a la lista».
+                    Pulsa + para añadir productos.
                 </p>
             ) : (
                 <ul className="lista-compra__productos">
@@ -127,6 +58,7 @@ function ListaCompra({ revision = "0", lista, productos, onCambiarCantidad, onQu
 
                         return (
                             <li key={elemento.productoId} className="lista-compra__fila">
+                                <FotoCesta producto={producto}/>
                                 <div className="lista-compra__producto">
                                     <span className="lista-compra__nombre">{producto.nombre}</span>
                                     <span className="lista-compra__detalle">
@@ -134,6 +66,14 @@ function ListaCompra({ revision = "0", lista, productos, onCambiarCantidad, onQu
                                     </span>
                                 </div>
 
+                                <button aria-pressed={!!elemento.protegido} title="Mantener cantidad al ahorrar"
+                                    aria-label={"Mantener cantidad de " + producto.nombre + " al ahorrar"}
+                                    onClick={() => onCambiarCantidad(producto.id, elemento.cantidad, !elemento.protegido)}>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="5" y="10" width="14" height="11" rx="2"/>
+                                        <path d={elemento.protegido ? "M8 10V7a4 4 0 0 1 8 0v3" : "M8 10V7a4 4 0 0 1 8 0"}/>
+                                    </svg>
+                                </button>
                                 <div className="lista-compra__cantidad">
                                     <button
                                         type="button"
@@ -168,10 +108,16 @@ function ListaCompra({ revision = "0", lista, productos, onCambiarCantidad, onQu
                                 <button
                                     type="button"
                                     className="lista-compra__quitar"
-                                    onClick={() => onQuitar(elemento.productoId)}
+                                    onClick={evento => {
+                                        const fila = evento.currentTarget.closest("li");
+                                        const vecina = fila.nextElementSibling ?? fila.previousElementSibling;
+                                        const destino = vecina?.querySelector("input") ?? fila.closest("dialog").querySelector(".cerrar-cesta");
+                                        onQuitar(elemento.productoId);
+                                        destino.focus();
+                                    }}
                                     aria-label={`Quitar ${producto.nombre} de la lista`}
                                 >
-                                    ×
+                                    <Papelera />
                                 </button>
 
                                 {!valida && (
@@ -185,55 +131,88 @@ function ListaCompra({ revision = "0", lista, productos, onCambiarCantidad, onQu
                 </ul>
             )}
 
-            <form className="lista-compra__formulario" onSubmit={comparar}>
-                <label htmlFor="codigo-postal-comparacion">Código postal de los precios</label>
-                <input
-                    id="codigo-postal-comparacion"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={5}
-                    value={codigoPostal}
-                    onChange={evento => setCodigoPostal(evento.target.value)}
-                    aria-invalid={!esCodigoPostalValido(codigoPostal)}
-                />
-                {!esCodigoPostalValido(codigoPostal) && (
-                    <p className="lista-compra__error-campo">Introduce un código postal español de cinco cifras.</p>
-                )}
-                <label htmlFor="presupuesto">Presupuesto (€)</label>
-                <div className="lista-compra__fila-formulario">
-                    <input
-                        id="presupuesto"
-                        type="text"
-                        inputMode="decimal"
-                        maxLength={16}
-                        placeholder="12,00"
-                        value={presupuestoTexto}
-                        onChange={cambiarPresupuesto}
-                        aria-invalid={presupuestoTexto !== "" && presupuesto === null}
-                    />
-                    <button type="submit" disabled={!puedeComparar || estado === "cargando"}>
-                        Comparar
-                    </button>
-                </div>
-                {presupuestoTexto !== "" && presupuesto === null && (
-                    <p className="lista-compra__error-campo">Escribe un importe entre 0,01 y 9.999.999,99 €, con hasta dos decimales.</p>
-                )}
-                {lista.length > MAX_PRODUCTOS_CESTA && (
-                    <p className="lista-compra__error-campo">La cesta admite hasta 100 productos distintos.</p>
-                )}
-                <p className="lista-compra__ayuda">
-                    Se compara cada unidad de venta del catálogo; un pack cuenta como una unidad.
-                    La muestra de precios corresponde a 41010.
-                </p>
-            </form>
-
-            {puedeComparar && lista.length <= 20 && <AsistenteAhorro
-                key={`${JSON.stringify(cesta)}-${revision}`}
-                cesta={cesta} productos={productos} onAplicar={onAplicarPropuesta} />}
-            {lista.length > 20 && <p>El asistente de IA admite hasta 20 productos; la comparación habitual admite 100.</p>}
-            {mostrarResultados()}
+            {!!lista.length && <>
+                <label className="presupuesto-cesta">Presupuesto (€)
+                    <input inputMode="decimal" maxLength={16} placeholder="12,00" value={presupuestoTexto}
+                        onChange={cambiarPresupuesto} aria-invalid={presupuestoTexto !== "" && presupuesto === null}/>
+                </label>
+                {presupuesto === null && <p role="status">Indica un presupuesto entre 0,01 y 9.999.999,99 €.</p>}
+                {lista.length > MAX_PRODUCTOS_CESTA && <p>Máximo 100 productos.</p>}
+                {abierta && puedeComparar && <Resumen comparar={comparar} key={JSON.stringify(cesta) + revision} cesta={cesta} productos={productos}>
+                    {lista.length <= 20 ? <AsistenteAhorro enfocar={abierta === "ahorro"} key={JSON.stringify(protegidos)} imprescindibles={protegidos}
+                        cesta={cesta} productos={productos} onAplicar={onAplicarPropuesta}/> : <p>Ahorro con IA disponible hasta 20 productos.</p>}
+                </Resumen>}
+            </>}
         </section>
     );
+}
+
+function CabeceraCesta({ cantidad, cerrar, vaciar }) {
+    const [confirmar, setConfirmar] = useState(false);
+    return <>
+            <header>
+                <h2 id="titulo-lista">Mi cesta <small>{cantidad}</small></h2>
+                {!!cantidad && <button aria-label="Vaciar cesta" aria-expanded={confirmar} onClick={() => setConfirmar(true)}><Papelera /></button>}
+                <button className="cerrar-cesta" aria-label="Cerrar cesta" onClick={() => { setConfirmar(false); cerrar(); }}>×</button>
+            </header>
+            {confirmar && !!cantidad && <div className="confirmar">
+                ¿Vaciar la cesta?
+                <button onClick={evento => {
+                    evento.currentTarget.closest("dialog").querySelector("header [aria-expanded]").focus();
+                    setConfirmar(false);
+                }}>Cancelar</button>
+                <button onClick={evento => {
+                    evento.currentTarget.closest("dialog").querySelector(".cerrar-cesta").focus();
+                    vaciar();
+                    setConfirmar(false);
+                }}>Vaciar</button>
+            </div>}
+    </>;
+}
+
+function Papelera() {
+    return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+                                    </svg>;
+}
+
+// Cada cambio de cesta remonta el resumen y cancela la espera anterior.
+function Resumen({ comparar, cesta: inicial, productos, children }) {
+    const [cesta] = useState(inicial);
+    const [datos, setDatos] = useState(null);
+    const [error, setError] = useState(false);
+    const [intento, setIntento] = useState(0);
+    useEffect(() => {
+        let activo = true;
+        const espera = setTimeout(async () => {
+            try {
+                const respuesta = await compararCesta(cesta);
+                if (activo) setDatos(respuesta);
+            } catch {
+                if (activo) setError(true);
+            }
+        }, 350);
+        return () => { activo = false; clearTimeout(espera); };
+    }, [intento, cesta]); // La clave del componente incluye la cesta completa.
+    if (error) return <p role="alert">Precios no disponibles. <button onClick={() => {
+        setError(false); setIntento(n => n + 1);
+    }}>Reintentar</button></p>;
+    if (!datos) return <p role="status">Calculando…</p>;
+    const totales = datos.map(r => r.total).filter(Number.isFinite);
+    const total = Math.min(...totales);
+    const diferencia = Math.round((cesta.presupuesto - total) * 100) / 100;
+    return <>
+        {totales.length ? <div className="estimacion" role="status">
+            <strong>Total estimado <span>{formatearPrecio(total)}</span></strong>
+            <div className={diferencia < 0 ? "exceso" : ""}><span style={{width: Math.min(total / cesta.presupuesto, cesta.presupuesto / total) * 100 + "%"}}/></div>
+            <small>{diferencia < 0 ? formatearPrecio(-diferencia) + " por encima" : "Te quedan " + formatearPrecio(diferencia)}</small>
+        </div> : <p>Ninguna tienda cubre toda la cesta.</p>}
+        {children}
+        <div className="comparar-pie">
+            <button onClick={() => comparar({ resultados: datos, cesta, productos })}>Comparar precios →</button>
+        </div>
+    </>;
 }
 
 export default ListaCompra;

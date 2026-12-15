@@ -10,3 +10,9 @@ export async function obtenerPrecios(productoId) {
 
     return respuesta.json();
 }
+
+export async function obtenerPreciosActuales() {
+    const respuesta = await fetch(API_URL + "/api/productos/precios-actuales");
+    if (!respuesta.ok) throw new Error("Precios no disponibles");
+    return respuesta.json();
+}

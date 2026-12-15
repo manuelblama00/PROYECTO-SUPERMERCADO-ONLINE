@@ -18,6 +18,10 @@ public class ArchivoCsvDao {
     public static final List<String> CABECERAS=List.of("nombre","marca","contenido","unidad_medida","unidades_pack",
             "ean","imagen_url","supermercado","precio","fecha_consulta","codigo_postal","fuente_url","multiplo_compra");
 
+    // El formato anterior sigue admitido para importar archivos ya preparados.
+    private static final List<String> GENERAL = CABECERAS.stream()
+            .map(c -> c.equals("codigo_postal") ? "categoria" : c).toList();
+
     public Archivo leer(String nombre,InputStream entrada) {
         if (nombre == null || !nombre.toLowerCase(Locale.ROOT).endsWith(".csv")) throw new CsvException(400,"Selecciona un archivo con extensión .csv.");
         final byte[] bytes;
@@ -36,7 +40,7 @@ public class ArchivoCsvDao {
         for (char candidato : new char[]{';',','}) {
             try (var parser=formato(candidato).parse(new StringReader(texto))) {
                 var nombres=parser.getHeaderNames();
-                if (nombres.size()==CABECERAS.size() && new HashSet<>(nombres).equals(new HashSet<>(CABECERAS))) { separador=candidato; break; }
+                if (nombres.size()==CABECERAS.size() && (nombres.containsAll(GENERAL) || nombres.containsAll(CABECERAS))) { separador=candidato; break; }
             } catch (IOException | IllegalArgumentException ex) { /* Probar el otro separador. */ }
         }
         if (separador == null) throw new CsvException(400,"Cabeceras incorrectas. Usa las 13 columnas de la plantilla, sin repetirlas ni añadir otras.");
@@ -63,7 +67,7 @@ public class ArchivoCsvDao {
     }
     public byte[] plantilla() {
         var texto=new StringWriter(); texto.write('\uFEFF');
-        try (var csv=new CSVPrinter(texto,CSVFormat.RFC4180.builder().setDelimiter(';').get())) { csv.printRecord(CABECERAS); }
+        try (var csv=new CSVPrinter(texto,CSVFormat.RFC4180.builder().setDelimiter(';').get())) { csv.printRecord(GENERAL); }
         catch (IOException ex) { throw new IllegalStateException("No se pudo generar la plantilla",ex); }
         return texto.toString().getBytes(StandardCharsets.UTF_8);
     }

@@ -2,7 +2,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--espacio-2);
-    padding: var(--espacio-5);
+    padding: .8rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
     background: var(--color-superficie);
     border: 1px solid var(--color-borde);
     border-radius: var(--radio);
@@ -22,12 +24,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    aspect-ratio: 4 / 3;
+    height: clamp(94px, 8vw, 126px);
     margin-bottom: var(--espacio-2);
-    padding: var(--espacio-3);
+    padding: .25rem;
     background: var(--color-superficie);
-    border: 1px solid var(--color-borde);
-    border-radius: 10px;
     overflow: hidden;
 }
 
@@ -47,75 +47,13 @@
     stroke-linejoin: round;
 }
 
-.tarjeta-producto__marca {
-    margin: 0;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-texto-suave);
-}
-
-.tarjeta-producto__nombre {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--color-texto);
-}
-
-.tarjeta-producto--abierta,
-.tarjeta-producto--abierta:hover {
-    transform: none;
-    border-color: var(--color-primario-claro);
-    box-shadow: var(--sombra-elevada);
-}
-
-.tarjeta-producto__formato {
-    align-self: flex-start;
-    margin: 0;
-    padding: var(--espacio-1) var(--espacio-3);
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--color-acento-texto);
-    background: var(--color-acento-fondo);
-    border-radius: 999px;
-}
-
-.tarjeta-producto__boton {
-    margin-top: var(--espacio-2);
-    padding: var(--espacio-2) var(--espacio-4);
-    font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    color: var(--color-primario);
-    background: transparent;
-    border: 1.5px solid var(--color-primario);
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.tarjeta-producto__boton:hover,
-.tarjeta-producto--abierta .tarjeta-producto__boton {
-    color: var(--color-sobre-primario);
-    background: var(--color-primario);
-}
-
-/* Marca visible al navegar con el teclado (tecla Tab). */
-.tarjeta-producto__boton:focus-visible {
-    outline: 3px solid var(--color-acento);
-    outline-offset: 2px;
-}
-
-/* Botón principal de la tarjeta: añadir o quitar de la lista de la compra. */
 .tarjeta-producto__lista {
-    margin-top: var(--espacio-2);
-    padding: var(--espacio-2) var(--espacio-4);
+    margin-top: 0;
+    padding: .5rem;
     font: inherit;
     font-size: 0.9375rem;
     font-weight: 700;
-    color: var(--color-acento-texto);
+    color: var(--color-texto);
     background: var(--color-acento);
     border: 1.5px solid var(--color-acento);
     border-radius: 10px;
@@ -127,19 +65,35 @@
     background: #d4981a;
 }
 
-.tarjeta-producto__lista--activa,
-.tarjeta-producto__lista--activa:hover {
-    color: var(--color-primario);
-    background: var(--color-acento-fondo);
-    border-color: var(--color-acento-fondo);
+.tarjeta-producto.seleccionada { border-color: var(--color-primario-claro); }
+.tarjeta-producto button { min-height:42px }
+.tarjeta-producto button:disabled { opacity:.55; cursor:not-allowed }
+.cantidad { background:var(--color-acento-fondo); border-radius:10px }
+.cantidad button { border:none; background:none; color:inherit; width:42px; cursor:pointer; font-size:1.3rem }
+.cantidad button:hover { background:var(--color-acento); border-radius:10px }
+
+.tarjeta-producto { padding:1rem; scroll-margin-top:12rem }
+.abrir-producto { background:none; color:var(--color-texto); cursor:pointer; padding:0; border:none; text-align:left }
+.abrir-producto strong { display:block; text-wrap:pretty; font-size:clamp(.91rem,1.12vw,1.04rem); line-height:1.3 }
+.abrir-producto:hover strong { text-decoration:underline }
+.abrir-producto small { color:var(--color-texto-suave) }
+.abrir-producto .tarjeta-producto__imagen { height:clamp(105px,11vw,168px) }
+.pie-producto,.cantidad { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem; color:var(--color-primario) }
+.pie-producto { margin-top:auto }
+.pie-producto strong { font-size:1.35rem }
+.pie-producto small { display:block; font-size:.79rem; font-weight:700 }
+.pie-producto [data-cadena=DIA] { color:#bb2028 }
+.pie-producto [data-cadena=Mercadona] { color:#00734d }
+.pie-producto .tarjeta-producto__lista { display:grid; place-items:center; padding:0; margin:0; width:44px; height:44px; background:var(--color-primario); color:white; border:none; border-radius:50%; font-size:1.65rem }
+.pie-producto .cantidad { width:100%; gap:0 }
+@media(max-width:650px){
+    .tarjeta-producto { padding:.55rem; font-size:.9rem }
+    .pie-producto strong { font-size:1.1rem }
 }
 
-.tarjeta-producto__lista:focus-visible {
-    outline: 3px solid var(--color-primario);
-    outline-offset: 2px;
+.tarjeta-producto__imagen[aria-busy=true] { position:relative; background:var(--color-fondo); border-radius:12px }
+.tarjeta-producto__imagen[aria-busy=true]::after {
+    content:""; position:absolute; width:24px; height:24px; border:3px solid var(--color-borde);
+    border-top-color:var(--color-primario); border-radius:50%; animation:girar .85s linear infinite
 }
-
-/* Con dos botones, el de precios no necesita separación extra. */
-.tarjeta-producto__lista + .tarjeta-producto__boton {
-    margin-top: 0;
-}
+@media(prefers-reduced-motion:reduce) { .tarjeta-producto:hover { transform:none } }

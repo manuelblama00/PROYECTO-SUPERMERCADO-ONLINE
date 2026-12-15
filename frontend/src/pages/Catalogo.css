@@ -1,66 +1,3 @@
-.catalogo__cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--espacio-2) var(--espacio-4);
-    margin-bottom: var(--espacio-6);
-}
-
-.catalogo__cabecera h1 {
-    margin: 0;
-    font-size: clamp(1.75rem, 4vw, 2.25rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--color-primario);
-}
-
-.catalogo__total {
-    margin: 0;
-    font-weight: 600;
-    color: var(--color-texto-suave);
-}
-
-/* Catálogo y lista de la compra. En pantallas anchas, la lista va en una columna
-   a la derecha y se queda fija al hacer scroll (sticky). En el móvil va encima. */
-.catalogo__cuerpo {
-    display: grid;
-    /* minmax(0, 1fr) y no 1fr: con 1fr la columna nunca baja del ancho mínimo
-       de su contenido y en el móvil se salía de la pantalla. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--espacio-6);
-}
-
-.catalogo__lista {
-    order: -1;
-}
-
-@media (min-width: 960px) {
-    .catalogo__cuerpo {
-        grid-template-columns: minmax(0, 1fr) 360px;
-        align-items: start;
-    }
-
-    .catalogo__lista {
-        order: 0;
-        position: sticky;
-        top: var(--espacio-5);
-        max-height: calc(100vh - 2 * var(--espacio-5));
-        overflow-y: auto;
-    }
-}
-
-/* Rejilla responsive: tantas columnas como quepan, de al menos 220 px.
-   En el móvil queda una sola columna sin necesidad de media queries. */
-.catalogo__rejilla {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--espacio-5);
-    /* start: al abrir los precios de una tarjeta, solo crece esa tarjeta
-       y no se estiran las demás de su misma fila. */
-    align-items: start;
-}
-
 .catalogo__aviso {
     display: flex;
     flex-direction: column;
@@ -113,4 +50,45 @@
     .catalogo__spinner {
         animation-duration: 2.4s;
     }
+}
+
+
+.catalogo { color:var(--color-primario) }
+.catalogo button, .orden { cursor:pointer }
+.portada-catalogo { display:grid; justify-items:start; gap:1.2rem; background:linear-gradient(90deg,#f8eedc 0%,#f8eedcf5 31%,transparent 65%),url('/images/catalogo/semana.webp') right center/72% auto no-repeat; padding:clamp(1.5rem,3vw,3rem) 4%; border-radius:22px }
+.acciones-catalogo h1 { font-family:Georgia,serif }
+.portada-catalogo strong { font:bold clamp(1.75rem,3vw,3rem)/1.07 Georgia,serif; letter-spacing:-.04em }
+.portada-catalogo button { color:white; background:var(--color-primario); padding:.75rem 1.35rem; border-radius:32px; border:none; font-weight:700 }
+.familias { display:flex; overflow:auto; gap:.6rem; padding:1.6rem .5rem 1rem; align-items:start }
+.familias button { flex:1 0 96px; padding:0; border:0; color:inherit; background:none; font-size:.86rem; font-weight:650; line-height:1.25; text-wrap:balance }
+.familias span { display:grid; place-items:center; width:clamp(68px,6.1vw,94px); aspect-ratio:1; margin:0 auto .65rem; border-radius:50%; background:white url('/images/catalogo/categorias.webp') 0 0/400% 300% }
+.familias button:first-child span { background:var(--color-primario) }
+.familias svg { width:36%; fill:white }
+.familias button:is(:hover,[aria-pressed=true]) span { outline:3px solid var(--color-acento); outline-offset:3px }
+.acciones-catalogo,.opciones-catalogo { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin:1rem 0 }
+.acciones-catalogo h1 { margin:0 auto 0 0 }
+.acciones-catalogo button,.orden,.ver-mas,.opciones-catalogo button,.catalogo__aviso button { border:1px solid var(--color-borde); padding:.6rem 1rem; border-radius:24px; color:inherit; background:white; font-weight:600; min-height:44px }
+.acciones-catalogo [aria-expanded=true] { background:var(--color-acento-fondo) }
+.opciones-catalogo { justify-content:end }
+.ver-mas { display:block; margin:2rem auto }
+.catalogo__rejilla { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1rem }
+
+.catalogo__lista { position:fixed; inset:0 0 0 auto; margin:0; width:min(100%,600px); height:100dvh; max-width:100%; max-height:100dvh; padding:0; border:0; color:inherit; background:#fffdf7; overscroll-behavior:contain }
+.catalogo__lista::backdrop { background:#122c2377 }
+@media(prefers-reduced-motion:no-preference) {
+    .catalogo__lista[open] { animation:abrir-panel .22s ease-out }
+}
+@keyframes abrir-panel { from { transform:translateX(100%) } }
+body:has(.catalogo__lista[open]) { overflow:hidden }
+@media(max-width:1120px){ .catalogo__rejilla { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:880px){ .catalogo__rejilla { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(max-width:650px){
+    .catalogo__rejilla { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem }
+    .portada-catalogo { background-image:linear-gradient(90deg,#f8eedc 0%,#f8eedcf5 45%,transparent 85%),url("/images/catalogo/semana.webp"); background-size:cover,auto 100%; background-position:center,65% center; padding:1rem }
+    .portada-catalogo strong { width:55%; font-size:1.65rem }
+    .portada-catalogo button { padding:.65rem 1rem }
+    .familias button { flex-basis:80px; font-size:.83rem }
+    .acciones-catalogo { font-size:.8rem; gap:.3rem }
+    .acciones-catalogo h1 { font-size:1.4rem }
+    .acciones-catalogo button,.orden { padding:.4rem }
 }

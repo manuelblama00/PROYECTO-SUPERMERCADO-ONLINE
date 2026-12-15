@@ -39,8 +39,8 @@ export default function ImportacionCsv({ deshabilitado, onActividad, onErrorSesi
     const [trabajando, setTrabajando] = useState(false);
     const [operacion, setOperacion] = useState("");
     const bloqueado = deshabilitado || trabajando;
-    function elegir(e) {
-        setArchivo(e.target.files?.[0] ?? null); setRevision(null); setRecibo(null); setError(null);
+    function elegir(archivoNuevo) {
+        setArchivo(archivoNuevo ?? null); setRevision(null); setRecibo(null); setError(null);
     }
     async function ejecutar(nombre, accion) {
         setTrabajando(true); onActividad(true); setOperacion(nombre); setError(null);
@@ -87,11 +87,17 @@ export default function ImportacionCsv({ deshabilitado, onActividad, onErrorSesi
     }
     return <section className="csv" aria-labelledby="titulo-csv">
         <h2 id="titulo-csv">Importar productos y precios</h2>
-        <p>CSV UTF-8 · máximo 1 MiB y 1.000 filas. Cada fila es un precio de un producto en una tienda, fecha y código postal.</p>
-        <p>La carga añade datos nuevos y conserva las correcciones existentes. Si una fila falla, no se guarda el lote. Guarda los formularios abiertos antes de importar.</p>
+        <p>CSV UTF-8 · máximo 1 MiB y 1.000 filas. Cada fila es un precio de un producto por cadena y fecha.</p>
+        <ol className="pasos-csv">{["Archivo","Revisión","Confirmación"].map((paso,i) =>
+            <li key={paso} aria-current={i === (recibo ? 2 : revision ? 1 : 0) ? "step" : undefined}>{i+1} · {paso}</li>)}</ol>
         <div className="gestion__acciones">
             <button type="button" disabled={bloqueado} onClick={plantilla}>Descargar plantilla CSV</button>
-            <label htmlFor="archivo-importacion">Archivo CSV<input id="archivo-importacion" type="file" accept=".csv,text/csv" disabled={bloqueado} onChange={elegir} /></label>
+            <label htmlFor="archivo-importacion" onDragOver={e => e.preventDefault()} onDrop={e => {
+                e.preventDefault();
+                if (bloqueado) return;
+                e.currentTarget.querySelector("input").value = "";
+                elegir(e.dataTransfer.files[0]);
+            }}>Arrastra o selecciona un archivo CSV<input id="archivo-importacion" type="file" accept=".csv,text/csv" disabled={bloqueado} onChange={e => elegir(e.target.files[0])} /></label>
             <button type="button" disabled={bloqueado || !archivo} onClick={revisar}>Revisar archivo</button>
         </div>
         {archivo && <p>Seleccionado: {archivo.name}</p>}
@@ -107,8 +113,8 @@ export default function ImportacionCsv({ deshabilitado, onActividad, onErrorSesi
         {recibo && <ReciboCsv recibo={recibo} />}
         <details><summary>Cómo preparar el archivo</summary>
             <p>Usa la plantilla con punto y coma. También se admite coma como separador, con comillas donde corresponda. Los importes admiten coma o punto decimal, sin moneda ni separadores de miles.</p>
-            <p>Columnas: nombre, marca, contenido, unidad_medida, unidades_pack, ean, imagen_url, supermercado, precio, fecha_consulta, codigo_postal, fuente_url y multiplo_compra.</p>
-            <p>EAN e imagen pueden quedar vacíos. Conserva los ceros iniciales del EAN y del código postal en Excel. Usa fechas AAAA-MM-DD y nombres de tiendas existentes.</p>
+            <p>Columnas: nombre, marca, contenido, unidad_medida, unidades_pack, ean, imagen_url, supermercado, precio, fecha_consulta, categoria, fuente_url y multiplo_compra.</p>
+            <p>EAN e imagen pueden quedar vacíos. Conserva los ceros iniciales del EAN en Excel. Usa fechas AAAA-MM-DD y nombres de tiendas existentes.</p>
             <p>Si una observación ya existe con otro precio, fuente o múltiplo, corrígela en Gestión. Para registrar una consulta de otra fecha, añade una observación nueva.</p>
         </details>
     </section>;

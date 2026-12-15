@@ -1,71 +1,31 @@
-import { useEffect, useState } from "react";
-import { obtenerPrecios } from "../api/precios";
+import { iconos } from "../utils/comparador";
+import { marcaPorFuente } from "../utils/equivalencias";
 import { formatearFecha, formatearPrecio } from "../utils/formato";
 import "./PreciosProducto.css";
 
-// Este componente solo existe mientras la sección está abierta.
-// Al cerrarla o abrir otra tarjeta se desmonta y su estado desaparece,
-// así nunca se mezclan los precios de dos productos.
-function PreciosProducto({ productoId, id }) {
-    const [precios, setPrecios] = useState([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState(false);
+export default function PreciosProducto({ producto, precios, error }) {
+    if (error) return <p role="alert">Precios no disponibles. Vuelve a intentarlo más tarde.</p>;
+    if (!precios.length) return <p>Sin precios registrados para este producto.</p>;
 
-    useEffect(() => {
-        async function cargarPrecios() {
-            try {
-                const datos = await obtenerPrecios(productoId);
-                setPrecios(datos);
-            } catch (excepcion) {
-                console.error("No se pudieron cargar los precios:", excepcion);
-                setError(true);
-            } finally {
-                setCargando(false);
-            }
-        }
-
-        cargarPrecios();
-    }, [productoId]);
-
-    function mostrarContenido() {
-        if (cargando) {
-            return <p className="precios__aviso" role="status">Cargando precios...</p>;
-        }
-
-        if (error) {
-            return (
-                <p className="precios__aviso precios__aviso--error" role="alert">
-                    No se pudieron cargar los precios
-                </p>
-            );
-        }
-
-        if (precios.length === 0) {
-            return (
-                <p className="precios__aviso" role="status">
-                    Todavía no hay precios para este producto
-                </p>
-            );
-        }
-
-        return (
-            <ul className="precios__lista">
-                {precios.map((precio, indice) => (
-                    <li key={`${precio.supermercado}-${precio.fechaConsulta}-${indice}`} className="precios__fila">
-                        <span className="precios__supermercado">{precio.supermercado}</span>
-                        <span className="precios__importe">{formatearPrecio(precio.precio)}</span>
-                        <span className="precios__fecha">{formatearFecha(precio.fechaConsulta)}</span>
-                    </li>
-                ))}
-            </ul>
-        );
-    }
-
-    return (
-        <section id={id} className="precios" aria-label="Precios por supermercado">
-            {mostrarContenido()}
-        </section>
-    );
+    return <ul className="precios-lista" aria-label="Últimos precios por cadena">
+        {precios.map(p => {
+            const mejor = p.precio === precios[0].precio;
+            return <li key={p.supermercado} className={mejor ? "precios-fila mejor" : "precios-fila"}>
+                {iconos[p.supermercado] ? <img alt="" src={iconos[p.supermercado]} /> :
+                    <span className="sigla" aria-hidden="true">{p.supermercado[0]}</span>}
+                <div>
+                    <b>{p.supermercado}</b>
+                    {producto?.marca === "Equivalente" && <small>{marcaPorFuente(producto, p.fuenteUrl)}</small>}
+                    <small>{formatearFecha(p.fechaConsulta)}
+                        {/^https?:\/\//i.test(p.fuenteUrl) &&
+                            <> · <a href={p.fuenteUrl} target="_blank" rel="noreferrer">Fuente</a></>}
+                    </small>
+                    {p.multiploCompra > 1 && <small>Compra en múltiplos de {p.multiploCompra}</small>}
+                </div>
+                <strong>{formatearPrecio(p.precio)}
+                    {mejor && precios.length > 1 && <small>Menor precio</small>}
+                </strong>
+            </li>;
+        })}
+    </ul>;
 }
-
-export default PreciosProducto;

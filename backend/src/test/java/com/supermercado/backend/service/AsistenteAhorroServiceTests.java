@@ -26,7 +26,7 @@ class AsistenteAhorroServiceTests {
     @BeforeEach void preparar() throws Exception {
         dao = mock(ComparacionDao.class); productos = mock(ProductoDao.class); cliente = mock(AsistenteIaClient.class);
         servicio = new AsistenteAhorroService(new ComparacionService(dao), productos, cliente);
-        when(dao.cargar(anyList(), anyString(), any())).thenReturn(datos(1));
+        when(dao.cargar(anyList(), any())).thenReturn(datos(1));
         when(productos.listar()).thenReturn(List.of(producto(1,"Cacao"), producto(2,"Café"), producto(3,"Agua")));
         when(cliente.proponer(anyMap())).thenReturn(salida(1,1,1));
     }
@@ -38,7 +38,7 @@ class AsistenteAhorroServiceTests {
         assertEquals(new BigDecimal("3.95"), plan.ahorro()); assertTrue(plan.dentroPresupuesto());
         assertEquals("https://example.com/fuente", plan.resultados().getFirst().observaciones().getFirst().fuenteUrl());
         assertEquals(new BigDecimal("11.62"), plan.resultadosOriginales().getFirst().total());
-        verify(dao,times(1)).cargar(anyList(), eq("41010"), any());
+        verify(dao,times(1)).cargar(anyList(), any());
         var contexto = ArgumentCaptor.forClass(Map.class); verify(cliente).proponer(contexto.capture());
         String enviado = json.writeValueAsString(contexto.getValue());
         assertTrue(enviado.contains("Café")); assertFalse(enviado.contains("41010"));
@@ -58,12 +58,12 @@ class AsistenteAhorroServiceTests {
         assertNull(servicio.sugerir(peticion("10.00",List.of(3L))).propuesta());
     }
     @Test void multiplesInvalidosNoProducenPropuesta() throws Exception {
-        when(dao.cargar(anyList(),anyString(),any())).thenReturn(datos(2));
+        when(dao.cargar(anyList(),any())).thenReturn(datos(2));
         // La cesta original tiene dos cafés; la propuesta solo uno, incompatible con el múltiplo 2.
         assertNull(servicio.sugerir(peticion("10.00",List.of(3L))).propuesta());
     }
     @Test void cestaOriginalSinPreciosNoGastaCuota() throws Exception {
-        when(dao.cargar(anyList(),anyString(),any())).thenReturn(new ComparacionDao.Datos(Set.of(1L,2L,3L),
+        when(dao.cargar(anyList(),any())).thenReturn(new ComparacionDao.Datos(Set.of(1L,2L,3L),
                 List.of(new ComparacionDao.Tienda(1,"Mercadona")),List.of()));
         assertEquals(409,assertThrows(GestionException.class,()->servicio.sugerir(peticion("10",List.of()))).getEstado());
         verifyNoInteractions(cliente);

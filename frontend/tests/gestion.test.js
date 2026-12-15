@@ -83,8 +83,16 @@ test("la salida pasa por CSRF y el fallo de red conserva un mensaje legible", as
 
 test("gestión presenta acceso con etiquetas, contraseña oculta y sin credenciales prefijadas", () => {
     const html = renderToStaticMarkup(createElement(Gestion, { onCambio: () => {} }));
-    assert.match(html, /Gestión del catálogo/);
+    assert.match(html, /Administración/);
     assert.match(html, /type="password"/); assert.match(html, /autoComplete="current-password"/i);
     assert.doesNotMatch(html, /clave-sintetica|admin-prueba/);
     assert.match(html, /fieldset disabled/);
+});
+
+test("las cinco rutas administrativas mantienen el acceso protegido", () => {
+    for (const seccion of ["gestion-resumen", "gestion-precios", "gestion-productos", "gestion-csv", "gestion-registro"]) {
+        const html = renderToStaticMarkup(createElement(Gestion, { seccion }));
+        assert.match(html, /Iniciar sesión/);
+        assert.doesNotMatch(html, /Guardar producto|Revisar archivo|Actividad reciente/);
+    }
 });

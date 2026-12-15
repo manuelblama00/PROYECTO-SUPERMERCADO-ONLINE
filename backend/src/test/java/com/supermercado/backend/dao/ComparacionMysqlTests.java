@@ -68,7 +68,7 @@ class ComparacionMysqlTests {
     }
 
     @Test
-    void seleccionaLaFechaMasRecienteDeLaZonaSinUsarObservacionesFuturas() throws Exception {
+    void seleccionaLaFechaMasRecienteGeneralSinUsarObservacionesFuturas() throws Exception {
         ejecutarScript("05_condiciones_compra.sql");
         insertarProductoYTienda();
         ejecutar("""
@@ -78,19 +78,27 @@ class ComparacionMysqlTests {
                        (1,1,0.10,'2026-12-09','41010','https://example.com/futuro'),
                        (1,1,0.20,'2026-12-02','28001','https://example.com/otra-zona')
                 """);
-        var datos = new ComparacionDao(dataSource).cargar(List.of(1L), "41010", LocalDate.of(2026,12,8));
+        var datos = new ComparacionDao(dataSource).cargar(List.of(1L), LocalDate.of(2026,12,8));
         assertEquals(1, datos.precios().size());
-        assertEquals(new BigDecimal("2.50"), datos.precios().getFirst().importe());
-        assertEquals(LocalDate.of(2026,12,1), datos.precios().getFirst().fecha());
-        assertEquals("https://example.com/reciente", datos.precios().getFirst().fuenteUrl());
-        assertTrue(new ComparacionDao(dataSource).cargar(List.of(1L), "41011", LocalDate.of(2026,12,8)).precios().isEmpty());
+        assertEquals(new BigDecimal("0.20"), datos.precios().getFirst().importe());
+        assertEquals(LocalDate.of(2026,12,2), datos.precios().getFirst().fecha());
+        assertEquals("https://example.com/otra-zona", datos.precios().getFirst().fuenteUrl());
+        ejecutar("INSERT INTO precio_producto (producto_id,tienda_id,precio,fecha_consulta,codigo_postal,fuente_url) VALUES (1,1,1.30,'2026-12-02','','https://example.com/general')");
+        var empate = new ComparacionDao(dataSource).cargar(List.of(1L), LocalDate.of(2026,12,8));
+        assertEquals(1, empate.precios().size());
+        assertEquals(new BigDecimal("1.30"), empate.precios().getFirst().importe());
+        var catalogo = new ProductoDao(dataSource).preciosActuales(LocalDate.of(2026,12,8));
+        assertEquals(1, catalogo.size());
+        assertEquals(empate.precios().getFirst().importe(), catalogo.getFirst().precio());
+        assertEquals("https://example.com/general", catalogo.getFirst().fuenteUrl());
+        assertEquals(1, catalogo.getFirst().multiploCompra());
     }
 
     @Test
     void detectaProductosAunqueNoHayaTiendas() throws Exception {
         ejecutarScript("05_condiciones_compra.sql");
         ejecutar("INSERT INTO producto (nombre,marca,contenido,unidad_medida,unidades_pack) VALUES ('Sintético','Prueba',100,'g',1)");
-        var datos = new ComparacionDao(dataSource).cargar(List.of(1L,999L), "41010", LocalDate.of(2026,12,8));
+        var datos = new ComparacionDao(dataSource).cargar(List.of(1L,999L), LocalDate.of(2026,12,8));
         assertTrue(datos.productosExistentes().contains(1L));
         assertFalse(datos.productosExistentes().contains(999L));
         assertTrue(datos.tiendas().isEmpty());
@@ -141,7 +149,7 @@ class ComparacionMysqlTests {
                         });
             }
         };
-        var datos = new ComparacionDao(fuenteConActualizacion).cargar(List.of(1L), "41010", LocalDate.of(2026,12,8));
+        var datos = new ComparacionDao(fuenteConActualizacion).cargar(List.of(1L), LocalDate.of(2026,12,8));
         assertEquals(new BigDecimal("2.00"), datos.precios().getFirst().importe());
         assertEquals(1, numero("SELECT COUNT(*) FROM precio_producto WHERE precio=99.00"));
     }

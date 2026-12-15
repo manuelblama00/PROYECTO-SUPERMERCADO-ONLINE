@@ -43,7 +43,7 @@ public class SeguridadConfig {
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/gestion/csrf", "/api/gestion/sesion", "/api/gestion/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**", "/api/tiendas", "/api/estado/bd", "/api/supermercados/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/comparaciones").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/supermercados/ubicacion", "/api/comparaciones", "/api/asistente/ahorro", "/api/asistente/menu").permitAll()
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().denyAll())
             .exceptionHandling(errores -> errores

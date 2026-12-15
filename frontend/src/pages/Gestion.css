@@ -1,20 +1,14 @@
 [hidden] { display: none !important; }
 .navegacion, .gestion__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3); margin-bottom: var(--espacio-5); }
 .navegacion button, .gestion button { cursor: pointer; border: 1px solid var(--color-borde); border-radius: 8px; padding: .6rem .9rem; background: var(--color-superficie); color: var(--color-primario); font: inherit; }
-.navegacion button[aria-pressed="true"], .gestion__productos button[aria-pressed="true"] { background: var(--color-primario); color: var(--color-sobre-primario); }
 .gestion button:disabled { opacity: .5; cursor: not-allowed; }
 .gestion :focus-visible, .navegacion :focus-visible { outline: 3px solid var(--color-acento); outline-offset: 3px; }
 .gestion h1, .gestion h2 { color: var(--color-primario); }
-.gestion__columnas { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr); gap: var(--espacio-6); }
-.gestion__productos { list-style: none; padding: 0; max-height: 65vh; overflow: auto; }
-.gestion__productos button { width: 100%; text-align: left; margin-bottom: .5rem; }
 .gestion fieldset { border: 1px solid var(--color-borde); border-radius: var(--radio); background: var(--color-superficie); margin: 0 0 var(--espacio-5); padding: var(--espacio-5); min-width: 0; }
 .gestion legend { font-weight: 700; }
 .gestion__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--espacio-4); margin-bottom: var(--espacio-5); }
 .gestion label { display: flex; flex-direction: column; gap: var(--espacio-1); }
 .gestion input, .gestion select { width: 100%; min-width: 0; font: inherit; padding: .65rem; border: 1px solid var(--color-borde); border-radius: 6px; background: var(--color-fondo); color: var(--color-texto); }
-.gestion__acceso { max-width: 480px; }
-.gestion__acceso label { margin-bottom: var(--espacio-4); }
 .gestion__error { background: var(--color-error-fondo); color: var(--color-error); border: 1px solid var(--color-error-borde); padding: var(--espacio-4); border-radius: 8px; }
 .gestion__aviso { background: var(--color-acento-fondo); padding: var(--espacio-4); border-radius: 8px; }
 .gestion .gestion__borrar { color: var(--color-error); }
@@ -25,4 +19,135 @@
 .gestion pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; padding: 1rem; background: var(--color-superficie); }
 .gestion__historial { padding-left: 1.5rem; }
 .gestion__historial li { margin-bottom: 1rem; }
-@media (max-width: 760px) { .gestion__columnas { grid-template-columns: 1fr; } .gestion__productos { max-height: 250px; } }
+
+.gestion { overflow-wrap:anywhere }
+.gestion h1 { margin-top:0 }
+.gestion button { min-height:44px; border-radius:10px; font-weight:600 }
+.gestion button:not(:disabled):hover { border-color:var(--color-primario); box-shadow:var(--sombra-suave) }
+.gestion .gestion__borrar { border-color:var(--color-error-borde); background:var(--color-error-fondo) }
+.gestion__campos { grid-template-columns:repeat(auto-fit,minmax(min(100%, 210px),1fr)) }
+.gestion__acciones span { font-weight:700; color:var(--color-primario) }
+@media (max-width:1000px) {
+    .gestion table, .gestion tbody, .gestion tr, .gestion caption { display:block }
+    .gestion thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    .gestion tr { margin-top:.6rem; padding:.75rem; border:1px solid var(--color-borde); border-radius:var(--radio); background:var(--color-superficie) }
+    .gestion td { display:flex; flex-wrap:wrap; gap:.45rem; justify-content:space-between; padding:.45rem 0 }
+    .gestion td[data-label]::before { content:attr(data-label); font-weight:700 }
+    .gestion td:last-child { border:0 }
+    .gestion td button { flex:auto }
+}
+@media (max-width:600px) {
+    .gestion__acciones > *, .gestion label { max-width:100% }
+    .gestion__acciones button { flex:auto }
+    .gestion fieldset, .gestion .csv { margin-inline:0; padding:.9rem }
+    .gestion__campos { grid-template-columns:minmax(0,1fr) }
+}
+
+.acceso { min-height:100dvh; display:grid; grid-template-columns:1fr 1fr; color:var(--color-primario) }
+.acceso > img { height:100%; min-height:0; object-fit:cover; position:absolute; inset:0 auto 0 0; width:50% }
+.acceso section { grid-column:2; padding:2rem clamp(2rem,5vw,7rem); display:flex; flex-direction:column }
+.acceso a,.navegacion a { color:var(--color-primario); align-self:end; text-decoration:none }
+.acceso section > div { width:100%; max-width:32rem; margin:auto; padding:3rem 0 }
+.acceso strong { font: bold clamp(1.35rem,2vw,2rem) Georgia,serif }
+.acceso strong:before { content:""; display:block; width:2.4rem; height:1.4rem; background:var(--color-primario-claro); border-radius:0 100%; margin-bottom:.45rem }
+.acceso h1 { font:bold var(--titulo-pagina) Georgia,serif; letter-spacing:-.04em; margin:2rem 0 }
+.acceso h1:before { content:""; display:block; width:4rem; border-top:4px solid var(--color-acento); margin-bottom:1.5rem }
+.acceso fieldset { border:0; padding:0; margin:0; min-width:0 }
+.acceso label { display:block; margin:1.2rem 0 .45rem; font-weight:600 }
+.acceso input { width:100%; border:1px solid #918c80; border-radius:12px; padding:1rem 3rem 1rem 1rem; font:inherit }
+.acceso-clave { position:relative }
+.acceso button { cursor:pointer; font:inherit; border:none; color:inherit; background:none }
+.acceso-clave button { position:absolute; right:0; top:0; height:100%; width:3rem; display:grid; place-items:center }
+.acceso button[type=submit] { background:var(--color-primario); color:white; width:100%; padding:1rem; border-radius:3rem; margin-top:2rem; font-weight:700 }
+.acceso [role=alert] { color:var(--color-error) }
+@media(max-width:760px) {
+    .acceso { display:block }
+    .acceso > img { position:static; width:100%; height:22vh; object-position:50% 55% }
+    .acceso section { padding:1.25rem }
+    .acceso section > div { padding:1rem 0 }
+    .acceso h1 { margin:1rem 0 }
+}
+
+.acceso-campo { position:relative }
+.acceso-campo > svg { position:absolute; width:22px; left:1rem; top:50%; transform:translateY(-50%); pointer-events:none; fill:none; stroke:currentColor; stroke-width:1.6 }
+.acceso-campo input { padding-left:3rem }
+.acceso { position:relative }
+
+.gestion { --verde:#1f4d3a; display:grid; grid-template-columns:clamp(225px,18vw,290px) minmax(0,1fr); background:#faf6ee; color:var(--verde); min-height:100dvh }
+.gestion main { width:100%; min-width:0; max-width:1550px; margin:auto; margin-block:0; padding:2rem clamp(1.25rem,3vw,4rem) }
+.lateral-admin { display:flex; flex-direction:column; gap:.6rem; padding:2.4rem 1.1rem; background:var(--verde); color:white; position:sticky; top:0; height:100dvh; overflow:auto }
+.lateral-admin strong { font:bold clamp(1.25rem,1.6vw,1.75rem) Georgia,serif; padding-left:.55rem }
+.lateral-admin strong:before { content:""; display:block; background:#bdd4a4; width:2rem; height:1rem; border-radius:0 100%; margin-bottom:.45rem; box-shadow:1rem -.5rem #f5cd80 }
+.lateral-admin small { padding-left:.65rem; color:#ffda8b; text-transform:uppercase; font-weight:bold; letter-spacing:.16em; font-size:.72rem }
+.lateral-admin nav { display:grid; gap:.4rem; margin-block:2rem auto }
+.gestion .lateral-admin button,.lateral-admin a { display:flex; text-decoration:none; align-items:center; gap:.8rem; color:white; background:transparent; border:0; padding:.9rem; font-size:.96rem }
+.gestion .lateral-admin button:hover,.lateral-admin a:hover { background:#ffffff18 }
+.gestion .lateral-admin button[aria-pressed=true] { color:var(--verde); background:#faf6ee; border-radius:2rem }
+.perfil-admin,.titulo-panel,.indicadores-admin .panel-admin,.evento-admin summary,.filtros-admin,.paginador-admin,.gestion .fila-producto { display:flex; align-items:center; gap:1rem }
+.perfil-admin { justify-content:flex-end; gap:.6rem; font-weight:600 }
+.perfil-admin b,.indicadores-admin i { display:grid; place-items:center; background:#f6dfa7; width:2.35rem; height:2.35rem; border-radius:50% }
+.titulo-panel { margin:1.5rem 0; flex-wrap:wrap }
+.titulo-panel h1 { margin:0 auto 0 0; font:bold clamp(2rem,3.2vw,3rem) Georgia,serif }
+.gestion .alta-admin,.gestion button:not([type])[form],.gestion form .gestion__acciones button:first-child,.gestion .csv>button { color:white; background:var(--verde); border-radius:2rem; padding-inline:1.3rem }
+.indicadores-admin,.balance-admin { display:grid; gap:1.25rem; grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:1.4rem }
+.balance-admin { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.gestion .panel-admin,.gestion .csv { border-radius:1.2rem; background:white; padding:clamp(1rem,1.6vw,2rem); border:1px solid #e7e5db; box-shadow:0 4px 16px #2c442707; min-width:0 }
+.panel-admin h2,.gestion .csv h2 { font:bold 1.45rem Georgia,serif; margin:0 0 1.2rem }
+.indicadores-admin i { width:3rem; height:3rem; flex:none; background:#e6f0e5 }
+.indicadores-admin .panel-admin:nth-child(even) i { background:#fff1cf }
+.indicadores-admin span,.panel-admin small { font-size:.88rem; color:#52695f; display:block }
+.indicadores-admin strong { display:block; color:var(--verde); font-size:2rem }
+.barra-admin { display:grid; grid-template-columns:43% 1fr 2rem; align-items:center; gap:.6rem; margin-block:1.1rem; font-size:.91rem }
+.barra-admin span,.barra-admin i { display:block; background:#ecf0ea; height:.66rem; border-radius:1rem }
+.barra-admin i { background:#478060 }
+.barra-admin b { text-align:right }
+.evento-admin { padding:.85rem 0; border-top:1px solid #eee }
+.evento-admin summary { cursor:pointer; font-weight:600 }
+.evento-admin summary:after { content:"＋"; margin-left:auto }
+.evento[open] summary:after { content:"−" }
+.operacion-admin { padding:.35rem .7rem; font-size:.75rem; background:#e6f0e5; border-radius:2rem }
+.operacion[data-accion^="ELIM"],.operacion[data-accion^="BOR"] { background:#ffe5e1; color:#8d2a23 }
+.operacion[data-accion^="MOD"],.operacion[data-accion^="ACT"] { background:#fff1cf }
+.filtros-admin,.evento-admin:last-of-type { margin-bottom:1rem }
+.filtros-admin select { max-width:17rem }
+.gestion .fila-producto { padding:0; border:0; text-align:left; background:transparent; max-width:24rem }
+.gestion .foto-cesta img { width:44px; height:46px; object-fit:contain }
+.gestion dialog .foto-cesta img { width:100px; height:100px }
+.gestion .seleccionado-admin,.gestion tbody tr:hover { background:#f0f7ec }
+.panel-admin td,.panel-admin th { font-size:.9rem }
+.panel-admin td:last-child { min-width:108px }
+.panel-admin td:last-child button { padding:.5rem; min-width:44px }
+.paginador-admin { justify-content:flex-end; flex-wrap:wrap; margin-top:1rem }
+.paginador-admin span { margin-right:auto }
+.gestion dialog { margin:0 0 0 auto; inset:0; height:100dvh; max-height:100dvh; width:min(100%,44rem); max-width:100%; border:0; padding:1.4rem; color:inherit; background:#faf6ee }
+.gestion dialog::backdrop { background:#102f2544 }
+.gestion:has(dialog[open]) .cerrar-editor { display:block; margin:0 0 .75rem auto }
+body:has(.gestion dialog[open]) { overflow:hidden }
+.pasos-csv { padding:0; list-style:none; display:flex; gap:.5rem }
+.pasos-csv li { flex:1; border-bottom:4px solid #e9eee7; padding:.6rem 0 }
+.pasos-csv [aria-current] { border-color:#417256; font-weight:bold }
+.csv .gestion__acciones label { order:-1; width:100%; padding:2rem; border:2px dashed #8ca993; border-radius:1rem; background:#f6faf4; text-align:center; cursor:pointer }
+.csv .gestion__acciones input { max-width:24rem; margin:.6rem auto 0 }
+@media(max-width:1180px){
+.indicadores-admin { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.balance-admin { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:850px){
+.gestion { display:block }
+.lateral-admin { height:auto; position:static; padding:1rem; display:grid; grid-template-columns:1fr 1fr }
+.lateral-admin strong,.lateral-admin nav { grid-column:1/-1 }
+.lateral-admin nav { display:flex; flex-wrap:wrap; margin:.4rem 0 }
+.lateral-admin strong:before,.lateral-admin small { display:none }
+.gestion .lateral-admin button,.lateral-admin a { font-size:.83rem; padding:.5rem; gap:.35rem }
+.gestion main { padding:1rem }
+.titulo-panel { gap:.5rem; margin-top:.4rem }
+.gestion .alta-admin { padding-inline:.8rem; font-size:.86rem }
+.indicadores-admin,.balance-admin,.indicadores-admin .panel-admin,.paginador-admin { gap:.55rem }
+.indicadores-admin .panel-admin { padding:.7rem; flex-wrap:wrap }
+.indicadores-admin i { width:2rem; height:2rem }
+.filtros-admin { flex-direction:column }
+.filtros-admin select { max-width:none }
+.gestion dialog { padding:.85rem }
+.pasos-csv { font-size:.8rem }
+.csv .gestion__acciones label { padding:1rem }
+}

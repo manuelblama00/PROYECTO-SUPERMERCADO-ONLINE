@@ -38,7 +38,7 @@ public class GestionDao {
             try (var r = q.executeQuery()) {
                 if (!r.next()) throw new GestionException(404,"El producto no existe. Actualiza el catálogo.");
                 return new Producto(r.getLong("id"),r.getString("nombre"),r.getString("marca"),r.getBigDecimal("contenido"),
-                        r.getString("unidad_medida"),r.getInt("unidades_pack"),r.getString("ean"),r.getString("imagen_url"),r.getLong("version"));
+                        r.getString("unidad_medida"),r.getInt("unidades_pack"),r.getString("ean"),r.getString("imagen_url"),r.getLong("version"),r.getString("categoria"));
             }
         }
     }
@@ -54,13 +54,27 @@ public class GestionDao {
             if (formato && tienePrecios(c,id)) throw new GestionException(409,"El producto tiene precios. Crea otro producto para cambiar su formato.");
         }
         String sql = id == null
-            ? "INSERT INTO producto (nombre,marca,contenido,unidad_medida,unidades_pack,ean,imagen_url) VALUES (?,?,?,?,?,?,?)"
-            : "UPDATE producto SET nombre=?,marca=?,contenido=?,unidad_medida=?,unidades_pack=?,ean=?,imagen_url=?,version=version+1 WHERE id=?";
+            ? "INSERT INTO producto (nombre,marca,contenido,unidad_medida,unidades_pack,ean,imagen_url,categoria) VALUES (?,?,?,?,?,?,?,?)"
+            : "UPDATE producto SET nombre=?,marca=?,contenido=?,unidad_medida=?,unidades_pack=?,ean=?,imagen_url=?,categoria=?,version=version+1 WHERE id=?";
         long identificador = id == null ? 0 : id;
         try (var q = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             q.setString(1,d.nombre()); q.setString(2,d.marca()); q.setBigDecimal(3,d.contenido());
             q.setString(4,d.unidadMedida()); q.setLong(5,d.unidadesPack()); q.setString(6,d.ean()); q.setString(7,d.imagenUrl());
-            if (id != null) q.setLong(8,id);
+            // Los clientes anteriores omiten la categoría. Solo una selección vacía la retira.
+            String categoria = d.categoria();
+            if (categoria == null && anterior != null) categoria = anterior.categoria();
+            if (categoria != null && categoria.isBlank()) categoria = null;
+            if (categoria != null) {
+                try (var validar = c.prepareStatement("SELECT nombre FROM categoria WHERE nombre=?")) {
+                    validar.setString(1, categoria);
+                    try (var filas = validar.executeQuery()) {
+                        if (!filas.next() || !categoria.equals(filas.getString(1)))
+                            throw new GestionException(400, "Selecciona una categoría válida.");
+                    }
+                }
+            }
+            q.setString(8, categoria);
+            if (id != null) q.setLong(9,id);
             q.executeUpdate();
             if (id == null) try (var r = q.getGeneratedKeys()) {
                 if (!r.next()) throw new SQLException("Falta identificador de producto");
@@ -123,8 +137,19 @@ public class GestionDao {
         var anterior = id == null ? null : precio(c,id,true);
         if (anterior != null) {
             version(anterior.version(),d.version());
-            if (anterior.tiendaId() != d.tiendaId() || !anterior.fechaConsulta().equals(d.fechaConsulta()) || !anterior.codigoPostal().equals(d.codigoPostal())) {
-                throw new GestionException(409,"Tienda, fecha y zona identifican la observación. Crea otra para cambiarlas.");
+            if (anterior.tiendaId() != d.tiendaId() || !anterior.fechaConsulta().equals(d.fechaConsulta())) {
+                throw new GestionException(409,"Tienda y fecha identifican la observación. Crea otra para cambiarlas.");
+            }
+        }
+        // El bloqueo del producto serializa altas de una misma referencia.
+        if (id == null) {
+            try (var comprobar = c.prepareStatement("SELECT id FROM precio_producto WHERE producto_id=? AND tienda_id=? AND fecha_consulta=? FOR UPDATE")) {
+                comprobar.setLong(1, pid);
+                comprobar.setLong(2, d.tiendaId());
+                comprobar.setObject(3, d.fechaConsulta());
+                try (var filas = comprobar.executeQuery()) {
+                    if (filas.next()) throw new GestionException(409, "Ya existe ese precio para la tienda y fecha. Edita el precio guardado.");
+                }
             }
         }
         try (var q = c.prepareStatement("SELECT id FROM tienda WHERE id=?")) {
@@ -139,7 +164,7 @@ public class GestionDao {
         try (var q = c.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS)) {
             q.setBigDecimal(1,d.precio()); q.setString(2,d.fuenteUrl()); q.setLong(3,d.multiploCompra());
             if (id == null) {
-                q.setLong(4,pid); q.setLong(5,d.tiendaId()); q.setObject(6,d.fechaConsulta()); q.setString(7,d.codigoPostal());
+                q.setLong(4,pid); q.setLong(5,d.tiendaId()); q.setObject(6,d.fechaConsulta()); q.setString(7,""); // Columna histórica NOT NULL, sin zona en altas nuevas.
             } else q.setLong(4,id);
             q.executeUpdate();
             if (id == null) try (var r = q.getGeneratedKeys()) {

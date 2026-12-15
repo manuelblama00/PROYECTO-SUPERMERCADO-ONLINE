@@ -45,6 +45,13 @@ class ImportacionCsvMysqlTests {
     private String csv(String... filas) { return String.join(";",ArchivoCsvDao.CABECERAS)+"\n"+String.join("",filas); }
     private MockMultipartFile archivo(String s) { return new MockMultipartFile("archivo","datos.csv","text/csv",s.getBytes(StandardCharsets.UTF_8)); }
     private com.supermercado.backend.dto.CsvDatos.Recibo importar(String s) throws Exception { return servicio.importar(archivo(s),ArchivoCsvDao.huella(s.getBytes(StandardCharsets.UTF_8)),"admin-test"); }
+    @Test void importaCategoriaSinCodigoPostal() throws Exception {
+        String lote = csv(fila("General", "Mercadona", "1.25", "2026-11-06"))
+                .replace("codigo_postal", "categoria").replace("41010", "Bebidas");
+        assertEquals(1, importar(lote).preciosCreados());
+        assertEquals(1, numero("SELECT COUNT(*) FROM producto WHERE nombre='General' AND categoria='Bebidas'"));
+    }
+
     @Test void revisaSinEscribirYConfirmaUnProductoDosPreciosYAuditoria() throws Exception {
         String s=csv(fila("Producto CSV","Mercadona","1,25","2026-11-06"),fila("Producto CSV","DIA","1,35","2026-11-06"));
         var revision=servicio.revisar(archivo(s)); assertTrue(revision.valido()); assertEquals(1,revision.productosNuevos()); assertEquals(2,revision.preciosNuevos());

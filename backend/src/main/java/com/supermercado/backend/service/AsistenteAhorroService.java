@@ -39,14 +39,14 @@ public class AsistenteAhorroService {
                 "productoId", p.id(), "nombre", p.nombre(), "marca", p.marca(),
                 "formato", p.contenido() + " " + p.unidadMedida() + " x " + p.unidadesPack(),
                 "cantidad", cesta.productos().stream().filter(i -> i.productoId().equals(p.id())).findFirst().orElseThrow().cantidad())).toList();
-        // Solo datos necesarios; el CP y las URLs de las fuentes permanecen en nuestro servidor.
+        // Solo datos necesarios; las URLs de las fuentes permanecen en nuestro servidor.
         var tiendas = originales.stream().map(r -> Map.of("supermercado", r.supermercado(),
                 "precios", r.observaciones().stream().map(o -> Map.of("productoId", o.productoId(),
                         "precioUnitario", o.precioUnitario(), "multiploCompra", o.multiploCompra())).toList())).toList();
         var salida = cliente.proponer(Map.of("presupuesto", cesta.presupuesto(), "productos", contextoProductos,
                 "imprescindibles", peticion.imprescindibles(), "tiendas", tiendas));
         var propuesta = validarSalida(salida, peticion);
-        var nuevaCesta = new ComparacionRequest(cesta.presupuesto(), cesta.codigoPostal(), propuesta);
+        var nuevaCesta = new ComparacionRequest(cesta.presupuesto(), null, propuesta);
         var resultados = comparador.comparar(nuevaCesta, datos);
         var mejor = resultados.stream().filter(r -> r.total() != null).findFirst();
         if (mejor.isEmpty() || mejor.get().total().compareTo(mejorOriginal.total()) >= 0)

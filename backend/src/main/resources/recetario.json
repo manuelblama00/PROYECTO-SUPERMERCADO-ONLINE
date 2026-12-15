@@ -1,0 +1,1639 @@
+{
+  "ingredientes": {
+    "Arroz redondo": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Arroz largo": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Arroz basmati": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Lentejas pardinas": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Tomate triturado": {
+      "marca": "Equivalente",
+      "contenido": 400,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Aceite de oliva virgen extra": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Espaguetis": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Macarrones": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Zanahorias": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Cebollas": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Cebolla roja": {
+      "marca": "Equivalente",
+      "contenido": 500,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Guisantes finos congelados": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Judías verdes planas congeladas": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Judías verdes redondas congeladas": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Menestra de verduras congelada": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Harina de trigo": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Harina integral de trigo": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Alubias pintas secas": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Alubias blancas secas": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Arroz vaporizado": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Aceite refinado de girasol": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Sal fina": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Mantequilla con sal": {
+      "marca": "Equivalente",
+      "contenido": 250,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Pan rallado con ajo y perejil": {
+      "marca": "Equivalente",
+      "contenido": 500,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Pan rallado": {
+      "marca": "Equivalente",
+      "contenido": 750,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Vinagre de vino blanco": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Mozzarella rallada": {
+      "marca": "Equivalente",
+      "contenido": 200,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Maíz dulce escurrido": {
+      "marca": "Equivalente",
+      "contenido": 140,
+      "unidad": "g",
+      "pack": 3
+    },
+    "Atún claro al natural escurrido": {
+      "marca": "Equivalente",
+      "contenido": 60,
+      "unidad": "g",
+      "pack": 6
+    },
+    "Atún claro en aceite de oliva escurrido": {
+      "marca": "Equivalente",
+      "contenido": 60,
+      "unidad": "g",
+      "pack": 6
+    },
+    "Aceite de oliva suave": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Aceite de oliva intenso": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Patatas prefritas finas congeladas": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Caldo de pollo": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Caldo de cocido": {
+      "marca": "Equivalente",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Caldo de verduras casero Gallina blanca": {
+      "marca": "Gallina Blanca",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Caldo de pollo casero Gallina Blanca": {
+      "marca": "Gallina Blanca",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Leche entera Asturiana": {
+      "marca": "Central Lechera Asturiana",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Leche semidesnatada Asturiana": {
+      "marca": "Central Lechera Asturiana",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Leche desnatada Asturiana": {
+      "marca": "Central Lechera Asturiana",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Garbanzos cocidos escurridos": {
+      "marca": "Equivalente",
+      "contenido": 400,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Lentejas cocidas escurridas": {
+      "marca": "Equivalente",
+      "contenido": 400,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Alubia blanca cocida escurrida": {
+      "marca": "Equivalente",
+      "contenido": 400,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Aceitunas negras sin hueso escurridas": {
+      "marca": "Equivalente",
+      "contenido": 150,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Lomos de salmón congelados": {
+      "marca": "Equivalente",
+      "contenido": 250,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Salmón ahumado en lonchas": {
+      "marca": "Equivalente",
+      "contenido": 100,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Mozzarella fresca escurrida": {
+      "marca": "Equivalente",
+      "contenido": 125,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Queso fresco natural mini": {
+      "marca": "Burgo de Arias",
+      "contenido": 72,
+      "unidad": "g",
+      "pack": 3
+    },
+    "Yogur griego natural": {
+      "marca": "Equivalente",
+      "contenido": 125,
+      "unidad": "g",
+      "pack": 6
+    },
+    "Yogur griego azucarado": {
+      "marca": "Equivalente",
+      "contenido": 125,
+      "unidad": "g",
+      "pack": 6
+    },
+    "Aceitunas rellenas de anchoa escurridas": {
+      "marca": "Equivalente",
+      "contenido": 150,
+      "unidad": "g",
+      "pack": 1
+    },
+    "Allioli Chovi": {
+      "marca": "Chovi",
+      "contenido": 180,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Mayonesa Hellmann's": {
+      "marca": "Hellmann's",
+      "contenido": 450,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Caldo de pollo con jamón ibérico Gourmet Gallina blanca": {
+      "marca": "Gallina Blanca",
+      "contenido": 1000,
+      "unidad": "ml",
+      "pack": 1
+    },
+    "Fabada asturiana Litoral": {
+      "marca": "Litoral",
+      "contenido": 420,
+      "unidad": "g",
+      "pack": 1
+    }
+  },
+  "platos": [
+    {
+      "nombre": "Salmón en papillote con zanahoria",
+      "pasos": "Corta la zanahoria y la cebolla en tiras finas. Colócalas con el salmón y el aceite en un paquete de papel de horno. Hornea siguiendo las indicaciones del pescado hasta que esté completamente cocinado.",
+      "porPersona": {
+        "Lomos de salmón congelados": 125,
+        "Zanahorias": 100,
+        "Cebollas": 40,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 30,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Horno"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Corta la zanahoria y la cebolla en tiras finas.",
+        "Colócalas con el salmón y el aceite en un paquete de papel de horno.",
+        "Hornea siguiendo las indicaciones del pescado hasta que esté completamente cocinado."
+      ]
+    },
+    {
+      "nombre": "Arroz de la huerta",
+      "pasos": "Sofríe la cebolla. Añade la menestra y el arroz, cubre con caldo caliente y cuece hasta que el grano esté tierno.",
+      "porPersona": {
+        "Arroz redondo": 80,
+        "Menestra de verduras congelada": 170,
+        "Cebollas": 40,
+        "Caldo de verduras casero Gallina blanca": 260,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 35,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Sofríe la cebolla.",
+        "Añade la menestra y el arroz, cubre con caldo caliente y cuece hasta que el grano esté tierno."
+      ]
+    },
+    {
+      "nombre": "Ensalada de alubias y maíz",
+      "pasos": "Escurre y enfría las alubias cocidas. Añade zanahoria rallada, cebolla picada y maíz escurrido. Aliña con aceite y vinagre.",
+      "porPersona": {
+        "Alubias blancas secas": 80,
+        "Maíz dulce escurrido": 70,
+        "Cebolla roja": 25,
+        "Zanahorias": 60,
+        "Vinagre de vino blanco": 5,
+        "Aceite de oliva virgen extra": 10
+      },
+      "minutos": 90,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Escurre y enfría las alubias cocidas.",
+        "Añade zanahoria rallada, cebolla picada y maíz escurrido.",
+        "Aliña con aceite y vinagre."
+      ]
+    },
+    {
+      "nombre": "Ensalada de garbanzos y queso fresco",
+      "pasos": "Enjuaga y escurre los garbanzos. Corta el queso y la cebolla. Mezcla con las aceitunas y aliña con aceite y vinagre.",
+      "porPersona": {
+        "Garbanzos cocidos escurridos": 160,
+        "Queso fresco natural mini": 72,
+        "Aceitunas negras sin hueso escurridas": 25,
+        "Cebolla roja": 20,
+        "Aceite de oliva virgen extra": 8,
+        "Vinagre de vino blanco": 4
+      },
+      "minutos": 10,
+      "dificultad": "Fácil",
+      "electrodomesticos": [],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Enjuaga y escurre los garbanzos.",
+        "Corta el queso y la cebolla.",
+        "Mezcla con las aceitunas y aliña con aceite y vinagre."
+      ]
+    },
+    {
+      "nombre": "Macarrones gratinados con atún",
+      "pasos": "Cuece la pasta y reduce el tomate. Mezcla con el atún escurrido, cubre con mozzarella y gratina hasta dorar.",
+      "porPersona": {
+        "Macarrones": 80,
+        "Atún claro al natural escurrido": 60,
+        "Tomate triturado": 120,
+        "Mozzarella rallada": 35
+      },
+      "minutos": 35,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa",
+        "Horno"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece la pasta y reduce el tomate.",
+        "Mezcla con el atún escurrido, cubre con mozzarella y gratina hasta dorar."
+      ]
+    },
+    {
+      "nombre": "Pan plano con salmón ahumado y yogur",
+      "pasos": "Amasa la harina con agua y aceite. Estira la masa y cocina ambos lados en la sartén hasta que esté hecha. Deja templar y reparte el yogur, el salmón y la cebolla picada.",
+      "porPersona": {
+        "Salmón ahumado en lonchas": 60,
+        "Yogur griego natural": 50,
+        "Harina integral de trigo": 90,
+        "Aceite de oliva virgen extra": 6,
+        "Cebolla roja": 15
+      },
+      "minutos": 25,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Amasa la harina con agua y aceite.",
+        "Estira la masa y cocina ambos lados en la sartén hasta que esté hecha.",
+        "Deja templar y reparte el yogur, el salmón y la cebolla picada."
+      ]
+    },
+    {
+      "nombre": "Crema de guisantes y zanahoria",
+      "pasos": "Pocha la cebolla en mantequilla. Cuece con zanahoria y caldo. Añade los guisantes, termina la cocción y tritura.",
+      "porPersona": {
+        "Guisantes finos congelados": 180,
+        "Zanahorias": 90,
+        "Cebollas": 40,
+        "Caldo de verduras casero Gallina blanca": 250,
+        "Mantequilla con sal": 8
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa",
+        "Batidora"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Pocha la cebolla en mantequilla.",
+        "Cuece con zanahoria y caldo.",
+        "Añade los guisantes, termina la cocción y tritura."
+      ]
+    },
+    {
+      "nombre": "Cazuela rápida de alubias y verduras",
+      "pasos": "Cuece la menestra en el caldo según el envase. Añade el tomate y las alubias enjuagadas. Cocina unos minutos más y sirve caliente.",
+      "porPersona": {
+        "Alubia blanca cocida escurrida": 180,
+        "Menestra de verduras congelada": 120,
+        "Caldo de verduras casero Gallina blanca": 220,
+        "Tomate triturado": 60
+      },
+      "minutos": 20,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece la menestra en el caldo según el envase.",
+        "Añade el tomate y las alubias enjuagadas.",
+        "Cocina unos minutos más y sirve caliente."
+      ]
+    },
+    {
+      "nombre": "Tortitas integrales de verduras",
+      "pasos": "Mezcla la harina con agua y sal hasta obtener una masa espesa. Incorpora las verduras ralladas. Cocina porciones finas en sartén con aceite hasta que el centro quede hecho.",
+      "porPersona": {
+        "Harina integral de trigo": 85,
+        "Zanahorias": 80,
+        "Cebollas": 30,
+        "Aceite refinado de girasol": 10,
+        "Sal fina": 1
+      },
+      "minutos": 30,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Mezcla la harina con agua y sal hasta obtener una masa espesa.",
+        "Incorpora las verduras ralladas.",
+        "Cocina porciones finas en sartén con aceite hasta que el centro quede hecho."
+      ]
+    },
+    {
+      "nombre": "Lentejas con judías verdes",
+      "pasos": "Rehoga la cebolla y la zanahoria. Añade lentejas y agua. Incorpora las judías al final respetando su tiempo de cocción.",
+      "porPersona": {
+        "Lentejas pardinas": 85,
+        "Judías verdes planas congeladas": 100,
+        "Cebollas": 30,
+        "Zanahorias": 60,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 50,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Rehoga la cebolla y la zanahoria.",
+        "Añade lentejas y agua.",
+        "Incorpora las judías al final respetando su tiempo de cocción."
+      ]
+    },
+    {
+      "nombre": "Tortitas de zanahoria con salsa de yogur",
+      "pasos": "Ralla la zanahoria y mézclala con harina y agua hasta formar una masa espesa. Dora tortitas finas con el aceite hasta cocinarlas por dentro. Mezcla el yogur con vinagre y sirve aparte.",
+      "porPersona": {
+        "Zanahorias": 130,
+        "Harina de trigo": 75,
+        "Yogur griego azucarado": 40,
+        "Vinagre de vino blanco": 5,
+        "Aceite de oliva virgen extra": 10
+      },
+      "minutos": 25,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Ralla la zanahoria y mézclala con harina y agua hasta formar una masa espesa.",
+        "Dora tortitas finas con el aceite hasta cocinarlas por dentro.",
+        "Mezcla el yogur con vinagre y sirve aparte."
+      ]
+    },
+    {
+      "nombre": "Basmati con maíz y atún",
+      "pasos": "Cuece el arroz. Saltea la cebolla en un poco del aceite de la lata y mezcla con el arroz, el maíz y el atún escurridos.",
+      "porPersona": {
+        "Arroz basmati": 75,
+        "Maíz dulce escurrido": 60,
+        "Atún claro en aceite de oliva escurrido": 60,
+        "Cebolla roja": 20
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece el arroz.",
+        "Saltea la cebolla en un poco del aceite de la lata y mezcla con el arroz, el maíz y el atún escurridos."
+      ]
+    },
+    {
+      "nombre": "Ensaladilla de arroz y salmón",
+      "pasos": "Cuece por separado el arroz, los guisantes y la zanahoria en dados. Escurre y enfría. Añade el salmón en tiras y liga con la mayonesa.",
+      "porPersona": {
+        "Salmón ahumado en lonchas": 50,
+        "Arroz largo": 70,
+        "Guisantes finos congelados": 60,
+        "Mayonesa Hellmann's": 20,
+        "Zanahorias": 45
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece por separado el arroz, los guisantes y la zanahoria en dados.",
+        "Escurre y enfría.",
+        "Añade el salmón en tiras y liga con la mayonesa."
+      ]
+    },
+    {
+      "nombre": "Espaguetis con guisantes y queso",
+      "pasos": "Cuece la pasta y los guisantes. Escurre y mezcla en caliente con mantequilla, queso y un poco del agua de cocción.",
+      "porPersona": {
+        "Espaguetis": 80,
+        "Guisantes finos congelados": 90,
+        "Mozzarella rallada": 40,
+        "Mantequilla con sal": 8
+      },
+      "minutos": 20,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece la pasta y los guisantes.",
+        "Escurre y mezcla en caliente con mantequilla, queso y un poco del agua de cocción."
+      ]
+    },
+    {
+      "nombre": "Garbanzos crujientes con crema de guisantes",
+      "pasos": "Seca los garbanzos cocidos y mézclalos con aceite. Dóralos en la freidora de aire según su manual. Cuece los guisantes en el caldo y tritura. Reparte los garbanzos por encima.",
+      "porPersona": {
+        "Garbanzos cocidos escurridos": 140,
+        "Guisantes finos congelados": 130,
+        "Caldo de verduras casero Gallina blanca": 100,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 30,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Freidora de aire",
+        "Placa",
+        "Batidora"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Seca los garbanzos cocidos y mézclalos con aceite.",
+        "Dóralos en la freidora de aire según su manual.",
+        "Cuece los guisantes en el caldo y tritura.",
+        "Reparte los garbanzos por encima."
+      ]
+    },
+    {
+      "nombre": "Pintas guisadas con arroz",
+      "pasos": "Sofríe cebolla y tomate. Añade agua y arroz. Incorpora las alubias cocidas al final y deja reposar.",
+      "porPersona": {
+        "Alubias pintas secas": 65,
+        "Arroz largo": 40,
+        "Cebollas": 35,
+        "Tomate triturado": 70,
+        "Aceite de oliva intenso": 8
+      },
+      "minutos": 110,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Sofríe cebolla y tomate.",
+        "Añade agua y arroz.",
+        "Incorpora las alubias cocidas al final y deja reposar."
+      ]
+    },
+    {
+      "nombre": "Judías redondas al ajo y perejil",
+      "pasos": "Hierve las judías y escúrrelas. Dora el pan rallado en aceite, mezcla con las judías y añade el atún escurrido.",
+      "porPersona": {
+        "Judías verdes redondas congeladas": 210,
+        "Pan rallado con ajo y perejil": 30,
+        "Aceite de oliva suave": 10,
+        "Atún claro al natural escurrido": 60
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Hierve las judías y escúrrelas.",
+        "Dora el pan rallado en aceite, mezcla con las judías y añade el atún escurrido."
+      ]
+    },
+    {
+      "nombre": "Pizza de mozzarella fresca y aceitunas",
+      "pasos": "Amasa la harina con aceite y agua. Estira fina y cubre con tomate, mozzarella escurrida y aceitunas. Hornea hasta que la base esté cocida y crujiente.",
+      "porPersona": {
+        "Harina de trigo": 110,
+        "Mozzarella fresca escurrida": 80,
+        "Tomate triturado": 65,
+        "Aceitunas negras sin hueso escurridas": 25,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 40,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Horno"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Amasa la harina con aceite y agua.",
+        "Estira fina y cubre con tomate, mozzarella escurrida y aceitunas.",
+        "Hornea hasta que la base esté cocida y crujiente."
+      ]
+    },
+    {
+      "nombre": "Sopa de arroz con caldo de pollo",
+      "pasos": "Lleva el caldo a ebullición con la zanahoria en dados. Añade arroz y, al final, los guisantes. Cocina hasta que estén tiernos.",
+      "porPersona": {
+        "Arroz largo": 65,
+        "Caldo de pollo": 380,
+        "Zanahorias": 80,
+        "Guisantes finos congelados": 65
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Lleva el caldo a ebullición con la zanahoria en dados.",
+        "Añade arroz y, al final, los guisantes.",
+        "Cocina hasta que estén tiernos."
+      ]
+    },
+    {
+      "nombre": "Lentejas con vinagreta de anchoa",
+      "pasos": "Pica las aceitunas rellenas y mézclalas con aceite y vinagre. Añade la cebolla picada, la zanahoria rallada y las lentejas escurridas.",
+      "porPersona": {
+        "Lentejas cocidas escurridas": 180,
+        "Aceitunas rellenas de anchoa escurridas": 35,
+        "Cebolla roja": 20,
+        "Zanahorias": 60,
+        "Aceite de oliva virgen extra": 8,
+        "Vinagre de vino blanco": 4
+      },
+      "minutos": 10,
+      "dificultad": "Fácil",
+      "electrodomesticos": [],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Pica las aceitunas rellenas y mézclalas con aceite y vinagre.",
+        "Añade la cebolla picada, la zanahoria rallada y las lentejas escurridas."
+      ]
+    },
+    {
+      "nombre": "Hamburguesas de lentejas",
+      "pasos": "Cuece y escurre las lentejas. Machaca con la cebolla y la zanahoria pochadas. Añade pan rallado, forma discos y dóralos por ambas caras.",
+      "porPersona": {
+        "Lentejas pardinas": 85,
+        "Cebollas": 40,
+        "Pan rallado": 25,
+        "Zanahorias": 50,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 55,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece y escurre las lentejas.",
+        "Machaca con la cebolla y la zanahoria pochadas.",
+        "Añade pan rallado, forma discos y dóralos por ambas caras."
+      ]
+    },
+    {
+      "nombre": "Salmón a la plancha con arroz al alioli",
+      "pasos": "Cuece el arroz y escurre. Prepara el salmón según las instrucciones del envase y cocínalo en la sartén con aceite hasta que esté hecho por dentro. Sirve con el arroz y el alioli.",
+      "porPersona": {
+        "Lomos de salmón congelados": 125,
+        "Arroz basmati": 70,
+        "Allioli Chovi": 15,
+        "Aceite de oliva virgen extra": 5
+      },
+      "minutos": 30,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece el arroz y escurre.",
+        "Prepara el salmón según las instrucciones del envase y cocínalo en la sartén con aceite hasta que esté hecho por dentro.",
+        "Sirve con el arroz y el alioli."
+      ]
+    },
+    {
+      "nombre": "Arroz meloso con tomate",
+      "pasos": "Reduce el tomate con aceite. Añade el arroz y agua caliente poco a poco hasta que esté tierno.",
+      "porPersona": {
+        "Arroz redondo": 80,
+        "Tomate triturado": 120,
+        "Aceite de oliva virgen extra": 10
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Reduce el tomate con aceite.",
+        "Añade el arroz y agua caliente poco a poco hasta que esté tierno."
+      ]
+    },
+    {
+      "nombre": "Espaguetis con ragú de lentejas",
+      "pasos": "Cuece las lentejas y la pasta por separado. Reduce el tomate con aceite, incorpora las lentejas y sirve sobre la pasta.",
+      "porPersona": {
+        "Espaguetis": 70,
+        "Lentejas pardinas": 35,
+        "Tomate triturado": 100,
+        "Aceite de oliva virgen extra": 5
+      },
+      "minutos": 50,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece las lentejas y la pasta por separado.",
+        "Reduce el tomate con aceite, incorpora las lentejas y sirve sobre la pasta."
+      ]
+    },
+    {
+      "nombre": "Crema de alubias con mozzarella",
+      "pasos": "Pocha la cebolla en aceite. Calienta las alubias escurridas en el caldo con la cebolla y tritura. Sirve con la mozzarella troceada.",
+      "porPersona": {
+        "Alubia blanca cocida escurrida": 170,
+        "Mozzarella fresca escurrida": 55,
+        "Cebollas": 35,
+        "Caldo de verduras casero Gallina blanca": 140,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 20,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa",
+        "Batidora"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Pocha la cebolla en aceite.",
+        "Calienta las alubias escurridas en el caldo con la cebolla y tritura.",
+        "Sirve con la mozzarella troceada."
+      ]
+    },
+    {
+      "nombre": "Cazuela de pasta y menestra",
+      "pasos": "Rehoga cebolla y tomate. Añade menestra, pasta y agua caliente. Ajusta la cocción de cada ingrediente según el envase.",
+      "porPersona": {
+        "Macarrones": 75,
+        "Menestra de verduras congelada": 160,
+        "Tomate triturado": 95,
+        "Cebollas": 30,
+        "Aceite de oliva suave": 8
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Rehoga cebolla y tomate.",
+        "Añade menestra, pasta y agua caliente.",
+        "Ajusta la cocción de cada ingrediente según el envase."
+      ]
+    },
+    {
+      "nombre": "Arroz con garbanzos en caldo de pollo y jamón",
+      "pasos": "Calienta el caldo de pollo y jamón con el tomate y la zanahoria picada. Añade el arroz y cuece. Incorpora los garbanzos cocidos escurridos al final.",
+      "porPersona": {
+        "Arroz redondo": 70,
+        "Caldo de pollo con jamón ibérico Gourmet Gallina blanca": 280,
+        "Garbanzos cocidos escurridos": 90,
+        "Tomate triturado": 45,
+        "Zanahorias": 40
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Calienta el caldo de pollo y jamón con el tomate y la zanahoria picada.",
+        "Añade el arroz y cuece.",
+        "Incorpora los garbanzos cocidos escurridos al final."
+      ]
+    },
+    {
+      "nombre": "Arroz vaporizado a la vinagreta",
+      "pasos": "Cuece y escurre arroz y guisantes. Mezcla con maíz, cebolla picada y la vinagreta de aceite y vinagre.",
+      "porPersona": {
+        "Arroz vaporizado": 80,
+        "Cebolla roja": 25,
+        "Maíz dulce escurrido": 65,
+        "Vinagre de vino blanco": 6,
+        "Aceite de oliva virgen extra": 8,
+        "Guisantes finos congelados": 70
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece y escurre arroz y guisantes.",
+        "Mezcla con maíz, cebolla picada y la vinagreta de aceite y vinagre."
+      ]
+    },
+    {
+      "nombre": "Ensalada de macarrones con mozzarella y maíz",
+      "pasos": "Cuece los macarrones y enfría. Escurre bien el maíz y la mozzarella. Mezcla con las aceitunas y el aceite.",
+      "porPersona": {
+        "Macarrones": 75,
+        "Mozzarella fresca escurrida": 65,
+        "Maíz dulce escurrido": 55,
+        "Aceitunas negras sin hueso escurridas": 20,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 20,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece los macarrones y enfría.",
+        "Escurre bien el maíz y la mozzarella.",
+        "Mezcla con las aceitunas y el aceite."
+      ]
+    },
+    {
+      "nombre": "Alubias blancas en caldo de cocido",
+      "pasos": "Cuece la zanahoria y las judías verdes en el caldo. Añade las alubias ya cocidas y deja hervir suavemente.",
+      "porPersona": {
+        "Alubias blancas secas": 85,
+        "Caldo de cocido": 300,
+        "Zanahorias": 80,
+        "Judías verdes planas congeladas": 100
+      },
+      "minutos": 95,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece la zanahoria y las judías verdes en el caldo.",
+        "Añade las alubias ya cocidas y deja hervir suavemente."
+      ]
+    },
+    {
+      "nombre": "Pizza fina de sartén",
+      "pasos": "Amasa harina con agua y aceite y estira fina. Cocina la base por ambas caras. Cubre con tomate reducido, cebolla y queso. Tapa y cocina hasta que la masa esté hecha.",
+      "porPersona": {
+        "Harina de trigo": 100,
+        "Tomate triturado": 65,
+        "Mozzarella rallada": 55,
+        "Cebolla roja": 25,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 35,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Amasa harina con agua y aceite y estira fina.",
+        "Cocina la base por ambas caras.",
+        "Cubre con tomate reducido, cebolla y queso.",
+        "Tapa y cocina hasta que la masa esté hecha."
+      ]
+    },
+    {
+      "nombre": "Patatas con lentejas y salsa de alioli",
+      "pasos": "Prepara las patatas en la freidora de aire según el envase. Escurre las lentejas y mézclalas con cebolla muy picada y alioli. Sirve junto a las patatas.",
+      "porPersona": {
+        "Patatas prefritas finas congeladas": 160,
+        "Lentejas cocidas escurridas": 130,
+        "Allioli Chovi": 15,
+        "Cebolla roja": 20
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Freidora de aire"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Prepara las patatas en la freidora de aire según el envase.",
+        "Escurre las lentejas y mézclalas con cebolla muy picada y alioli.",
+        "Sirve junto a las patatas."
+      ]
+    },
+    {
+      "nombre": "Crema de lentejas y tomate",
+      "pasos": "Cuece las lentejas en agua hasta ablandarlas. Añade tomate, cocina y tritura con un hilo de aceite.",
+      "porPersona": {
+        "Lentejas pardinas": 85,
+        "Tomate triturado": 100,
+        "Aceite de oliva virgen extra": 5
+      },
+      "minutos": 50,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa",
+        "Batidora"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece las lentejas en agua hasta ablandarlas.",
+        "Añade tomate, cocina y tritura con un hilo de aceite."
+      ]
+    },
+    {
+      "nombre": "Basmati salteado con lentejas",
+      "pasos": "Cuece y escurre por separado el arroz y las lentejas. Saltea juntos con el aceite.",
+      "porPersona": {
+        "Arroz basmati": 60,
+        "Lentejas pardinas": 50,
+        "Aceite de oliva virgen extra": 10
+      },
+      "minutos": 50,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece y escurre por separado el arroz y las lentejas.",
+        "Saltea juntos con el aceite."
+      ]
+    },
+    {
+      "nombre": "Macarrones al tomate",
+      "pasos": "Cuece la pasta. Cocina el tomate con el aceite hasta que espese y mezcla con la pasta escurrida.",
+      "porPersona": {
+        "Macarrones": 90,
+        "Tomate triturado": 120,
+        "Aceite de oliva virgen extra": 10
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece la pasta.",
+        "Cocina el tomate con el aceite hasta que espese y mezcla con la pasta escurrida."
+      ]
+    },
+    {
+      "nombre": "Fabada con judías verdes salteadas",
+      "pasos": "Cuece las judías verdes según el envase y escúrrelas. Saltea con cebolla en aceite. Calienta la fabada siguiendo sus instrucciones y sirve con las judías.",
+      "porPersona": {
+        "Fabada asturiana Litoral": 210,
+        "Judías verdes planas congeladas": 130,
+        "Cebollas": 35,
+        "Aceite de oliva virgen extra": 5
+      },
+      "minutos": 20,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece las judías verdes según el envase y escúrrelas.",
+        "Saltea con cebolla en aceite.",
+        "Calienta la fabada siguiendo sus instrucciones y sirve con las judías."
+      ]
+    },
+    {
+      "nombre": "Judías planas gratinadas",
+      "pasos": "Cuece las judías. Cocina la harina en mantequilla y añade leche poco a poco removiendo hasta espesar. Cubre las judías con la salsa y el queso y gratina.",
+      "porPersona": {
+        "Judías verdes planas congeladas": 200,
+        "Harina de trigo": 15,
+        "Leche entera Asturiana": 160,
+        "Mantequilla con sal": 15,
+        "Mozzarella rallada": 35
+      },
+      "minutos": 45,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa",
+        "Horno"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece las judías.",
+        "Cocina la harina en mantequilla y añade leche poco a poco removiendo hasta espesar.",
+        "Cubre las judías con la salsa y el queso y gratina."
+      ]
+    },
+    {
+      "nombre": "Ensalada templada de lentejas",
+      "pasos": "Cuece y escurre las lentejas. Mezcla con la zanahoria rallada, cebolla y maíz escurrido. Aliña en templado.",
+      "porPersona": {
+        "Lentejas pardinas": 85,
+        "Cebolla roja": 25,
+        "Zanahorias": 60,
+        "Maíz dulce escurrido": 50,
+        "Vinagre de vino blanco": 6,
+        "Aceite de oliva intenso": 8
+      },
+      "minutos": 45,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece y escurre las lentejas.",
+        "Mezcla con la zanahoria rallada, cebolla y maíz escurrido.",
+        "Aliña en templado."
+      ]
+    },
+    {
+      "nombre": "Cuenco de basmati, garbanzos y yogur",
+      "pasos": "Cuece el arroz y escurre. Saltea los garbanzos con aceite. Coloca sobre el arroz con la zanahoria rallada y termina con el yogur.",
+      "porPersona": {
+        "Arroz basmati": 60,
+        "Garbanzos cocidos escurridos": 120,
+        "Yogur griego natural": 60,
+        "Zanahorias": 50,
+        "Aceite de oliva virgen extra": 6
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece el arroz y escurre.",
+        "Saltea los garbanzos con aceite.",
+        "Coloca sobre el arroz con la zanahoria rallada y termina con el yogur."
+      ]
+    },
+    {
+      "nombre": "Macarrones con crema de zanahoria",
+      "pasos": "Pocha la cebolla y cuece la zanahoria. Tritura ambas con leche, calienta la salsa y añade la pasta cocida.",
+      "porPersona": {
+        "Macarrones": 85,
+        "Zanahorias": 140,
+        "Leche semidesnatada Asturiana": 90,
+        "Cebollas": 30,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa",
+        "Batidora"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Pocha la cebolla y cuece la zanahoria.",
+        "Tritura ambas con leche, calienta la salsa y añade la pasta cocida."
+      ]
+    },
+    {
+      "nombre": "Patatas con guiso de alubias",
+      "pasos": "Hornea las patatas según el envase. Cocina la cebolla con tomate y las alubias cocidas. Sirve sobre las patatas y funde el queso por encima.",
+      "porPersona": {
+        "Patatas prefritas finas congeladas": 160,
+        "Alubias pintas secas": 60,
+        "Tomate triturado": 100,
+        "Cebolla roja": 30,
+        "Mozzarella rallada": 25
+      },
+      "minutos": 100,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa",
+        "Horno"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Hornea las patatas según el envase.",
+        "Cocina la cebolla con tomate y las alubias cocidas.",
+        "Sirve sobre las patatas y funde el queso por encima."
+      ]
+    },
+    {
+      "nombre": "Salteado de arroz y judías redondas",
+      "pasos": "Cuece el arroz y las judías por separado. Saltea la zanahoria en tiras con aceite y añade las judías y el arroz.",
+      "porPersona": {
+        "Arroz vaporizado": 75,
+        "Judías verdes redondas congeladas": 110,
+        "Zanahorias": 60,
+        "Aceite refinado de girasol": 10
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece el arroz y las judías por separado.",
+        "Saltea la zanahoria en tiras con aceite y añade las judías y el arroz."
+      ]
+    },
+    {
+      "nombre": "Arroz con atún y tomate",
+      "pasos": "Pocha la cebolla con un poco del aceite de la lata. Añade el tomate, arroz y agua caliente. Incorpora el atún escurrido al terminar.",
+      "porPersona": {
+        "Arroz redondo": 80,
+        "Atún claro en aceite de oliva escurrido": 65,
+        "Tomate triturado": 100,
+        "Cebollas": 35
+      },
+      "minutos": 35,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Pocha la cebolla con un poco del aceite de la lata.",
+        "Añade el tomate, arroz y agua caliente.",
+        "Incorpora el atún escurrido al terminar."
+      ]
+    },
+    {
+      "nombre": "Arroz largo con salsa de tomate",
+      "pasos": "Cuece el arroz en agua. Reduce el tomate en aceite y sírvelo por encima.",
+      "porPersona": {
+        "Arroz largo": 85,
+        "Tomate triturado": 120,
+        "Aceite de oliva virgen extra": 10
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece el arroz en agua.",
+        "Reduce el tomate en aceite y sírvelo por encima."
+      ]
+    },
+    {
+      "nombre": "Sopa de verduras con pasta corta",
+      "pasos": "Calienta el caldo y añade la menestra y la pasta en el orden que indiquen sus tiempos de cocción.",
+      "porPersona": {
+        "Macarrones": 65,
+        "Menestra de verduras congelada": 140,
+        "Caldo de pollo casero Gallina Blanca": 360
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Calienta el caldo y añade la menestra y la pasta en el orden que indiquen sus tiempos de cocción."
+      ]
+    },
+    {
+      "nombre": "Tortas de maíz y atún",
+      "pasos": "Escurre maíz y atún. Mezcla con harina y un poco de agua. Forma tortas finas y cocina con aceite por ambas caras hasta que estén hechas por dentro.",
+      "porPersona": {
+        "Maíz dulce escurrido": 85,
+        "Atún claro al natural escurrido": 60,
+        "Harina de trigo": 55,
+        "Aceite refinado de girasol": 8
+      },
+      "minutos": 25,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Escurre maíz y atún.",
+        "Mezcla con harina y un poco de agua.",
+        "Forma tortas finas y cocina con aceite por ambas caras hasta que estén hechas por dentro."
+      ]
+    },
+    {
+      "nombre": "Puré de alubias con cebolla dorada",
+      "pasos": "Tritura las alubias cocidas con caldo caliente. Dora la cebolla lentamente con el aceite y reparte por encima.",
+      "porPersona": {
+        "Alubias blancas secas": 90,
+        "Cebollas": 70,
+        "Aceite de oliva intenso": 12,
+        "Caldo de verduras casero Gallina blanca": 130
+      },
+      "minutos": 95,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa",
+        "Batidora"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Tritura las alubias cocidas con caldo caliente.",
+        "Dora la cebolla lentamente con el aceite y reparte por encima."
+      ]
+    },
+    {
+      "nombre": "Basmati con guisantes y zanahoria",
+      "pasos": "Cuece el arroz. Cocina la zanahoria y los guisantes, escurre y saltea con el arroz y la mantequilla.",
+      "porPersona": {
+        "Arroz basmati": 80,
+        "Guisantes finos congelados": 100,
+        "Zanahorias": 70,
+        "Mantequilla con sal": 10
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece el arroz.",
+        "Cocina la zanahoria y los guisantes, escurre y saltea con el arroz y la mantequilla."
+      ]
+    },
+    {
+      "nombre": "Espaguetis con migas crujientes",
+      "pasos": "Tuesta las migas en aceite y reserva. Reduce el tomate, mezcla con la pasta cocida y espolvorea las migas justo al servir.",
+      "porPersona": {
+        "Espaguetis": 85,
+        "Pan rallado con ajo y perejil": 25,
+        "Tomate triturado": 125,
+        "Aceite de oliva virgen extra": 10
+      },
+      "minutos": 25,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Tuesta las migas en aceite y reserva.",
+        "Reduce el tomate, mezcla con la pasta cocida y espolvorea las migas justo al servir."
+      ]
+    },
+    {
+      "nombre": "Guiso de macarrones y lentejas",
+      "pasos": "Cuece las lentejas en agua. Cuando estén tiernas, añade pasta y tomate. Ajusta el agua y termina la cocción.",
+      "porPersona": {
+        "Macarrones": 55,
+        "Lentejas pardinas": 50,
+        "Tomate triturado": 80
+      },
+      "minutos": 50,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece las lentejas en agua.",
+        "Cuando estén tiernas, añade pasta y tomate.",
+        "Ajusta el agua y termina la cocción."
+      ]
+    },
+    {
+      "nombre": "Arroz caldoso de verduras",
+      "pasos": "Calienta el caldo, incorpora el arroz y cuece hasta que quede tierno y caldoso.",
+      "porPersona": {
+        "Arroz redondo": 75,
+        "Caldo de verduras casero Gallina blanca": 350
+      },
+      "minutos": 30,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Calienta el caldo, incorpora el arroz y cuece hasta que quede tierno y caldoso."
+      ]
+    },
+    {
+      "nombre": "Menestra con salsa de queso",
+      "pasos": "Cuece y escurre la menestra. Cocina harina y mantequilla, agrega la leche removiendo y funde el queso en la salsa. Sirve sobre las verduras.",
+      "porPersona": {
+        "Menestra de verduras congelada": 230,
+        "Leche desnatada Asturiana": 140,
+        "Harina de trigo": 15,
+        "Mantequilla con sal": 15,
+        "Mozzarella rallada": 35
+      },
+      "minutos": 30,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece y escurre la menestra.",
+        "Cocina harina y mantequilla, agrega la leche removiendo y funde el queso en la salsa.",
+        "Sirve sobre las verduras."
+      ]
+    },
+    {
+      "nombre": "Alubias pintas con atún y cebolla roja",
+      "pasos": "Mezcla las alubias cocidas y escurridas con la cebolla picada. Añade el atún, un poco de su aceite y vinagre.",
+      "porPersona": {
+        "Alubias pintas secas": 80,
+        "Atún claro en aceite de oliva escurrido": 60,
+        "Cebolla roja": 25,
+        "Vinagre de vino blanco": 5
+      },
+      "minutos": 90,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Mezcla las alubias cocidas y escurridas con la cebolla picada.",
+        "Añade el atún, un poco de su aceite y vinagre."
+      ]
+    },
+    {
+      "nombre": "Pan plano integral con crema de guisantes",
+      "pasos": "Amasa harina, agua y sal. Extiende discos finos y cocina por ambos lados hasta que estén hechos. Tritura los guisantes cocidos con aceite y sirve sobre el pan.",
+      "porPersona": {
+        "Harina integral de trigo": 90,
+        "Guisantes finos congelados": 140,
+        "Aceite de oliva suave": 10,
+        "Sal fina": 1
+      },
+      "minutos": 35,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa",
+        "Batidora"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Amasa harina, agua y sal.",
+        "Extiende discos finos y cocina por ambos lados hasta que estén hechos.",
+        "Tritura los guisantes cocidos con aceite y sirve sobre el pan."
+      ]
+    },
+    {
+      "nombre": "Arroz de cocido con verduras",
+      "pasos": "Sofríe la cebolla y el arroz. Añade caldo caliente y menestra. Cuece hasta que el arroz esté tierno.",
+      "porPersona": {
+        "Arroz redondo": 80,
+        "Caldo de cocido": 270,
+        "Menestra de verduras congelada": 140,
+        "Cebollas": 30,
+        "Aceite de oliva virgen extra": 8
+      },
+      "minutos": 35,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Sofríe la cebolla y el arroz.",
+        "Añade caldo caliente y menestra.",
+        "Cuece hasta que el arroz esté tierno."
+      ]
+    },
+    {
+      "nombre": "Croquetas de atún al horno",
+      "pasos": "Cocina la harina con mantequilla. Agrega leche y remueve hasta espesar. Añade el atún escurrido. Enfría la masa en nevera, forma croquetas, rebózalas en pan y hornea hasta dorar.",
+      "porPersona": {
+        "Atún claro al natural escurrido": 70,
+        "Leche entera Asturiana": 140,
+        "Harina de trigo": 35,
+        "Mantequilla con sal": 20,
+        "Pan rallado": 35
+      },
+      "minutos": 120,
+      "dificultad": "Media",
+      "electrodomesticos": [
+        "Placa",
+        "Horno",
+        "Frigorífico"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cocina la harina con mantequilla.",
+        "Agrega leche y remueve hasta espesar.",
+        "Añade el atún escurrido.",
+        "Enfría la masa en nevera, forma croquetas, rebózalas en pan y hornea hasta dorar."
+      ]
+    },
+    {
+      "nombre": "Sopa de fideos finos de espagueti",
+      "pasos": "Parte los espaguetis y cuécelos en el caldo caliente según el tiempo del envase.",
+      "porPersona": {
+        "Espaguetis": 65,
+        "Caldo de verduras casero Gallina blanca": 350
+      },
+      "minutos": 20,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Parte los espaguetis y cuécelos en el caldo caliente según el tiempo del envase."
+      ]
+    },
+    {
+      "nombre": "Lentejas estofadas con arroz",
+      "pasos": "Cuece las lentejas en agua. Añade el arroz en los últimos minutos según el envase y termina con aceite.",
+      "porPersona": {
+        "Lentejas pardinas": 65,
+        "Arroz largo": 35,
+        "Aceite de oliva virgen extra": 5
+      },
+      "minutos": 50,
+      "dificultad": "Fácil",
+      "electrodomesticos": [
+        "Placa"
+      ],
+      "imagenUrl": null,
+      "pasosDetalle": [
+        "Cuece las lentejas en agua.",
+        "Añade el arroz en los últimos minutos según el envase y termina con aceite."
+      ]
+    }
+  ],
+  "alternativas": {
+    "Crema de guisantes y zanahoria": {
+      "equipo": "Robot de cocina",
+      "pasos": [
+        "Sofríe la cebolla con mantequilla en el robot.",
+        "Añade zanahoria y caldo. Cuece hasta ablandar y cocina los guisantes según el envase.",
+        "Tritura respetando los límites de temperatura y capacidad del robot."
+      ]
+    },
+    "Crema de alubias con mozzarella": {
+      "equipo": "Robot de cocina",
+      "pasos": [
+        "Sofríe la cebolla con aceite en el robot.",
+        "Calienta el caldo y las alubias escurridas en el vaso.",
+        "Tritura según las instrucciones del robot y sirve con mozzarella."
+      ]
+    },
+    "Crema de lentejas y tomate": {
+      "equipo": "Robot de cocina",
+      "pasos": [
+        "Cuece las lentejas en agua en el robot según el envase.",
+        "Incorpora tomate, cocina y añade aceite.",
+        "Deja templar y tritura según el manual."
+      ]
+    },
+    "Sopa de arroz con caldo de pollo": {
+      "equipo": "Robot de cocina",
+      "pasos": [
+        "Calienta el caldo con zanahoria picada en el robot.",
+        "Incorpora el arroz y cocina con giro inverso.",
+        "Añade los guisantes respetando su tiempo de cocción y sirve cuando el arroz esté tierno."
+      ]
+    },
+    "Arroz caldoso de verduras": {
+      "equipo": "Robot de cocina",
+      "pasos": [
+        "Calienta el caldo en el vaso del robot.",
+        "Añade el arroz y cocina con giro inverso hasta que quede tierno y caldoso."
+      ]
+    },
+    "Macarrones al tomate": {
+      "equipo": "Microondas",
+      "pasos": [
+        "Cubre la pasta con agua en un recipiente amplio apto para microondas.",
+        "Cuece por intervalos removiendo hasta que esté tierna y escurre.",
+        "Cocina el tomate con aceite en el microondas con tapa ventilada y mezcla."
+      ]
+    },
+    "Arroz con atún y tomate": {
+      "equipo": "Microondas",
+      "pasos": [
+        "Cocina la cebolla con aceite del atún en un bol amplio apto para microondas.",
+        "Añade tomate, arroz y agua. Cocina con tapa ventilada por intervalos, removiendo y añadiendo agua hasta ablandar.",
+        "Incorpora el atún escurrido."
+      ]
+    },
+    "Sopa de verduras con pasta corta": {
+      "equipo": "Microondas",
+      "pasos": [
+        "Calienta el caldo en un bol grande apto para microondas.",
+        "Añade la menestra y la pasta según sus tiempos de cocción.",
+        "Cocina con tapa ventilada por intervalos y remueve hasta que todo esté cocido."
+      ]
+    },
+    "Arroz largo con salsa de tomate": {
+      "equipo": "Microondas",
+      "pasos": [
+        "Cubre el arroz con agua en un recipiente amplio apto para microondas.",
+        "Cuece por intervalos con tapa ventilada hasta que esté tierno. Escurre.",
+        "Cocina el tomate con aceite en el microondas y mezcla con el arroz."
+      ]
+    },
+    "Sopa de fideos finos de espagueti": {
+      "equipo": "Microondas",
+      "pasos": [
+        "Calienta el caldo en un bol amplio apto para microondas.",
+        "Añade los espaguetis partidos y cocina con tapa ventilada por intervalos, removiendo hasta que estén tiernos."
+      ]
+    }
+  }
+}

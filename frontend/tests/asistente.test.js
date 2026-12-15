@@ -10,7 +10,7 @@ const api = await servidor.ssrLoadModule("/src/api/gestion.js");
 const { cambiosPropuesta, verificarPreciosPropuesta } = await servidor.ssrLoadModule("/src/utils/asistente.js");
 const { default: Asistente, PropuestaAhorro } = await servidor.ssrLoadModule("/src/components/AsistenteAhorro.jsx");
 const productos = [{ id: 1, nombre: "Café de prueba" }, { id: 2, nombre: "Agua de prueba" }];
-const cesta = { presupuesto: 10, codigoPostal: "41010", productos: [{ productoId: 1, cantidad: 2 }, { productoId: 2, cantidad: 1 }] };
+const cesta = { presupuesto: 10, productos: [{ productoId: 1, cantidad: 2 }, { productoId: 2, cantidad: 1 }] };
 const propuesta = { productos: [{ productoId: 1, cantidad: 1 }, { productoId: 2, cantidad: 1 }],
     totalOriginal: 11.62, totalPropuesto: 7.67, ahorro: 3.95, dentroPresupuesto: true,
     explicacion: "Menos café", resultadosOriginales: [{ total: 11.62 }], resultados: [] };
@@ -44,9 +44,9 @@ test("401 y cuota agotada se comunican sin reintentos", async () => {
 });
 test("la pantalla muestra consentimiento, privacidad e imprescindibles sin enviar automáticamente", () => {
     const html = renderToStaticMarkup(createElement(Asistente, { cesta, productos, onAplicar() {} }));
-    assert.match(html, /Productos imprescindibles/); assert.match(html, /Acepto enviar esta cesta/);
-    assert.match(html, /No se enviarán mi código postal/); assert.match(html, /sesión en Gestión/);
-    assert.match(html, /<button[^>]*disabled/); assert.match(html, /mantener 2/);
+    assert.match(html, /Cierra el candado/); assert.match(html, /Acepto enviar esta cesta/);
+    assert.match(html, /No se enviarán mi código postal/); assert.doesNotMatch(html, /Administrador/);
+    assert.match(html, /<button[^>]*disabled/); assert.match(html, /OpenRouter/);
     assert.doesNotMatch(html, /Confirmar y aplicar/);
 });
 test("la propuesta distingue ahorro, presupuesto y retirada sin ejecutar HTML generado", () => {
@@ -76,4 +76,14 @@ test("un error de red durante la comprobación impide aplicar", async () => {
     await simular(() => { throw new Error("sin conexión"); }, async () => {
         await assert.rejects(verificarPreciosPropuesta(cesta, propuesta), /No se pudo conectar/);
     });
+});
+
+test("la cesta ofrece un candado por producto y diferencia las cantidades protegidas", async () => {
+    const { default: ListaCompra } = await servidor.ssrLoadModule("/src/components/ListaCompra.jsx");
+    const lista = cesta.productos.map(item => ({ ...item, cantidad: String(item.cantidad), protegido: item.productoId === 1 }));
+    const html = renderToStaticMarkup(createElement(ListaCompra, { lista, productos }));
+    assert.equal(html.match(/aria-label="Mantener cantidad de/g).length, 2);
+    assert.match(html, /aria-pressed="true"[^>]+Café de prueba/);
+    assert.match(html, /aria-pressed="false"[^>]+Agua de prueba/);
+    assert.doesNotMatch(html, /Aplicar ahorro/);
 });

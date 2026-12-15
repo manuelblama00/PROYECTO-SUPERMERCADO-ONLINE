@@ -53,6 +53,7 @@ public class CatalogoInicializador {
                     marcar(c, "06_gestion");
                 }
                 aplicarScript(c, "07_importacion_csv.sql");
+                aplicarScript(c, "08_categorias.sql");
             } finally {
                 // Los scripts iniciales pueden abrir transacciones. El cierre nunca devuelve una abierta al pool.
                 if (!c.getAutoCommit()) c.rollback();

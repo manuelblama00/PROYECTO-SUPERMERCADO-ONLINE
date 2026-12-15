@@ -1,16 +1,11 @@
+import { nombreSinPrecio } from "../utils/comparador";
+import { marcaPorFuente } from "../utils/equivalencias";
 import { formatearFecha, formatearPrecio } from "../utils/formato";
 
-// La API puede indicar los productos sin precio por su nombre o por su id.
-// Si llega un id, se busca su nombre en el catálogo.
-function nombreSinPrecio(elemento, productos) {
-    if (typeof elemento === "number") {
-        const producto = productos.find(p => p.id === elemento);
-        return producto ? producto.nombre : `Producto ${elemento}`;
-    }
-    if (typeof elemento === "object" && elemento !== null) {
-        return elemento.nombre ?? `Producto ${elemento.productoId ?? elemento.id}`;
-    }
-    return elemento;
+function marcaObservacion(observacion, productos) {
+    const producto = productos.find(p => p.id === observacion.productoId);
+    const marca = marcaPorFuente(producto, observacion.fuenteUrl);
+    return marca ? " · " + marca : "";
 }
 
 function ResultadosComparacion({ resultados, presupuesto, productos }) {
@@ -49,7 +44,7 @@ function ResultadosComparacion({ resultados, presupuesto, productos }) {
                                 <p className="resultados__total resultados__total--incompleta">Cesta incompleta</p>
                                 {resultado.productosSinPrecio.length > 0 && (
                                     <p className="resultados__detalle">
-                                        Sin precio en este código postal:{" "}
+                                        Sin precio registrado:{" "}
                                         {resultado.productosSinPrecio.map(e => nombreSinPrecio(e, productos)).join(", ")}
                                     </p>
                                 )}
@@ -78,7 +73,7 @@ function ResultadosComparacion({ resultados, presupuesto, productos }) {
                                 <ul>
                                     {resultado.observaciones.map(observacion => (
                                         <li key={observacion.productoId}>
-                                            <strong>{nombreSinPrecio(observacion.productoId, productos)}</strong>
+                                            <strong>{nombreSinPrecio(observacion.productoId, productos)}{marcaObservacion(observacion, productos)}</strong>
                                             <span>
                                                 {observacion.cantidad} × {formatearPrecio(observacion.precioUnitario)}
                                                 {" = "}{formatearPrecio(observacion.subtotal)}

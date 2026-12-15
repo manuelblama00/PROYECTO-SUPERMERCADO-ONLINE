@@ -1,0 +1,850 @@
+{
+  "salmon-en-papillote-con-zanahoria": [
+    {
+      "titulo": "Corta las verduras",
+      "minutos": 0
+    },
+    {
+      "titulo": "Monta el papillote",
+      "minutos": 0
+    },
+    {
+      "titulo": "Hornea el salmón",
+      "minutos": 15
+    }
+  ],
+  "arroz-de-la-huerta": [
+    {
+      "titulo": "Sofríe la cebolla",
+      "minutos": 4
+    },
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 15
+    }
+  ],
+  "ensalada-de-alubias-y-maiz": [
+    {
+      "titulo": "Escurre las alubias",
+      "minutos": 0
+    },
+    {
+      "titulo": "Añade las verduras",
+      "minutos": 0
+    },
+    {
+      "titulo": "Aliña la ensalada",
+      "minutos": 0
+    }
+  ],
+  "ensalada-de-garbanzos-y-queso-fresco": [
+    {
+      "titulo": "Lava los garbanzos",
+      "minutos": 0
+    },
+    {
+      "titulo": "Corta el queso",
+      "minutos": 0
+    },
+    {
+      "titulo": "Mezcla y aliña",
+      "minutos": 0
+    }
+  ],
+  "macarrones-gratinados-con-atun": [
+    {
+      "titulo": "Cuece la pasta",
+      "minutos": 8
+    },
+    {
+      "titulo": "Gratina los macarrones",
+      "minutos": 5
+    }
+  ],
+  "pan-plano-con-salmon-ahumado-y-yogur": [
+    {
+      "titulo": "Prepara la masa",
+      "minutos": 0
+    },
+    {
+      "titulo": "Cocina el pan",
+      "minutos": 3
+    },
+    {
+      "titulo": "Monta el pan plano",
+      "minutos": 0
+    }
+  ],
+  "crema-de-guisantes-y-zanahoria": [
+    {
+      "titulo": "Pocha la cebolla",
+      "minutos": 5
+    },
+    {
+      "titulo": "Cuece la zanahoria",
+      "minutos": 10
+    },
+    {
+      "titulo": "Termina la crema",
+      "minutos": 5
+    }
+  ],
+  "crema-de-guisantes-y-zanahoria-robot": [
+    {
+      "titulo": "Sofríe en el robot",
+      "minutos": 4
+    },
+    {
+      "titulo": "Cuece las verduras",
+      "minutos": 10
+    },
+    {
+      "titulo": "Tritura la crema",
+      "minutos": 0
+    }
+  ],
+  "cazuela-rapida-de-alubias-y-verduras": [
+    {
+      "titulo": "Cuece la menestra",
+      "minutos": 8
+    },
+    {
+      "titulo": "Incorpora las alubias",
+      "minutos": 0
+    },
+    {
+      "titulo": "Termina la cazuela",
+      "minutos": 3
+    }
+  ],
+  "tortitas-integrales-de-verduras": [
+    {
+      "titulo": "Prepara la masa",
+      "minutos": 0
+    },
+    {
+      "titulo": "Añade las verduras",
+      "minutos": 0
+    },
+    {
+      "titulo": "Dora las tortitas",
+      "minutos": 3
+    }
+  ],
+  "lentejas-con-judias-verdes": [
+    {
+      "titulo": "Rehoga las verduras",
+      "minutos": 5
+    },
+    {
+      "titulo": "Añade las lentejas",
+      "minutos": 20
+    },
+    {
+      "titulo": "Termina con las judías",
+      "minutos": 7
+    }
+  ],
+  "tortitas-de-zanahoria-con-salsa-de-yogur": [
+    {
+      "titulo": "Prepara la mezcla",
+      "minutos": 0
+    },
+    {
+      "titulo": "Dora las tortitas",
+      "minutos": 3
+    },
+    {
+      "titulo": "Prepara la salsa",
+      "minutos": 0
+    }
+  ],
+  "basmati-con-maiz-y-atun": [
+    {
+      "titulo": "Cuece el basmati",
+      "minutos": 10
+    },
+    {
+      "titulo": "Saltea y mezcla",
+      "minutos": 4
+    }
+  ],
+  "ensaladilla-de-arroz-y-salmon": [
+    {
+      "titulo": "Cuece por separado",
+      "minutos": 10
+    },
+    {
+      "titulo": "Escurre y enfría",
+      "minutos": 0
+    },
+    {
+      "titulo": "Añade el salmón",
+      "minutos": 0
+    }
+  ],
+  "espaguetis-con-guisantes-y-queso": [
+    {
+      "titulo": "Cuece la pasta",
+      "minutos": 8
+    },
+    {
+      "titulo": "Mezcla en caliente",
+      "minutos": 0
+    }
+  ],
+  "garbanzos-crujientes-con-crema-de-guisantes": [
+    {
+      "titulo": "Prepara los garbanzos",
+      "minutos": 0
+    },
+    {
+      "titulo": "Dora en la freidora",
+      "minutos": 8
+    },
+    {
+      "titulo": "Prepara la crema",
+      "minutos": 7
+    },
+    {
+      "titulo": "Sirve con garbanzos",
+      "minutos": 0
+    }
+  ],
+  "pintas-guisadas-con-arroz": [
+    {
+      "titulo": "Prepara el sofrito",
+      "minutos": 5
+    },
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 15
+    },
+    {
+      "titulo": "Añade las pintas",
+      "minutos": 3
+    }
+  ],
+  "judias-redondas-al-ajo-y-perejil": [
+    {
+      "titulo": "Hierve las judías",
+      "minutos": 8
+    },
+    {
+      "titulo": "Dora el pan",
+      "minutos": 2
+    }
+  ],
+  "pizza-de-mozzarella-fresca-y-aceitunas": [
+    {
+      "titulo": "Amasa la base",
+      "minutos": 0
+    },
+    {
+      "titulo": "Monta la pizza",
+      "minutos": 0
+    },
+    {
+      "titulo": "Hornea la pizza",
+      "minutos": 12
+    }
+  ],
+  "sopa-de-arroz-con-caldo-de-pollo": [
+    {
+      "titulo": "Calienta el caldo",
+      "minutos": 5
+    },
+    {
+      "titulo": "Incorpora el arroz",
+      "minutos": 12
+    },
+    {
+      "titulo": "Termina la sopa",
+      "minutos": 4
+    }
+  ],
+  "sopa-de-arroz-con-caldo-de-pollo-robot": [
+    {
+      "titulo": "Calienta en el robot",
+      "minutos": 5
+    },
+    {
+      "titulo": "Cuece con giro inverso",
+      "minutos": 12
+    },
+    {
+      "titulo": "Añade los guisantes",
+      "minutos": 4
+    }
+  ],
+  "lentejas-con-vinagreta-de-anchoa": [
+    {
+      "titulo": "Prepara la vinagreta",
+      "minutos": 0
+    },
+    {
+      "titulo": "Mezcla la ensalada",
+      "minutos": 0
+    }
+  ],
+  "hamburguesas-de-lentejas": [
+    {
+      "titulo": "Cuece las lentejas",
+      "minutos": 20
+    },
+    {
+      "titulo": "Machaca la mezcla",
+      "minutos": 0
+    },
+    {
+      "titulo": "Forma y dora",
+      "minutos": 4
+    }
+  ],
+  "salmon-a-la-plancha-con-arroz-al-alioli": [
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 15
+    },
+    {
+      "titulo": "Cocina el salmón",
+      "minutos": 4
+    },
+    {
+      "titulo": "Sirve con alioli",
+      "minutos": 0
+    }
+  ],
+  "arroz-meloso-con-tomate": [
+    {
+      "titulo": "Reduce el tomate",
+      "minutos": 8
+    },
+    {
+      "titulo": "Cocina el arroz",
+      "minutos": 15
+    }
+  ],
+  "espaguetis-con-ragu-de-lentejas": [
+    {
+      "titulo": "Cuece por separado",
+      "minutos": 10
+    },
+    {
+      "titulo": "Termina el ragú",
+      "minutos": 7
+    }
+  ],
+  "crema-de-alubias-con-mozzarella": [
+    {
+      "titulo": "Pocha la cebolla",
+      "minutos": 5
+    },
+    {
+      "titulo": "Calienta y tritura",
+      "minutos": 5
+    },
+    {
+      "titulo": "Añade mozzarella",
+      "minutos": 0
+    }
+  ],
+  "crema-de-alubias-con-mozzarella-robot": [
+    {
+      "titulo": "Sofríe en el robot",
+      "minutos": 5
+    },
+    {
+      "titulo": "Calienta las alubias",
+      "minutos": 5
+    },
+    {
+      "titulo": "Tritura y sirve",
+      "minutos": 0
+    }
+  ],
+  "cazuela-de-pasta-y-menestra": [
+    {
+      "titulo": "Rehoga las verduras",
+      "minutos": 5
+    },
+    {
+      "titulo": "Añade la pasta",
+      "minutos": 0
+    },
+    {
+      "titulo": "Termina la cocción",
+      "minutos": 8
+    }
+  ],
+  "arroz-con-garbanzos-en-caldo-de-pollo-y-jamon": [
+    {
+      "titulo": "Calienta el caldo",
+      "minutos": 5
+    },
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 15
+    },
+    {
+      "titulo": "Añade los garbanzos",
+      "minutos": 3
+    }
+  ],
+  "arroz-vaporizado-a-la-vinagreta": [
+    {
+      "titulo": "Cuece y escurre",
+      "minutos": 12
+    },
+    {
+      "titulo": "Prepara la vinagreta",
+      "minutos": 0
+    }
+  ],
+  "ensalada-de-macarrones-con-mozzarella-y-maiz": [
+    {
+      "titulo": "Cuece los macarrones",
+      "minutos": 8
+    },
+    {
+      "titulo": "Escurre los ingredientes",
+      "minutos": 0
+    },
+    {
+      "titulo": "Aliña la pasta",
+      "minutos": 0
+    }
+  ],
+  "alubias-blancas-en-caldo-de-cocido": [
+    {
+      "titulo": "Cuece las verduras",
+      "minutos": 10
+    },
+    {
+      "titulo": "Incorpora las alubias",
+      "minutos": 4
+    }
+  ],
+  "pizza-fina-de-sarten": [
+    {
+      "titulo": "Estira la masa",
+      "minutos": 0
+    },
+    {
+      "titulo": "Cocina la base",
+      "minutos": 3
+    },
+    {
+      "titulo": "Añade la cobertura",
+      "minutos": 0
+    },
+    {
+      "titulo": "Tapa la sartén",
+      "minutos": 4
+    }
+  ],
+  "patatas-con-lentejas-y-salsa-de-alioli": [
+    {
+      "titulo": "Cocina las patatas",
+      "minutos": 10
+    },
+    {
+      "titulo": "Mezcla las lentejas",
+      "minutos": 0
+    },
+    {
+      "titulo": "Sirve el plato",
+      "minutos": 0
+    }
+  ],
+  "crema-de-lentejas-y-tomate": [
+    {
+      "titulo": "Cuece las lentejas",
+      "minutos": 20
+    },
+    {
+      "titulo": "Cocina y tritura",
+      "minutos": 6
+    }
+  ],
+  "crema-de-lentejas-y-tomate-robot": [
+    {
+      "titulo": "Cuece en el robot",
+      "minutos": 20
+    },
+    {
+      "titulo": "Añade el tomate",
+      "minutos": 5
+    },
+    {
+      "titulo": "Templa y tritura",
+      "minutos": 0
+    }
+  ],
+  "basmati-salteado-con-lentejas": [
+    {
+      "titulo": "Cuece por separado",
+      "minutos": 10
+    },
+    {
+      "titulo": "Saltea la mezcla",
+      "minutos": 3
+    }
+  ],
+  "macarrones-al-tomate": [
+    {
+      "titulo": "Cuece la pasta",
+      "minutos": 8
+    },
+    {
+      "titulo": "Reduce el tomate",
+      "minutos": 8
+    }
+  ],
+  "macarrones-al-tomate-microondas": [
+    {
+      "titulo": "Cubre con agua",
+      "minutos": 0
+    },
+    {
+      "titulo": "Cuece por intervalos",
+      "minutos": 2
+    },
+    {
+      "titulo": "Prepara la salsa",
+      "minutos": 2
+    }
+  ],
+  "fabada-con-judias-verdes-salteadas": [
+    {
+      "titulo": "Cuece las judías",
+      "minutos": 8
+    },
+    {
+      "titulo": "Saltea la cebolla",
+      "minutos": 4
+    },
+    {
+      "titulo": "Calienta la fabada",
+      "minutos": 3
+    }
+  ],
+  "judias-planas-gratinadas": [
+    {
+      "titulo": "Cuece las judías",
+      "minutos": 8
+    },
+    {
+      "titulo": "Prepara la salsa",
+      "minutos": 5
+    },
+    {
+      "titulo": "Gratina con queso",
+      "minutos": 5
+    }
+  ],
+  "ensalada-templada-de-lentejas": [
+    {
+      "titulo": "Cuece las lentejas",
+      "minutos": 20
+    },
+    {
+      "titulo": "Mezcla las verduras",
+      "minutos": 0
+    },
+    {
+      "titulo": "Aliña la ensalada",
+      "minutos": 0
+    }
+  ],
+  "cuenco-de-basmati-garbanzos-y-yogur": [
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 10
+    },
+    {
+      "titulo": "Saltea los garbanzos",
+      "minutos": 4
+    },
+    {
+      "titulo": "Monta el cuenco",
+      "minutos": 0
+    }
+  ],
+  "macarrones-con-crema-de-zanahoria": [
+    {
+      "titulo": "Cocina las verduras",
+      "minutos": 10
+    },
+    {
+      "titulo": "Tritura y mezcla",
+      "minutos": 4
+    }
+  ],
+  "patatas-con-guiso-de-alubias": [
+    {
+      "titulo": "Hornea las patatas",
+      "minutos": 15
+    },
+    {
+      "titulo": "Prepara el guiso",
+      "minutos": 8
+    },
+    {
+      "titulo": "Funde el queso",
+      "minutos": 3
+    }
+  ],
+  "salteado-de-arroz-y-judias-redondas": [
+    {
+      "titulo": "Cuece por separado",
+      "minutos": 12
+    },
+    {
+      "titulo": "Saltea la zanahoria",
+      "minutos": 4
+    }
+  ],
+  "arroz-con-atun-y-tomate": [
+    {
+      "titulo": "Pocha la cebolla",
+      "minutos": 4
+    },
+    {
+      "titulo": "Cocina el arroz",
+      "minutos": 15
+    },
+    {
+      "titulo": "Añade el atún",
+      "minutos": 0
+    }
+  ],
+  "arroz-con-atun-y-tomate-microondas": [
+    {
+      "titulo": "Cocina la cebolla",
+      "minutos": 2
+    },
+    {
+      "titulo": "Cuece por intervalos",
+      "minutos": 2
+    },
+    {
+      "titulo": "Mezcla con atún",
+      "minutos": 0
+    }
+  ],
+  "arroz-largo-con-salsa-de-tomate": [
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 15
+    },
+    {
+      "titulo": "Prepara la salsa",
+      "minutos": 7
+    }
+  ],
+  "arroz-largo-con-salsa-de-tomate-microondas": [
+    {
+      "titulo": "Añade agua",
+      "minutos": 0
+    },
+    {
+      "titulo": "Cuece por intervalos",
+      "minutos": 2
+    },
+    {
+      "titulo": "Cocina el tomate",
+      "minutos": 2
+    }
+  ],
+  "sopa-de-verduras-con-pasta-corta": [
+    {
+      "titulo": "Prepara la sopa",
+      "minutos": 8
+    }
+  ],
+  "sopa-de-verduras-con-pasta-corta-microondas": [
+    {
+      "titulo": "Calienta el caldo",
+      "minutos": 2
+    },
+    {
+      "titulo": "Incorpora la menestra",
+      "minutos": 0
+    },
+    {
+      "titulo": "Cuece por intervalos",
+      "minutos": 2
+    }
+  ],
+  "tortas-de-maiz-y-atun": [
+    {
+      "titulo": "Escurre el atún y el maíz",
+      "minutos": 0
+    },
+    {
+      "titulo": "Prepara la masa",
+      "minutos": 0
+    },
+    {
+      "titulo": "Forma y dora",
+      "minutos": 4
+    }
+  ],
+  "pure-de-alubias-con-cebolla-dorada": [
+    {
+      "titulo": "Tritura las alubias",
+      "minutos": 0
+    },
+    {
+      "titulo": "Dora la cebolla",
+      "minutos": 7
+    }
+  ],
+  "basmati-con-guisantes-y-zanahoria": [
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 10
+    },
+    {
+      "titulo": "Prepara las verduras",
+      "minutos": 7
+    }
+  ],
+  "espaguetis-con-migas-crujientes": [
+    {
+      "titulo": "Tuesta las migas",
+      "minutos": 3
+    },
+    {
+      "titulo": "Termina la pasta",
+      "minutos": 8
+    }
+  ],
+  "guiso-de-macarrones-y-lentejas": [
+    {
+      "titulo": "Cuece las lentejas",
+      "minutos": 20
+    },
+    {
+      "titulo": "Añade la pasta",
+      "minutos": 0
+    },
+    {
+      "titulo": "Ajusta el caldo",
+      "minutos": 8
+    }
+  ],
+  "arroz-caldoso-de-verduras": [
+    {
+      "titulo": "Prepara el arroz",
+      "minutos": 15
+    }
+  ],
+  "arroz-caldoso-de-verduras-robot": [
+    {
+      "titulo": "Calienta el caldo",
+      "minutos": 5
+    },
+    {
+      "titulo": "Cuece con giro inverso",
+      "minutos": 15
+    }
+  ],
+  "menestra-con-salsa-de-queso": [
+    {
+      "titulo": "Cuece la menestra",
+      "minutos": 8
+    },
+    {
+      "titulo": "Prepara la salsa",
+      "minutos": 6
+    },
+    {
+      "titulo": "Sirve las verduras",
+      "minutos": 0
+    }
+  ],
+  "alubias-pintas-con-atun-y-cebolla-roja": [
+    {
+      "titulo": "Mezcla las alubias",
+      "minutos": 0
+    },
+    {
+      "titulo": "Aliña con atún",
+      "minutos": 0
+    }
+  ],
+  "pan-plano-integral-con-crema-de-guisantes": [
+    {
+      "titulo": "Amasa el pan",
+      "minutos": 0
+    },
+    {
+      "titulo": "Cocina los discos",
+      "minutos": 3
+    },
+    {
+      "titulo": "Prepara la crema",
+      "minutos": 0
+    }
+  ],
+  "arroz-de-cocido-con-verduras": [
+    {
+      "titulo": "Sofríe el arroz",
+      "minutos": 4
+    },
+    {
+      "titulo": "Añade la menestra",
+      "minutos": 0
+    },
+    {
+      "titulo": "Cuece el arroz",
+      "minutos": 15
+    }
+  ],
+  "croquetas-de-atun-al-horno": [
+    {
+      "titulo": "Tuesta la harina",
+      "minutos": 2
+    },
+    {
+      "titulo": "Espesa la masa",
+      "minutos": 5
+    },
+    {
+      "titulo": "Añade el atún",
+      "minutos": 0
+    },
+    {
+      "titulo": "Enfría, forma y hornea",
+      "minutos": 0
+    }
+  ],
+  "sopa-de-fideos-finos-de-espagueti": [
+    {
+      "titulo": "Prepara los fideos",
+      "minutos": 8
+    }
+  ],
+  "sopa-de-fideos-finos-de-espagueti-microondas": [
+    {
+      "titulo": "Calienta el caldo",
+      "minutos": 2
+    },
+    {
+      "titulo": "Cuece los fideos",
+      "minutos": 2
+    }
+  ],
+  "lentejas-estofadas-con-arroz": [
+    {
+      "titulo": "Cuece las lentejas",
+      "minutos": 20
+    },
+    {
+      "titulo": "Termina con arroz",
+      "minutos": 15
+    }
+  ]
+}

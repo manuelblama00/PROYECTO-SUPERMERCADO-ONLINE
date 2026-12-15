@@ -1,42 +1,67 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { obtenerProductos } from "../api/productos";
 import TarjetaProducto from "../components/TarjetaProducto";
 import ListaCompra from "../components/ListaCompra";
+import { obtenerPreciosActuales } from "../api/precios";
+import { MAX_PRODUCTOS_CESTA } from "../utils/cesta";
+import { categoriaDe, filtrarProductos, conPrecios, ordenarProductos } from "../utils/catalogo";
 import "./Catalogo.css";
 
-function Catalogo({ revision = 0 }) {
+// Orden de las fotos en la lámina local de cuatro columnas.
+const fotos = ["Lácteos", "Panadería", "Frutas y verduras", "Carnes y pescados",
+    "Despensa", "Desayunos", "Bebidas", "Dulces y aperitivos",
+    "Higiene personal", "Limpieza", "Bebidas alcohólicas", "Sin categoría"];
+
+function fotoCategoria(nombre) {
+    const i = fotos.includes(nombre) ? fotos.indexOf(nombre) : 11;
+    return { backgroundPosition: ((i % 4) * 100 / 3) + "% " + Math.floor(i / 4) * 50 + "%" };
+}
+
+const BLOQUE = 20;
+
+function Catalogo({ comparar, abrirCesta, cerrarCesta, busqueda, limpiar, planificar, revision = 0, compra, lista, setLista }) {
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(false);
-    // id del producto con los precios abiertos; null si no hay ninguno.
-    // Vive aquí y no en cada tarjeta para que solo pueda haber una abierta.
-    const [productoAbiertoId, setProductoAbiertoId] = useState(null);
+    const [orden, setOrden] = useState("menor");
+    const [limite, setLimite] = useState(BLOQUE);
+    const [errorPrecios, setErrorPrecios] = useState(false);
 
-    // Lista de la compra: [{ productoId: 1, cantidad: "2" }, ...].
-    // La cantidad se guarda como texto para poder editarla libremente en el campo;
-    // ListaCompra la valida antes de comparar. Vive aquí porque la usan las tarjetas
-    // (añadir y quitar) y ListaCompra (cantidades y comparación).
-    const [lista, setLista] = useState([]);
-    const [aviso, setAviso] = useState("");
+    const panel = useRef(null);
+    const [filtros, setFiltros] = useState(false);
+    const [economicos, setEconomicos] = useState(false);
+    const [categoria, setCategoria] = useState("");
+    const categorias = [...new Set(productos.map(categoriaDe))].sort((a,b) => a.localeCompare(b, "es"));
+    const resultados = filtrarProductos(productos, busqueda, categoria);
+    const visibles = ordenarProductos(economicos && !errorPrecios
+        ? resultados.filter(p => p.precios[0]?.precio <= 2) : resultados, orden);
     const [recarga, setRecarga] = useState(0);
 
-    function alternarPrecios(productoId) {
-        if (productoAbiertoId === productoId) {
-            setProductoAbiertoId(null);
-        } else {
-            setProductoAbiertoId(productoId);
+    useEffect(() => {
+        if (abrirCesta && panel.current && !panel.current.open) {
+            panel.current.showModal();
+            panel.current.scrollTop = 0;
+            panel.current.querySelector(".cerrar-cesta")?.focus({ preventScroll:true });
         }
+    }, [abrirCesta, cargando, productos]);
+
+    function reintentar() {
+        setCargando(true);
+        setError(false);
+        setRecarga(n => n + 1);
     }
 
-    function estaEnLista(productoId) {
-        return lista.some(elemento => elemento.productoId === productoId);
+    function cambiarFiltro(actualizar, valor) {
+        if (window.scrollY > 100) window.scrollTo(0, 0);
+        actualizar(valor);
+        setLimite(BLOQUE);
     }
 
-    function alternarEnLista(productoId) {
-        if (estaEnLista(productoId)) {
-            quitarDeLista(productoId);
-        } else {
-            setLista([...lista, { productoId, cantidad: "1" }]);
+    function ajustar(id, cantidad) {
+        if (cantidad === 0) quitarDeLista(id);
+        else if (lista.some(item => item.productoId === id)) cambiarCantidad(id, String(cantidad));
+        else if (lista.length < MAX_PRODUCTOS_CESTA) {
+            setLista([...lista, { productoId: id, cantidad: "1" }]);
         }
     }
 
@@ -44,9 +69,9 @@ function Catalogo({ revision = 0 }) {
         setLista(lista.filter(elemento => elemento.productoId !== productoId));
     }
 
-    function cambiarCantidad(productoId, cantidad) {
+    function cambiarCantidad(productoId, cantidad, protegido) {
         setLista(lista.map(elemento =>
-            elemento.productoId === productoId ? { ...elemento, cantidad } : elemento,
+            elemento.productoId === productoId ? { ...elemento, cantidad, protegido: protegido ?? elemento.protegido } : elemento,
         ));
     }
 
@@ -57,16 +82,20 @@ function Catalogo({ revision = 0 }) {
         let activo = true;
         async function cargarProductos() {
             try {
-                const datos = await obtenerProductos();
+                const [datos, precios] = await Promise.all([
+                    obtenerProductos(),
+                    obtenerPreciosActuales().catch(() => null),
+                ]);
                 if (!activo) return;
-                setProductos(datos);
+                setProductos(conPrecios(datos, precios ?? []));
+                setErrorPrecios(precios === null);
+                if (!precios) setOrden("catalogo");
+                setCategoria(actual => datos.some(p => categoriaDe(p) === actual) ? actual : "");
                 setError(false);
-                setProductoAbiertoId(null);
                 setLista(actual => {
                     const conservada = actual.filter(item => datos.some(p => p.id === item.productoId));
                     return conservada;
                 });
-                if (revision > 0) setAviso("Catálogo actualizado. Los productos eliminados se retiran de la lista; vuelve a comparar los precios.");
             } catch (excepcion) {
                 console.error("No se pudo cargar el catálogo:", excepcion);
                 if (activo) setError(true);
@@ -77,7 +106,7 @@ function Catalogo({ revision = 0 }) {
 
         cargarProductos();
         return () => { activo = false; };
-    }, [revision, recarga]);
+    }, [revision, recarga, setLista]);
 
     function mostrarContenido() {
         if (cargando) {
@@ -94,7 +123,7 @@ function Catalogo({ revision = 0 }) {
                 <div className="catalogo__aviso catalogo__aviso--error" role="alert">
                     <p className="catalogo__aviso-titulo">No se pudo cargar el catálogo.</p>
                     <p className="catalogo__aviso-detalle">
-                        Comprueba que el servidor está en marcha y vuelve a cargar la página.
+                        Comprueba tu conexión.
                     </p>
                 </div>
             );
@@ -110,52 +139,92 @@ function Catalogo({ revision = 0 }) {
 
         return (
             <div className="catalogo__cuerpo">
-                <div className="catalogo__rejilla">
-                    {productos.map(producto => (
-                        <TarjetaProducto
-                            key={producto.id}
-                            producto={producto}
-                            abierta={producto.id === productoAbiertoId}
-                            onAlternarPrecios={alternarPrecios}
-                            enLista={estaEnLista(producto.id)}
-                            onAlternarLista={alternarEnLista}
-                        />
-                    ))}
+                <div className="catalogo__seleccion">
+                    {!busqueda.trim() && !categoria && <div className="portada-catalogo">
+                        <strong>Planifica tu semana</strong>
+                        <button onClick={planificar}>Crear menú →</button>
+                    </div>}
+                    <div className="familias" role="group" aria-label="Categorías">
+                        {["", ...categorias].map(nombre => (
+                            <button key={nombre} aria-pressed={categoria === nombre}
+                                onClick={() => cambiarFiltro(setCategoria, nombre)}>
+                                <span aria-hidden="true" style={nombre ? fotoCategoria(nombre) : {}}>
+                                    {!nombre && <svg viewBox="0 0 24 24"><path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z"/></svg>}
+                                </span>{nombre || "Todo"}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="acciones-catalogo">
+                        <h1>Productos</h1>
+                        <span className="solo-lectura" role="status">{visibles.length} productos encontrados</span>
+                        <button aria-expanded={filtros} onClick={() => setFiltros(!filtros)}>
+                            Filtros{economicos && !errorPrecios ? " (1)" : ""}
+                        </button>
+                            <select className="orden" aria-label="Ordenar catálogo" value={orden}
+                                onChange={e => cambiarFiltro(setOrden, e.target.value)}>
+                                <option value="catalogo">Orden inicial</option>
+                                <option value="nombre">Nombre A–Z</option>
+                                <option value="menor" disabled={errorPrecios}>Menor precio</option>
+                                <option value="mayor" disabled={errorPrecios}>Mayor precio</option>
+                            </select>
+                    </div>
+                    {filtros && <div className="opciones-catalogo">
+                        <label><input type="checkbox" checked={economicos && !errorPrecios} disabled={errorPrecios}
+                            onChange={e => cambiarFiltro(setEconomicos, e.target.checked)} /> Hasta 2 €</label>
+                        <button onClick={() => { limpiar(); setCategoria(""); setEconomicos(false); setLimite(BLOQUE); }}>Limpiar filtros</button>
+                    </div>}
+                    {errorPrecios && <p role="alert">No se han podido consultar los precios. <button onClick={reintentar}>Reintentar</button></p>}
+                    {lista.length >= MAX_PRODUCTOS_CESTA && <p role="status">La cesta está llena. Quita un producto para añadir otro.</p>}
+                    {visibles.length === 0 && <div className="catalogo__aviso" role="status">
+                        <strong>No hay coincidencias</strong>
+                        <button onClick={() => { limpiar(); setEconomicos(false); setCategoria(""); setLimite(BLOQUE); }}>Limpiar filtros</button>
+                    </div>}
+                    <div className="catalogo__rejilla">
+                        {visibles.slice(0, limite).map(producto => (
+                            <TarjetaProducto
+                                key={producto.id}
+                                producto={producto}
+                                cantidad={lista.find(item => item.productoId === producto.id)?.cantidad}
+                                onCantidad={ajustar}
+                                llena={lista.length >= MAX_PRODUCTOS_CESTA}
+                                errorPrecios={errorPrecios}
+                            />
+                        ))}
+                    </div>
+                    {limite < visibles.length &&
+                        <button className="ver-mas" onClick={() => setLimite(n => n + BLOQUE)}>
+                            Ver más · {limite} de {visibles.length}
+                        </button>}
                 </div>
+                <dialog className="catalogo__lista" ref={panel} onClose={cerrarCesta} aria-label="Mi cesta">
 
-                <aside className="catalogo__lista">
-                    <ListaCompra
-                        revision={`${revision}-${recarga}`}
-                        lista={lista}
-                        productos={productos}
-                        onCambiarCantidad={cambiarCantidad}
-                        onQuitar={quitarDeLista}
-                        onAplicarPropuesta={nueva => {
-                            setLista(nueva.map(item => ({ ...item, cantidad: String(item.cantidad) })));
-                            setAviso("Propuesta aplicada a tu lista. Pulsa Comparar para actualizar los resultados.");
-                        }}
-                    />
-                </aside>
+                    <div id="panel-cesta">
+                        <ListaCompra comparar={datos => {
+                                panel.current.close();
+                                comparar(datos);
+                            }} abierta={abrirCesta} cerrar={() => panel.current.close()} vaciar={() => setLista([])}
+                            presupuestoInicial={compra?.presupuesto}
+                            revision={`${revision}-${recarga}`}
+                            lista={lista}
+                            productos={productos}
+                            onCambiarCantidad={cambiarCantidad}
+                            onQuitar={quitarDeLista}
+                            onAplicarPropuesta={nueva => {
+                                setLista(nueva.map(item => ({ ...item, protegido: lista.find(p => p.productoId === item.productoId)?.protegido, cantidad: String(item.cantidad) })));
+
+                            }}
+                        />
+                    </div>
+                </dialog>
             </div>
         );
     }
 
-    const hayProductos = !cargando && !error && productos.length > 0;
-
     return (
         <section className="catalogo">
-            <header className="catalogo__cabecera">
-                <h1>Catálogo de productos</h1>
-                {hayProductos && (
-                    <p className="catalogo__total">
-                        {productos.length} {productos.length === 1 ? "producto" : "productos"}
-                    </p>
-                )}
-            </header>
-
-            <button type="button" onClick={() => setRecarga(actual => actual + 1)}>Actualizar catálogo</button>
-            {aviso && <p role="status">{aviso}</p>}
             {mostrarContenido()}
+            {!cargando && (error || !productos.length) &&
+                <button className="ver-mas" onClick={reintentar}>Reintentar</button>}
         </section>
     );
 }

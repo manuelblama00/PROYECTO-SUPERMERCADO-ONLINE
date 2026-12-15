@@ -24,6 +24,10 @@ public class GeolocalizacionException extends RuntimeException {
                 "Introduce un código postal español válido de 5 cifras.", null);
     }
 
+    public static GeolocalizacionException ubicacionInvalida() {
+        return new GeolocalizacionException(400, "Ubicación no válida.", null);
+    }
+
     public static GeolocalizacionException radioInvalido() {
         return new GeolocalizacionException(400,
                 "El radio de búsqueda debe estar entre 500 y 10000 metros.", null);

@@ -54,7 +54,7 @@ test("la comparación envía cada cesta al backend con POST", async () => {
         return { ok: true, json: async () => [resultado({ total: cesta.productos[0].cantidad * 3 })] };
     };
     try {
-        const cesta = { presupuesto: 12, codigoPostal: "41010", productos: [{ productoId: 1, cantidad: 1 }] };
+        const cesta = { presupuesto: 12, productos: [{ productoId: 1, cantidad: 1 }] };
         assert.equal((await compararCesta(cesta))[0].total, 3);
         assert.equal((await compararCesta({ ...cesta, productos: [{ productoId: 1, cantidad: 2 }] }))[0].total, 6);
         assert.equal(peticiones.length, 2);
@@ -88,7 +88,7 @@ test("una condición de venta tiene su mensaje y conserva el precio ausente sepa
     assert.doesNotMatch(html, /Sin precio/);
     assert.doesNotMatch(html, /Más barato/);
     const sinPrecio = representar([resultado({ total: null, superaPresupuesto: null, productosSinPrecio: [1] })]);
-    assert.match(sinPrecio, /Sin precio en este código postal/);
+    assert.match(sinPrecio, /Sin precio registrado/);
     assert.match(sinPrecio, /Agua de prueba/);
 });
 

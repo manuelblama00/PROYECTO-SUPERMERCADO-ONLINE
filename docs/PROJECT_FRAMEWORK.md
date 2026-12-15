@@ -44,7 +44,7 @@ Los límites concretos de archivos, cantidades, peticiones, consumo y plazos est
 
 ## Integridad de los datos
 
-Definir una identidad de producto que distinga formato, contenido y pack. Conservar fecha, código postal y fuente de cada observación de precio. Acordar qué precio se selecciona cuando existan varias observaciones y cómo se representan ofertas y cantidades mínimas de compra.
+Definir una identidad de producto que distinga formato, contenido y pack. Conservar fecha y fuente de cada precio. El código postal histórico se admite por compatibilidad y no determina los precios. Acordar qué precio se selecciona cuando existan varias observaciones y cómo se representan ofertas y cantidades mínimas de compra.
 
 Usar BigDecimal y tipos DECIMAL para el cálculo monetario del backend. Especificar redondeo, cantidades y tratamiento de precios ausentes. Separar carga inicial de datos de la edición posterior para conservar las modificaciones del usuario tras un reinicio.
 
@@ -64,7 +64,4 @@ Para cambios críticos, proponer revisión por otro integrante y separar autorí
 
 - Requisitos y estado académico: `REQUIREMENTS.md`.
 - Orden de entregas: `ROADMAP.md`.
-- Instrucciones operativas: `../AGENTS.md`.
-- Estado para retomar trabajo: `../MEMORY.md`.
 - Instalación y navegación: `../README.md`.
-- Explicaciones históricas: `../GUIA_DEL_PROYECTO.md` y `../frontend/GUIA_FRONTEND.md`.

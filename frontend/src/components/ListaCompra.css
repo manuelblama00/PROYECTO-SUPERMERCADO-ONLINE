@@ -1,229 +1,41 @@
-.lista-compra {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacio-4);
-    padding: var(--espacio-5);
-    background: var(--color-superficie);
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    box-shadow: var(--sombra-suave);
+.lista-compra { padding:0 clamp(.85rem,4vw,1.7rem); overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.lista-compra header,.lista-compra h2,.confirmar,.presupuesto-cesta,.estimacion strong,.lista-compra__cantidad {
+    display:flex; align-items:center; gap:.55rem; justify-content:space-between; flex-wrap:wrap
 }
-
-.lista-compra__titulo {
-    display: flex;
-    align-items: center;
-    gap: var(--espacio-2);
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--color-primario);
+.lista-compra header,.comparar-pie { position:sticky; background:#fffdf7; z-index:1; padding:.85rem 0 }
+.lista-compra header { top:0; border-bottom:1px solid var(--color-borde) }
+.lista-compra h2 { margin:0 auto 0 0; font:bold clamp(1.6rem,4vw,2.4rem) Georgia,serif }
+.lista-compra h2 small { padding:.28rem .6rem; border-radius:2rem; background:var(--color-acento); font:700 1rem var(--fuente) }
+.lista-compra button { min-width:40px; min-height:42px; border:none; background:none; color:inherit; font-weight:700; border-radius:30px }
+.lista-compra button:disabled { opacity:.48; cursor:not-allowed }
+.lista-compra button:enabled:hover { box-shadow:inset 0 0 0 2px var(--color-acento) }
+.lista-compra .cerrar-cesta { font-size:1.75rem }
+.lista-compra svg { vertical-align:middle; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7 }
+.lista-compra [aria-pressed=true] rect { fill:currentColor }
+.lista-compra__productos { padding:0; margin:0 }
+.lista-compra__fila { display:grid; grid-template-columns:64px minmax(0,1fr) 40px auto 40px; gap:.4rem; align-items:center; padding:1rem 0; border-bottom:1px solid var(--color-borde) }
+.lista-compra__fila img { width:100%; height:70px; object-fit:contain; mix-blend-mode:multiply }
+.lista-compra__nombre { font-weight:700; line-height:1.3; display:block }
+.lista-compra__detalle { color:var(--color-texto-suave); font-size:.9rem }
+.lista-compra__cantidad { border:1px solid; border-radius:28px; gap:0; font-weight:700 }
+.lista-compra__cantidad input { width:4ch; text-align:center; background:none; border:none; color:inherit }
+.lista-compra__error-campo { grid-column:1/-1; color:var(--color-error); margin:0 }
+.presupuesto-cesta { margin:1.2rem 0; font-weight:600 }
+.presupuesto-cesta input { width:8.6rem; padding:.5rem; border:1px solid var(--color-borde); border-radius:12px; color:inherit; text-align:right }
+.estimacion { text-align:right }
+.estimacion strong { font-size:1.2rem }
+.estimacion div { background:#ebe8dd; border-radius:10px; margin:.6rem 0 .25rem }
+.estimacion .exceso { background:var(--color-acento) }
+.estimacion div span { display:block; height:9px; border-radius:inherit; background:var(--color-primario) }
+.comparar-pie { bottom:0 }
+.comparar-pie:has([aria-expanded=true]) { position:static }
+.comparar-pie button { width:100%; border:2px solid; padding:.65rem }
+@media(max-width:520px){
+    .lista-compra__fila { grid-template-columns:42px 1fr 40px }
+    .lista-compra__cantidad { grid-row:2; grid-column:2; justify-self:start }
+    .lista-compra__fila > :first-child { grid-row:span 2 }
 }
-
-.lista-compra__contador {
-    min-width: 1.5rem;
-    padding: 0 var(--espacio-2);
-    font-size: 0.8125rem;
-    line-height: 1.5rem;
-    text-align: center;
-    color: var(--color-acento-texto);
-    background: var(--color-acento-fondo);
-    border-radius: 999px;
-}
-
-.lista-compra__vacia {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--color-texto-suave);
-}
-
-.lista-compra__productos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacio-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-/* Fila: producto | cantidad | quitar. El error, si lo hay, ocupa la fila de abajo. */
-.lista-compra__fila {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: var(--espacio-2) var(--espacio-3);
-    padding: var(--espacio-2) var(--espacio-3);
-    background: var(--color-fondo);
-    border-radius: 10px;
-}
-
-.lista-compra__producto {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.lista-compra__nombre {
-    font-size: 0.9375rem;
-    font-weight: 700;
-    line-height: 1.3;
-}
-
-.lista-compra__detalle {
-    font-size: 0.8125rem;
-    color: var(--color-texto-suave);
-}
-
-.lista-compra__cantidad {
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--color-borde);
-    border-radius: 8px;
-    background: var(--color-superficie);
-}
-
-.lista-compra__cantidad button {
-    width: 2rem;
-    height: 2rem;
-    font: inherit;
-    font-weight: 700;
-    color: var(--color-primario);
-    background: none;
-    border: none;
-    cursor: pointer;
-}
-
-.lista-compra__cantidad button:disabled {
-    color: var(--color-borde);
-    cursor: default;
-}
-
-.lista-compra__cantidad input {
-    width: 2.5rem;
-    height: 2rem;
-    font: inherit;
-    font-weight: 700;
-    text-align: center;
-    border: none;
-    border-inline: 1px solid var(--color-borde);
-}
-
-.lista-compra__cantidad input[aria-invalid="true"],
-.lista-compra__formulario input[aria-invalid="true"] {
-    color: var(--color-error);
-    background: var(--color-error-fondo);
-}
-
-.lista-compra__quitar {
-    width: 2rem;
-    height: 2rem;
-    font-size: 1.25rem;
-    line-height: 1;
-    color: var(--color-texto-suave);
-    background: none;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.lista-compra__quitar:hover {
-    color: var(--color-error);
-    background: var(--color-error-fondo);
-}
-
-.lista-compra__error-campo {
-    grid-column: 1 / -1;
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-error);
-}
-
-.lista-compra__formulario {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacio-2);
-    padding-top: var(--espacio-4);
-    border-top: 1px solid var(--color-borde);
-}
-
-.lista-compra__formulario label {
-    font-weight: 700;
-}
-
-.lista-compra__fila-formulario {
-    display: flex;
-    gap: var(--espacio-2);
-}
-
-.lista-compra__fila-formulario input,
-.lista-compra__formulario > input {
-    flex: 1;
-    min-width: 0;
-    padding: var(--espacio-2) var(--espacio-3);
-    font: inherit;
-    border: 1.5px solid var(--color-borde);
-    border-radius: 10px;
-}
-
-.lista-compra__fila-formulario button {
-    padding: var(--espacio-2) var(--espacio-5);
-    font: inherit;
-    font-weight: 700;
-    color: var(--color-sobre-primario);
-    background: var(--color-primario);
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-}
-
-.lista-compra__fila-formulario button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.lista-compra button:focus-visible,
-.lista-compra input:focus-visible {
-    outline: 3px solid var(--color-acento);
-    outline-offset: 2px;
-}
-
-.lista-compra__ayuda {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--color-texto-suave);
-}
-
-.lista-compra__aviso {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--color-texto-suave);
-}
-
-.lista-compra__aviso p {
-    margin: 0;
-}
-
-.lista-compra__aviso--error {
-    padding: var(--espacio-3);
-    color: var(--color-error);
-    background: var(--color-error-fondo);
-    border: 1px solid var(--color-error-borde);
-    border-radius: 10px;
-}
-
-.lista-compra__aviso-titulo {
-    font-weight: 700;
-}
-
-.lista-compra__aviso--nota {
-    padding: var(--espacio-2) var(--espacio-3);
-    font-size: 0.8125rem;
-    color: var(--color-acento-texto);
-    background: var(--color-acento-fondo);
-    border-radius: 10px;
-}
-
-/* Oculto a la vista pero leído por los lectores de pantalla. */
+@media(max-height:500px){ .lista-compra header,.comparar-pie { position:static } }
 .lista-compra__oculto {
     position: absolute;
     width: 1px;
@@ -327,3 +139,7 @@
 .resultados__fuentes a {
     color: var(--color-primario);
 }
+.foto-cesta { display:grid; place-items:center; min-height:44px }
+.foto-cesta > span { display:grid; place-items:center; background:#f6ead0; width:40px; height:42px; border-radius:12px; font:bold 1.3rem Georgia,serif }
+.catalogo__lista { scroll-padding-block:6rem }
+@media(max-width:520px) { .lista-compra .comparar-pie { position:static } }

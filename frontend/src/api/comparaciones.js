@@ -1,6 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
-// cesta = { presupuesto: 12, codigoPostal: "41010", productos: [{ productoId: 1, cantidad: 2 }] }
+// cesta = { presupuesto: 12, productos: [{ productoId: 1, cantidad: 2 }] }
 export async function compararCesta(cesta) {
     let respuesta;
     try {

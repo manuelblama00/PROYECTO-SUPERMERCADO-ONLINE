@@ -93,6 +93,10 @@ public class GeolocalizacionClient {
                 .build();
     }
 
+    public String proveedorActivo() {
+        return usarGoogle ? "google" : "osm";
+    }
+
     /** Devuelve el centro del código postal, o vacío si Nominatim no lo conoce. */
     public Optional<Coordenadas> geocodificarCodigoPostal(String codigoPostal) {
         if (usarGoogle) {

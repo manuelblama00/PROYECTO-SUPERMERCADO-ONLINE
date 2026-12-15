@@ -23,7 +23,7 @@ public class ImportacionCsvDao {
         Grupo(ProductoGestionRequest datos,Producto producto) { this.datos=datos; this.producto=producto; }
     }
     private record Alta(Fila fila,Grupo grupo,long tiendaId) {}
-    private record ClaveObservacion(String producto,long tiendaId,LocalDate fecha,String cp) {}
+    private record ClaveObservacion(String producto,long tiendaId,LocalDate fecha) {}
     private record Plan(Map<String,Grupo> grupos,List<Alta> altas,Revision revision) {}
 
     public Revision revisar(Lote lote) throws SQLException {
@@ -104,16 +104,22 @@ public class ImportacionCsvDao {
         var errores=new Detalles(); var avisos=new Detalles(); var observaciones=new HashMap<ClaveObservacion,Integer>();
         var eanes=new HashMap<String,String>(); var filasEan=new HashMap<String,Integer>();
         var colaciones=colaciones(c);
+        var categorias = new HashSet<String>();
+        try (var q = c.prepareStatement("SELECT nombre FROM categoria"); var r = q.executeQuery()) {
+            while (r.next()) categorias.add(r.getString(1));
+        }
         int nuevos=0,omitidos=0;
         for (var fila : lote.validas()) {
             var d=fila.producto();
+            if (d.categoria() != null && !d.categoria().isBlank() && !categorias.contains(d.categoria()))
+                errores.agregar(fila.registro(),"categoria","La categoría no existe.");
             String clave=claveProducto(c,d,colaciones);
             var grupo=grupos.get(clave);
             if (grupo == null) {
                 grupo=new Grupo(d,buscarProducto(c,d,bloquear)); grupos.put(clave,grupo);
                 if (grupo.producto == null) nuevos++;
-            } else if (grupo.producto == null && (!Objects.equals(d.ean(),grupo.datos.ean()) || !Objects.equals(d.imagenUrl(),grupo.datos.imagenUrl()))) {
-                errores.agregar(fila.registro(),"producto","Las filas de un producto nuevo deben indicar el mismo EAN e imagen.");
+            } else if (grupo.producto == null && (!Objects.equals(d.ean(),grupo.datos.ean()) || !Objects.equals(d.imagenUrl(),grupo.datos.imagenUrl()) || !Objects.equals(d.categoria(),grupo.datos.categoria()))) {
+                errores.agregar(fila.registro(),"producto","Las filas de un producto nuevo deben indicar el mismo EAN, imagen y categoría.");
             }
             if (d.ean()!=null) {
                 String previa=eanEscribir(eanes,filasEan,d.ean(),clave,fila.registro());
@@ -131,7 +137,7 @@ public class ImportacionCsvDao {
             Long tienda=buscarTienda(c,fila.supermercado());
             if (tienda == null) { errores.agregar(fila.registro(),"supermercado","La tienda indicada no existe. Usa una tienda de Gestión."); continue; }
             var p=fila.precio();
-            var identidad=new ClaveObservacion(clave,tienda,p.fechaConsulta(),p.codigoPostal());
+            var identidad=new ClaveObservacion(clave,tienda,p.fechaConsulta());
             Integer duplicada=observaciones.putIfAbsent(identidad,fila.registro());
             if (duplicada != null) { errores.agregar(fila.registro(),"observacion","Observación repetida respecto al registro "+duplicada+"."); continue; }
             int coincidencia=grupo.producto == null ? 0 : observacion(c,grupo.producto.id(),tienda,p,bloquear);
@@ -184,8 +190,8 @@ public class ImportacionCsvDao {
     }
     /** 0: nueva; 1: idéntica; 2: conflicto. */
     private int observacion(Connection c,long producto,long tienda,PrecioGestionRequest p,boolean bloquear) throws SQLException {
-        try (var q=c.prepareStatement("SELECT precio,fuente_url,multiplo_compra FROM precio_producto WHERE producto_id=? AND tienda_id=? AND fecha_consulta=? AND codigo_postal=?"+(bloquear ? " FOR UPDATE" : ""))) {
-            q.setLong(1,producto); q.setLong(2,tienda); q.setObject(3,p.fechaConsulta()); q.setString(4,p.codigoPostal());
+        try (var q=c.prepareStatement("SELECT precio,fuente_url,multiplo_compra FROM precio_producto WHERE producto_id=? AND tienda_id=? AND fecha_consulta=?"+(bloquear ? " FOR UPDATE" : ""))) {
+            q.setLong(1,producto); q.setLong(2,tienda); q.setObject(3,p.fechaConsulta());
             try (var r=q.executeQuery()) {
                 if (!r.next()) return 0;
                 return r.getBigDecimal(1).compareTo(p.precio())==0 && r.getString(2).equals(p.fuenteUrl()) && r.getLong(3)==p.multiploCompra() ? 1 : 2;

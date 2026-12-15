@@ -39,6 +39,14 @@ class ComparacionControllerTests {
     }
 
     @Test
+    void comparaSinCodigoPostal() throws Exception {
+        when(servicio.comparar(any())).thenReturn(List.of());
+        mvc.perform(post("/api/comparaciones").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"presupuesto\":12,\"productos\":[" + PRODUCTO + "]}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void recibeElContratoRealYDevuelveTotales() throws Exception {
         when(servicio.comparar(any())).thenReturn(List.of(new ComparacionResponse(
                 "Tienda", new BigDecimal("5.90"), false, List.of(), List.of(), List.of())));

@@ -1,3 +1,5 @@
+import FotoCesta from "./FotoCesta";
+import { errorAsistente } from "../api/gestion";
 import { useEffect, useRef, useState } from "react";
 import { solicitarAhorro } from "../api/gestion";
 import { cambiosPropuesta, verificarPreciosPropuesta } from "../utils/asistente";
@@ -7,42 +9,48 @@ import { formatearPrecio } from "../utils/formato";
 
 const euros = formatearPrecio;
 
-export function PropuestaAhorro({ cesta, propuesta, productos, ocupado, onAplicar }) {
+export function PropuestaAhorro({ cesta, propuesta, productos, ocupado, onAplicar, descartar }) {
     return <div className="asistente__propuesta">
-        <p>Mejor total original: <strong>{euros(propuesta.totalOriginal)}</strong>.
-            Nuevo mejor total: <strong>{euros(propuesta.totalPropuesto)}</strong>.
-            Ahorro: <strong>{euros(propuesta.ahorro)}</strong>.</p>
-        <p>{propuesta.dentroPresupuesto ? "La propuesta entra en tu presupuesto." : "La propuesta ahorra, pero todavía supera tu presupuesto."}</p>
-        <ul>{cambiosPropuesta(cesta, propuesta).map(cambio => <li key={cambio.productoId}>
-            {productos.find(p => p.id === cambio.productoId)?.nombre ?? `Producto ${cambio.productoId}`}:
-            {" "}{cambio.antes} → {cambio.despues === 0 ? "retirar" : cambio.despues}
-        </li>)}</ul>
-        <p>Explicación generada por IA (puede equivocarse): {propuesta.explicacion}</p>
-        <p>Los importes anteriores los calcula la aplicación con precios registrados, que pueden ser antiguos.
-            El ahorro puede incluir un cambio de supermercado. Revisa las fechas y fuentes.</p>
-        <ResultadosComparacion resultados={propuesta.resultados} presupuesto={cesta.presupuesto} productos={productos} />
-        <button type="button" disabled={ocupado} onClick={onAplicar}>
-            {ocupado ? "Consultando…" : "Confirmar y aplicar a mi lista"}
-        </button>
-        <p>Solo cambia tu lista en este navegador. Después pulsa Comparar para actualizarla.</p>
+        <div className="importes"><s>{euros(propuesta.totalOriginal)}</s> → <strong>{euros(propuesta.totalPropuesto)}</strong>
+            <b>−{Number((100 * propuesta.ahorro / propuesta.totalOriginal).toFixed(1)).toLocaleString("es-ES")} %</b>
+        </div>
+        <strong>Ahorras {euros(propuesta.ahorro)}</strong>
+        {!propuesta.dentroPresupuesto && <p>La cesta todavía supera tu presupuesto.</p>}
+        {cambiosPropuesta(cesta, propuesta).map(cambio => {
+            const producto = productos.find(p => p.id === cambio.productoId);
+            return <div className="cambio" key={cambio.productoId}>
+                <FotoCesta producto={producto}/>
+                <span>{producto?.nombre ?? "Producto " + cambio.productoId}</span>
+                <b>{cambio.antes} → {cambio.despues || "retirar"}</b>
+            </div>;
+        })}
+        <details><summary>Ver detalles</summary>
+            <p>IA · {propuesta.explicacion}</p>
+            <p>Estimación con precios registrados. El ahorro puede incluir un cambio de tienda.</p>
+            <ResultadosComparacion resultados={propuesta.resultados} presupuesto={cesta.presupuesto} productos={productos}/>
+        </details>
+        <div className="decision">
+            <button disabled={ocupado} onClick={descartar}>Descartar</button>
+            <button className="aplicar" disabled={ocupado} onClick={onAplicar} aria-label="Aplicar ahorro · Confirmar y aplicar a mi lista">
+                {ocupado ? "Verificando…" : "Aplicar ahorro"}
+            </button>
+        </div>
     </div>;
 }
 
-function AsistenteAhorro({ cesta, productos, onAplicar }) {
-    const [imprescindibles, setImprescindibles] = useState([]);
+function AsistenteAhorro({ enfocar, cesta, productos, onAplicar, imprescindibles }) {
     const [consentimiento, setConsentimiento] = useState(false);
     const [ocupado, setOcupado] = useState(false);
     const [respuesta, setRespuesta] = useState(null);
     const [error, setError] = useState("");
+    const titulo = useRef(null);
+    useEffect(() => {
+        if (enfocar) titulo.current?.focus();
+    }, [enfocar]);
     const activo = useRef(true);
     // ListaCompra remonta este componente al cambiar cesta/CP/presupuesto/revisión.
     // Las respuestas antiguas no pueden aplicarse a la nueva cesta.
     useEffect(() => { activo.current = true; return () => { activo.current = false; }; }, []);
-
-    function cambiarImprescindible(id) {
-        setImprescindibles(actual => actual.includes(id) ? actual.filter(valor => valor !== id) : [...actual, id]);
-        setRespuesta(null);
-    }
 
     async function solicitar() {
         if (ocupado || !consentimiento) return;
@@ -51,9 +59,7 @@ function AsistenteAhorro({ cesta, productos, onAplicar }) {
             const datos = await solicitarAhorro({ cesta, imprescindibles, consentimiento });
             if (activo.current) setRespuesta(datos);
         } catch (excepcion) {
-            if (activo.current) setError(excepcion.estado === 401
-                ? "Inicia sesión en Gestión y vuelve a Catálogo para usar el asistente gratuito."
-                : excepcion.message);
+            if (activo.current) setError(errorAsistente(excepcion));
         } finally { if (activo.current) setOcupado(false); }
     }
 
@@ -69,34 +75,25 @@ function AsistenteAhorro({ cesta, productos, onAplicar }) {
     }
 
     return <section className="asistente" aria-label="Asistente de ahorro con IA">
-        <h3>Ayúdame a ahorrar</h3>
-        <p>Asistente gratuito para hasta 20 productos. Requiere iniciar sesión en Gestión.
-            Reducirá cantidades; marca lo que deba conservar exactamente.</p>
-        <fieldset disabled={ocupado}>
-            <legend>Productos imprescindibles</legend>
-            {cesta.productos.map(item => <label key={item.productoId}>
-                <input type="checkbox" checked={imprescindibles.includes(item.productoId)}
-                    onChange={() => cambiarImprescindible(item.productoId)} />
-                {productos.find(p => p.id === item.productoId)?.nombre ?? `Producto ${item.productoId}`}
-                {" "}(mantener {item.cantidad})
-            </label>)}
-        </fieldset>
-        <label><input type="checkbox" checked={consentimiento} disabled={ocupado}
-            onChange={evento => { setConsentimiento(evento.target.checked); setRespuesta(null); }} />
-            Acepto enviar esta cesta, presupuesto y precios públicos a OpenRouter y al proveedor gratuito seleccionado.
-            No se enviarán mi código postal ni las credenciales. No incluyas datos personales en los productos.
-        </label>
-        <p>La disponibilidad y el tratamiento de datos dependen del proveedor.
-            {" "}<a href="https://openrouter.ai/privacy" target="_blank" rel="noreferrer">Privacidad de OpenRouter</a>.
-            Hasta 50 intentos diarios por servidor, con pausas; sin cambio automático a pago.</p>
-        <button type="button" disabled={!consentimiento || ocupado} onClick={solicitar}>
-            {ocupado ? "Consultando…" : "Solicitar propuesta gratuita"}
-        </button>
-        {ocupado && <p role="status">Consultando. Tu lista no se modificará automáticamente.</p>}
+        <h3 ref={titulo} tabIndex={-1}>✦ Ahorro con IA</h3>
+        {!respuesta?.propuesta && <>
+            <details>
+                <summary>Cómo funciona y privacidad</summary>
+                <p>Cierra el candado para mantener una cantidad. La IA propone reducir o retirar otros productos.</p>
+                <p>OpenRouter y su proveedor reciben la cesta, el presupuesto y los precios públicos. No se enviarán mi código postal ni mis credenciales. Evita datos personales.
+                    {" "}<a href="https://openrouter.ai/privacy" target="_blank" rel="noreferrer">Privacidad</a></p>
+            </details>
+            <label><input type="checkbox" checked={consentimiento} disabled={ocupado}
+                onChange={e => setConsentimiento(e.target.checked)}/>
+                Acepto enviar esta cesta, presupuesto y precios a OpenRouter y su proveedor.</label>
+            <button className="aplicar" disabled={!consentimiento || ocupado} onClick={solicitar}>
+                {ocupado ? "Consultando…" : "Buscar ahorro"}
+            </button>
+        </>}
         {error && <p role="alert">{error}</p>}
-        {respuesta && <p role="status">{respuesta.mensaje}</p>}
+        {respuesta && !respuesta.propuesta && <p role="status">{respuesta.mensaje}</p>}
         {respuesta?.propuesta && <PropuestaAhorro cesta={cesta} propuesta={respuesta.propuesta}
-            productos={productos} ocupado={ocupado} onAplicar={aplicar} />}
+            productos={productos} ocupado={ocupado} onAplicar={aplicar} descartar={() => setRespuesta(null)}/>}
     </section>;
 }
 export default AsistenteAhorro;

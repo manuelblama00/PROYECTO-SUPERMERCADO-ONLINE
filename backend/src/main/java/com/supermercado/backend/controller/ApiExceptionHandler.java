@@ -38,7 +38,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(SQLException.class)
     public ResponseEntity<Map<String, String>> gestionarErrorSql(SQLException excepcion) {
         if (excepcion.getErrorCode() == 1062) {
-            return ResponseEntity.status(409).body(Map.of("mensaje", "Ya existe un producto con esa identidad o EAN, o una observación con esa tienda, fecha y zona."));
+            return ResponseEntity.status(409).body(Map.of("mensaje", "Ya existe un producto con esa identidad o EAN, o una observación con esa tienda y fecha."));
         }
         if (excepcion.getErrorCode() == 1451 || excepcion.getErrorCode() == 1452) {
             return ResponseEntity.status(409).body(Map.of("mensaje", "El registro tiene relaciones que impiden esta operación. Actualiza los datos."));

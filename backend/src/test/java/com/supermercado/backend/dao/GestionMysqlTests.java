@@ -30,6 +30,23 @@ class GestionMysqlTests {
             try (var c = admin(); var q = c.createStatement()) { q.execute("DROP DATABASE IF EXISTS `"+esquema+"`"); }
         }
     }
+    @Test void categoriasPersistenYRechazanValoresDesconocidos() throws Exception {
+        iniciar();
+        var catalogo = new ProductoDao(fuente);
+        assertEquals(11, catalogo.categorias().size());
+        assertEquals(20, numero("SELECT COUNT(*) FROM producto WHERE categoria IS NOT NULL"));
+        var p = catalogo.listar().getFirst();
+        var cambio = new ProductoGestionRequest(p.nombre(),p.marca(),p.contenido(),p.unidadMedida(),
+                (long)p.unidadesPack(),p.ean(),p.imagenUrl(),p.version(),"Despensa");
+        var guardado = dao.guardarProducto(p.id(), cambio, "prueba");
+        iniciar();
+        assertEquals("Despensa",dao.producto(p.id()).categoria());
+        var invalido = new ProductoGestionRequest(p.nombre(),p.marca(),p.contenido(),p.unidadMedida(),
+                (long)p.unidadesPack(),p.ean(),p.imagenUrl(),guardado.version(),"Inventada");
+        assertThrows(GestionException.class, () -> dao.guardarProducto(p.id(), invalido, "prueba"));
+        assertEquals(56, numero("SELECT COUNT(*) FROM precio_producto"));
+    }
+
     @Test void inicializaBaseNuevaYRepeticionesConservanTodasLasEdiciones() throws Exception {
         iniciar(); assertEquals(20,numero("SELECT COUNT(*) FROM producto")); assertEquals(56,numero("SELECT COUNT(*) FROM precio_producto"));
         sql("UPDATE producto SET imagen_url='https://example.com/editada.png',nombre='Nombre corregido' WHERE id=1");
@@ -88,7 +105,7 @@ class GestionMysqlTests {
         iniciar(); var p = dao.guardarProducto(null,producto("Con precios",null,null),"admin-test");
         var uno = dao.guardarPrecio(null,p.id(),precio(1,"2.00",LocalDate.of(2026,11,1),null),"admin-test");
         var dos = dao.guardarPrecio(null,p.id(),precio(1,"3.00",LocalDate.of(2026,11,2),null),"admin-test");
-        assertThrows(SQLException.class,() -> dao.guardarPrecio(null,p.id(),precio(1,"3.00",LocalDate.of(2026,11,2),null),"admin-test"));
+        assertThrows(GestionException.class,() -> dao.guardarPrecio(null,p.id(),precio(1,"3.00",LocalDate.of(2026,11,2),null),"admin-test"));
         assertEquals(2,dao.precios(p.id()).size()); assertEquals(new BigDecimal("3.00"),total(p.id()));
         var corregido = dao.guardarPrecio(dos.id(),null,precio(1,"4.00",LocalDate.of(2026,11,2),0L),"admin-test");
         assertEquals(new BigDecimal("4.00"),total(p.id())); assertEquals(1,corregido.version());

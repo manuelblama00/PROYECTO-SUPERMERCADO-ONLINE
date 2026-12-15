@@ -1,4 +1,7 @@
-import { useState } from "react";
+import Comparador from "./pages/Comparador";
+import Cabecera from "./components/Cabecera";
+import Planificador from "./pages/Planificador";
+import { useEffect, useState } from "react";
 import Gestion from "./pages/Gestion";
 import Catalogo from "./pages/Catalogo";
 import BuscadorSupermercados from "./components/BuscadorSupermercados";
@@ -6,33 +9,65 @@ import "./App.css";
 
 function App() {
     const [vista, setVista] = useState("catalogo");
-    const [revision, setRevision] = useState(0);
+    const [cadena, setCadena] = useState("");
+    const [comparacion, setComparacion] = useState(null);
+    const [cesta, setCesta] = useState(false);
+    const [busqueda, setBusqueda] = useState("");
+    const [lista, setLista] = useState([]);
+    const [compra, setCompra] = useState({ version: 0, presupuesto: "" });
+
+    useEffect(() => {
+        if (window.location.pathname.startsWith("/admin")) return;
+        const titulos = { catalogo:"Catálogo", plan:"Planificador", comparador:"Comparar precios", tiendas:"Tiendas cercanas" };
+        document.title = titulos[vista] + " · Supermercado";
+    }, [vista]);
+
+    function aplicarMenu(items, presupuesto) {
+        const lista = items.map(({ productoId, cantidad }) => ({ productoId, cantidad: String(cantidad) }));
+        setLista(lista);
+        setCesta(true);
+        setBusqueda("");
+        setCompra(anterior => ({ version: anterior.version + 1, presupuesto }));
+        setVista("catalogo");
+        window.scrollTo(0, 0);
+    }
+
+    if (window.location.pathname.replace(/\/+$/, "") === "/admin") {
+        return <Gestion seccion={vista.startsWith("gestion-") ? vista : "gestion-resumen"} navegar={setVista} />;
+    }
+
     return (
         <>
-            <header className="cabecera">
-                <div className="cabecera__contenido">
-                    <svg className="cabecera__logo" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 9h14l-1.4 9.1a2 2 0 0 1-2 1.7H8.4a2 2 0 0 1-2-1.7L5 9Z" />
-                        <path d="M9 9 11 4M15 9l-2-5M3.5 9h17" />
-                        <path d="M10 13v3M14 13v3" />
-                    </svg>
-                    <div>
-                        <p className="cabecera__nombre">Supermercado inteligente</p>
-                        <p className="cabecera__lema">Compara y planifica tu compra semanal</p>
-                    </div>
-                </div>
-            </header>
+            <a className="saltar" href="#contenido">Saltar al contenido</a>
+            <Cabecera vista={vista} navegar={setVista} busqueda={busqueda} buscar={texto => {
+                setBusqueda(texto);
+                setVista("catalogo");
+                window.scrollTo(0, 0);
+            }} cantidad={lista.length} abrirCesta={() => {
+                setVista("catalogo");
+                setCesta(true);
+            }} />
 
-            <main className="contenido">
-                <nav aria-label="Secciones" className="navegacion">
-                    <button aria-pressed={vista === "catalogo"} onClick={() => setVista("catalogo")}>Catálogo</button>
-                    <button aria-pressed={vista === "gestion"} onClick={() => setVista("gestion")}>Gestión</button>
-                </nav>
+            <main id="contenido" tabIndex={-1} className="contenido">
+                {vista === "comparador" && <Comparador {...comparacion} encontrar={nombre => {
+                    setCadena(nombre);
+                    setVista("tiendas");
+                    window.scrollTo(0, 0);
+                }} volver={destino => {
+                    setVista("catalogo");
+                    setCesta(destino);
+                }}/>}
+                <div hidden={vista !== "tiendas"}><BuscadorSupermercados visible={vista === "tiendas"} cadena={cadena} filtrar={setCadena} /></div>
                 <div hidden={vista !== "catalogo"}>
-                    <BuscadorSupermercados />
-                    <Catalogo revision={revision} />
+                    <Catalogo comparar={datos => {
+                        setComparacion(datos);
+                        setVista("comparador");
+                        window.scrollTo(0, 0);
+                    }} lista={lista} setLista={setLista} key={compra.version} compra={compra} abrirCesta={cesta}
+                        cerrarCesta={() => setCesta(false)} busqueda={busqueda} limpiar={() => setBusqueda("")}
+                        planificar={() => { setVista("plan"); window.scrollTo(0, 0); }} />
                 </div>
-                {vista === "gestion" && <Gestion onCambio={() => setRevision(actual => actual + 1)} />}
+                <div hidden={vista !== "plan"}><Planificador lista={lista} setLista={setLista} onAplicar={aplicarMenu} /></div>
             </main>
 
             {/* La licencia CC BY-SA de las fotos obliga a citar la fuente. */}

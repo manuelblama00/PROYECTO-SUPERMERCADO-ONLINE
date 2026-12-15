@@ -49,7 +49,7 @@ class ComparacionServiceTests {
         assertEquals(103L, eci.incidencias().getFirst().productoId());
         assertEquals("MULTIPLO_COMPRA", eci.incidencias().getFirst().codigo());
         assertEquals(6, eci.observaciones().getLast().multiploCompra());
-        verify(dao).cargar(List.of(101L, 102L, 103L), "41010", FECHA);
+        verify(dao).cargar(List.of(101L, 102L, 103L), FECHA);
     }
 
     @Test
@@ -70,7 +70,7 @@ class ComparacionServiceTests {
 
     @Test
     void unPrecioAusenteDejaLaTiendaIncompleta() throws SQLException {
-        when(dao.cargar(anyList(), anyString(), any())).thenReturn(new ComparacionDao.Datos(
+        when(dao.cargar(anyList(), any())).thenReturn(new ComparacionDao.Datos(
                 Set.of(101L, 102L, 103L), List.of(new ComparacionDao.Tienda(1, "Mercadona")),
                 List.of(precio(101, 1, "2.95", 1), precio(102, 1, "3.95", 1))));
         var resultado = servicio.comparar(cesta("12.00", 1)).getFirst();
@@ -82,7 +82,7 @@ class ComparacionServiceTests {
 
     @Test
     void detectaTodosLosProductosInexistentes() throws SQLException {
-        when(dao.cargar(anyList(), anyString(), any())).thenReturn(new ComparacionDao.Datos(
+        when(dao.cargar(anyList(), any())).thenReturn(new ComparacionDao.Datos(
                 Set.of(101L), List.of(), List.of()));
         var error = assertThrows(ComparacionException.class, () -> servicio.comparar(cesta("12.00", 1)));
         assertEquals(404, error.getEstado());
@@ -100,14 +100,14 @@ class ComparacionServiceTests {
 
     @Test
     void devuelveListaVaciaSiNoHayTiendas() throws SQLException {
-        when(dao.cargar(anyList(), anyString(), any())).thenReturn(new ComparacionDao.Datos(
+        when(dao.cargar(anyList(), any())).thenReturn(new ComparacionDao.Datos(
                 Set.of(101L, 102L, 103L), List.of(), List.of()));
         assertTrue(servicio.comparar(cesta("12.00", 1)).isEmpty());
     }
 
     @Test
     void conservaExactitudDecimalYOrdenaEmpatesPorNombre() throws SQLException {
-        when(dao.cargar(anyList(), anyString(), any())).thenReturn(new ComparacionDao.Datos(
+        when(dao.cargar(anyList(), any())).thenReturn(new ComparacionDao.Datos(
                 Set.of(101L, 102L), List.of(new ComparacionDao.Tienda(2, "B"), new ComparacionDao.Tienda(1, "A")),
                 List.of(precio(101, 1, "0.10", 1), precio(102, 1, "0.20", 1),
                         precio(101, 2, "0.10", 1), precio(102, 2, "0.20", 1))));
@@ -120,12 +120,12 @@ class ComparacionServiceTests {
 
     @Test
     void propagaElFalloSqlParaElManejadorDeLaApi() throws SQLException {
-        when(dao.cargar(anyList(), anyString(), any())).thenThrow(new SQLException("Fallo de prueba"));
+        when(dao.cargar(anyList(), any())).thenThrow(new SQLException("Fallo de prueba"));
         assertThrows(SQLException.class, () -> servicio.comparar(cesta("12.00", 1)));
     }
 
     private void cargarMuestra() throws SQLException {
-        when(dao.cargar(anyList(), anyString(), any())).thenReturn(new ComparacionDao.Datos(
+        when(dao.cargar(anyList(), any())).thenReturn(new ComparacionDao.Datos(
                 Set.of(101L, 102L, 103L),
                 List.of(new ComparacionDao.Tienda(1, "Mercadona"), new ComparacionDao.Tienda(2, "DIA"),
                         new ComparacionDao.Tienda(3, "El Corte Inglés")),

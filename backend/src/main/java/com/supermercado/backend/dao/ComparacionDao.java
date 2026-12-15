@@ -32,7 +32,7 @@ public class ComparacionDao {
     public record Datos(Set<Long> productosExistentes, List<Tienda> tiendas, List<Precio> precios) {
     }
 
-    public Datos cargar(List<Long> ids, String codigoPostal, LocalDate fecha) throws SQLException {
+    public Datos cargar(List<Long> ids, LocalDate fecha) throws SQLException {
         // Tres consultas en una misma instantánea, independientemente del tamaño de la cesta.
         try (var conexion = dataSource.getConnection()) {
             conexion.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
@@ -41,7 +41,7 @@ public class ComparacionDao {
             try {
                 var productos = productosExistentes(conexion, ids);
                 var tiendas = listarTiendas(conexion);
-                var precios = ultimosPrecios(conexion, ids, codigoPostal, fecha);
+                var precios = ultimosPrecios(conexion, ids, fecha);
                 conexion.commit();
                 return new Datos(productos, tiendas, precios);
             } catch (SQLException | RuntimeException excepcion) {
@@ -80,31 +80,34 @@ public class ComparacionDao {
         return tiendas;
     }
 
-    private List<Precio> ultimosPrecios(Connection conexion, List<Long> ids, String codigoPostal,
-                                        LocalDate fecha) throws SQLException {
+    // Se usa también en el catálogo. Ambos parámetros son el mismo día de consulta.
+    static final String PRECIO_VIGENTE = """
+                pp.fecha_consulta <= ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM precio_producto reciente
+                      WHERE reciente.producto_id = pp.producto_id
+                        AND reciente.tienda_id = pp.tienda_id
+                        AND (reciente.fecha_consulta > pp.fecha_consulta
+                             OR (reciente.fecha_consulta = pp.fecha_consulta AND reciente.id > pp.id))
+                        AND reciente.fecha_consulta <= ?
+                  )
+                """;
+
+    private List<Precio> ultimosPrecios(Connection conexion, List<Long> ids, LocalDate fecha) throws SQLException {
         // Solo se construyen marcadores; los valores del usuario se asignan con PreparedStatement.
         String sql = """
                 SELECT pp.producto_id, pp.tienda_id, pp.precio, pp.fecha_consulta,
                        pp.fuente_url, pp.multiplo_compra
                 FROM precio_producto pp
                 WHERE pp.producto_id IN (%s)
-                  AND pp.codigo_postal = ? AND pp.fecha_consulta <= ?
-                  AND NOT EXISTS (
-                      SELECT 1 FROM precio_producto reciente
-                      WHERE reciente.producto_id = pp.producto_id
-                        AND reciente.tienda_id = pp.tienda_id
-                        AND reciente.codigo_postal = pp.codigo_postal
-                        AND reciente.fecha_consulta > pp.fecha_consulta
-                        AND reciente.fecha_consulta <= ?
-                  )
+                  AND %s
                 ORDER BY pp.tienda_id, pp.producto_id
-                """.formatted(marcadores(ids.size()));
+                """.formatted(marcadores(ids.size()), PRECIO_VIGENTE);
         var precios = new ArrayList<Precio>();
         try (var consulta = conexion.prepareStatement(sql)) {
             asignarIds(consulta, ids);
-            consulta.setString(ids.size() + 1, codigoPostal);
+            consulta.setObject(ids.size() + 1, fecha);
             consulta.setObject(ids.size() + 2, fecha);
-            consulta.setObject(ids.size() + 3, fecha);
             try (var resultado = consulta.executeQuery()) {
                 while (resultado.next()) {
                     precios.add(new Precio(resultado.getLong("producto_id"), resultado.getLong("tienda_id"),

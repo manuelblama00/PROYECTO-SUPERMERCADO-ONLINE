@@ -37,7 +37,7 @@ public class MenuService {
     public record Semana(List<Plato> dias, List<Compra> compra, List<ComparacionResponse> precios,
                          boolean dentroPresupuesto, boolean conIa, int disponibles, int semanaLocal,
                          String cadenaReferencia, List<BigDecimal> costePorRacion,
-                         List<List<Ingrediente>> ingredientesPorDia) {}
+                         List<List<Ingrediente>> ingredientesPorDia, boolean ajustado) {}
 
     public record Porcion(int necesario, int envases) {}
     public record Ingrediente(long productoId, String nombre, String unidad, String imagenUrl,
@@ -160,15 +160,13 @@ public class MenuService {
         } else {
             plan = semanaLocal(List.copyOf(opciones.values()), datos.semanaLocal());
         }
-        var compra = agrupar(plan, datos.personas(), catalogo);
-        var cesta = compra.stream().map(c -> new ProductoCestaRequest(c.productoId(), c.cantidad())).toList();
-        var precios = comparador.comparar(new ComparacionRequest(datos.presupuesto(), null, cesta)).stream()
-                .filter(r -> r.total() != null)
-                .filter(r -> datos.cadena().equals("Comparar las tres") || datos.cadena().equals(r.supermercado()))
-                .toList();
-        if (precios.isEmpty()) throw new GestionException(409, "No hay precios completos para esta selección. Prueba otra cadena.");
-        return new Semana(plan, compra, precios, precios.getFirst().total().compareTo(datos.presupuesto()) <= 0, datos.usarIa(), opciones.size(), datos.semanaLocal(),
-                precios.getFirst().supermercado(), costes(plan, catalogo, precios.getFirst()),
-                plan.stream().map(plato -> ingredientes(plato, catalogo)).toList());
+        var ajuste = new AjusteMenu(comparador, datos, catalogo);
+        var elegida = ajuste.elegir(plan, opciones.values());
+        var dias = elegida.dias();
+        var tienda = elegida.precios().getFirst();
+        return new Semana(dias, elegida.compra(), elegida.precios(), !tienda.superaPresupuesto(),
+                datos.usarIa(), opciones.size(), datos.semanaLocal(), tienda.supermercado(),
+                costes(dias, catalogo, tienda), dias.stream().map(p -> ingredientes(p, catalogo)).toList(),
+                !dias.equals(plan));
     }
 }

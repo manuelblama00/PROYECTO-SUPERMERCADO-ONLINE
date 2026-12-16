@@ -4,6 +4,10 @@ import com.supermercado.backend.config.CatalogoInicializador;
 import com.supermercado.backend.dto.*;
 import com.supermercado.backend.exception.CsvException;
 import com.supermercado.backend.service.ImportacionCsvService;
+import com.supermercado.backend.service.MenuService;
+import com.supermercado.backend.service.ComparacionService;
+import com.supermercado.backend.client.AsistenteIaClient;
+import static org.mockito.Mockito.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.jdbc.datasource.*;
@@ -29,7 +33,9 @@ class ImportacionCsvMysqlTests {
         esquema="super_csv_test_"+UUID.randomUUID().toString().replace("-","");
         try (var c=admin();var q=c.createStatement()) { q.execute("CREATE DATABASE `"+esquema+"` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"); }
         fuente=new DriverManagerDataSource(System.getenv("COMPARACION_TEST_DB_URL")+esquema,System.getenv("DB_USER"),System.getenv("DB_PASSWORD"));
-        new CatalogoInicializador(fuente).inicializar(); gestion=new GestionDao(fuente,JsonMapper.builder().build());
+        // Las pruebas del importador parten de los SQL antiguos, sin lotes precargados.
+        new CatalogoInicializador(fuente, mock(ImportacionCsvService.class)).inicializar();
+        gestion=new GestionDao(fuente,JsonMapper.builder().build());
         validador=new LocalValidatorFactoryBean(); validador.afterPropertiesSet(); servicio=servicio(fuente);
     }
     private ImportacionCsvService servicio(DataSource ds) { return new ImportacionCsvService(new ArchivoCsvDao(),new ImportacionCsvDao(ds,gestion),validador); }
@@ -45,6 +51,59 @@ class ImportacionCsvMysqlTests {
     private String csv(String... filas) { return String.join(";",ArchivoCsvDao.CABECERAS)+"\n"+String.join("",filas); }
     private MockMultipartFile archivo(String s) { return new MockMultipartFile("archivo","datos.csv","text/csv",s.getBytes(StandardCharsets.UTF_8)); }
     private com.supermercado.backend.dto.CsvDatos.Recibo importar(String s) throws Exception { return servicio.importar(archivo(s),ArchivoCsvDao.huella(s.getBytes(StandardCharsets.UTF_8)),"admin-test"); }
+    @Test void completaMuestraYReiniciaSinPerderCambios() throws Exception {
+        // Simular el estado de la versión anterior, sin la marca de los seis CSV.
+        sql("DELETE FROM inicializacion_catalogo WHERE operacion='catalogo_csv_v1'");
+        sql("UPDATE precio_producto SET precio=8.88 WHERE id=1");
+        var arranque = new CatalogoInicializador(fuente, servicio);
+        arranque.inicializar();
+        assertEquals(200, numero("SELECT COUNT(*) FROM producto"));
+        assertEquals(596, numero("SELECT COUNT(*) FROM precio_producto"));
+        assertEquals(1, numero("SELECT COUNT(*) FROM precio_producto WHERE id=1 AND precio=8.88"));
+        assertEquals(6, numero("SELECT COUNT(*) FROM importacion_csv"));
+        sql("UPDATE precio_producto SET precio=7.77 ORDER BY id DESC LIMIT 1");
+        sql("DELETE FROM inicializacion_catalogo WHERE operacion='catalogo_csv_v1'");
+        arranque.inicializar();
+        arranque.inicializar();
+        assertEquals(6, numero("SELECT COUNT(*) FROM importacion_csv"));
+        assertEquals(596, numero("SELECT COUNT(*) FROM precio_producto"));
+        assertEquals(1, numero("SELECT COUNT(*) FROM precio_producto WHERE precio=7.77 AND id=(SELECT MAX(id) FROM precio_producto)"));
+    }
+
+    @Test void reanudaUnaCargaAntiguaParcialYPlanificaConYSinIa() throws Exception {
+        sql("DELETE FROM inicializacion_catalogo WHERE operacion='catalogo_csv_v1'");
+        sql("UPDATE inicializacion_catalogo SET operacion='modo_existente' WHERE operacion='modo_ejemplo'");
+        var fallo = spy(servicio);
+        doThrow(new SQLException("Interrupción de prueba")).when(fallo).importarInicial(endsWith("basicos.csv"), any());
+        assertThrows(SQLException.class, () -> new CatalogoInicializador(fuente, fallo).inicializar());
+        assertEquals(3, numero("SELECT COUNT(*) FROM importacion_csv"));
+        assertEquals(154, numero("SELECT COUNT(*) FROM producto"));
+        new CatalogoInicializador(fuente, servicio).inicializar();
+        assertEquals(6, numero("SELECT COUNT(*) FROM importacion_csv"));
+        assertEquals(200, numero("SELECT COUNT(*) FROM producto"));
+        var menus = new MenuService(new ProductoDao(fuente),
+                new ComparacionService(new ComparacionDao(fuente)), null);
+        var semana = menus.generar(new MenuRequest(2, new BigDecimal("60"), "Comparar las tres", false, false));
+        assertEquals(58, semana.disponibles());
+        assertTrue(semana.dentroPresupuesto());
+        var economica = menus.generar(new MenuRequest(2, new BigDecimal("15"), "Comparar las tres", false, false));
+        assertTrue(economica.ajustado() && economica.dentroPresupuesto());
+        assertTrue(economica.precios().getFirst().total().compareTo(new BigDecimal("15")) <= 0);
+        var ia = mock(AsistenteIaClient.class);
+        when(ia.elegirMenu(anyMap())).thenReturn(JsonMapper.builder().build()
+                .readTree("{\"dias\":[\"r0\",\"r1\",\"r2\",\"r3\",\"r4\",\"r5\",\"r6\"]}"));
+        var conIa = new MenuService(new ProductoDao(fuente), new ComparacionService(new ComparacionDao(fuente)), ia);
+        var limite = semana.precios().getFirst().total().subtract(new BigDecimal("0.01"));
+        var ajustada = conIa.generar(new MenuRequest(2, limite, "Comparar las tres", true, true));
+        assertTrue(ajustada.conIa() && ajustada.ajustado() && ajustada.dentroPresupuesto());
+        assertEquals(7, new HashSet<>(ajustada.dias()).size());
+        verify(ia, only()).elegirMenu(anyMap());
+        var cocina = menus.generar(new MenuRequest(3, BigDecimal.TEN, "DIA", false, false, 0, List.of("Microondas")));
+        assertEquals(7, cocina.dias().size());
+        assertTrue(cocina.dias().stream().allMatch(d -> List.of("Microondas").containsAll(d.electrodomesticos())));
+        assertEquals("DIA", cocina.cadenaReferencia());
+    }
+
     @Test void importaCategoriaSinCodigoPostal() throws Exception {
         String lote = csv(fila("General", "Mercadona", "1.25", "2026-11-06"))
                 .replace("codigo_postal", "categoria").replace("41010", "Bebidas");
@@ -64,7 +123,7 @@ class ImportacionCsvMysqlTests {
         String s=csv(fila("No restaurar","Mercadona","1.25","2026-11-06")); var primero=importar(s);
         int id=numero("SELECT id FROM producto WHERE nombre='No restaurar'");
         sql("UPDATE precio_producto SET precio=8.88,version=version+1 WHERE producto_id="+id);
-        new CatalogoInicializador(fuente).inicializar();
+        new CatalogoInicializador(fuente, servicio).inicializar();
         var segundo=importar(s); assertTrue(segundo.repetido()); assertEquals(primero.id(),segundo.id()); assertTrue(servicio.revisar(archivo(s)).yaImportado());
         assertEquals(1,numero("SELECT COUNT(*) FROM precio_producto WHERE producto_id="+id+" AND precio=8.88"));
         sql("DELETE FROM precio_producto WHERE producto_id="+id); sql("DELETE FROM producto WHERE id="+id);

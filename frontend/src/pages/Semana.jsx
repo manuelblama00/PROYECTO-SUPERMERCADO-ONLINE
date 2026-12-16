@@ -19,6 +19,9 @@ export default function Semana({ menu, personas, presupuesto, generar, editar, o
             <span>{personas} {personas === 1 ? "persona" : "personas"} · {menu.conIa ? "Con IA" : "Sin IA"}</span>
             <button onClick={editar}>Editar preferencias</button>
         </header>
+        {!menu.dentroPresupuesto
+            ? <p role="status">No hemos encontrado una semana dentro del límite. Esta opción lo supera en {formatearPrecio(menu.precios[0].total - Number(presupuesto))}.</p>
+            : menu.ajustado && <p role="status">Hemos cambiado algunos platos para ajustar la compra a tu presupuesto.</p>}
         {!menu.conIa && menu.disponibles > 7 && (
             <div className="semanas-locales" role="group" aria-label="Cambiar semana local">
                 {Array.from({ length: Math.min(6, Math.ceil(menu.disponibles / 7)) }, (_, i) =>

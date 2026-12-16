@@ -1,5 +1,6 @@
 package com.supermercado.backend.config;
 
+import com.supermercado.backend.service.ImportacionCsvService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
@@ -14,7 +15,20 @@ import java.sql.SQLException;
 @Component
 public class CatalogoInicializador {
     private final DataSource fuente;
-    public CatalogoInicializador(DataSource fuente) { this.fuente = fuente; }
+    private final ImportacionCsvService csv;
+    private static final String[] LOTES = {
+        "006-catalogo-general/catalogo_general.csv",
+        "006-catalogo-general/ampliacion_23.csv",
+        "006-catalogo-general/ampliacion_11.csv",
+        "009-ingredientes/basicos.csv",
+        "011-recetario/ingredientes.csv",
+        "012-recetario-ampliado/ampliacion.csv"
+    };
+
+    public CatalogoInicializador(DataSource fuente, ImportacionCsvService csv) {
+        this.fuente = fuente;
+        this.csv = csv;
+    }
 
     @PostConstruct
     public void inicializar() throws Exception {
@@ -54,6 +68,7 @@ public class CatalogoInicializador {
                 }
                 aplicarScript(c, "07_importacion_csv.sql");
                 aplicarScript(c, "08_categorias.sql");
+                completarCatalogo(c);
             } finally {
                 // Los scripts iniciales pueden abrir transacciones. El cierre nunca devuelve una abierta al pool.
                 if (!c.getAutoCommit()) c.rollback();
@@ -61,6 +76,36 @@ public class CatalogoInicializador {
                     q.setString(1, bloqueo); q.execute();
                 }
             }
+        }
+    }
+
+    private void completarCatalogo(Connection c) throws Exception {
+        if (aplicada(c, "catalogo_csv_v1")) return;
+        // Una instalación antigua puede tener los SQL originales anteriores al control de arranque.
+        if (!aplicada(c, "modo_ejemplo") && !aplicada(c, "ampliar_muestra")) {
+            if (!esMuestraAnterior(c)) return;
+            marcar(c, "ampliar_muestra");
+        }
+        // Cada CSV tiene transacción y recibo propios. Tras un corte se recuperan los ya confirmados.
+        for (String ruta : LOTES) {
+            try (var entrada = new ClassPathResource("catalogo/" + ruta).getInputStream()) {
+                csv.importarInicial(ruta, entrada);
+            }
+        }
+        marcar(c, "catalogo_csv_v1");
+    }
+
+    private boolean esMuestraAnterior(Connection c) throws SQLException {
+        String sql = """
+                SELECT COUNT(*) = 20 AND COUNT(DISTINCT CASE WHEN marca IN (
+                    'Nocilla','Saimaza','Valor','Nestlé','Estrella Galicia','Puleva','Lotus','Listerine',
+                    'Lindt','El Águila','J&B','Coto de Imaz','La Castellana','Coca-Cola','Ybarra',
+                    'Font Vella','Fuze Tea','Pringles','Barceló','Johnnie Walker') THEN marca END) = 20
+                    AND (SELECT COUNT(*) FROM tienda WHERE nombre IN ('Mercadona','DIA','El Corte Inglés')) = 3
+                FROM producto
+                """;
+        try (var q = c.prepareStatement(sql); var r = q.executeQuery()) {
+            return r.next() && r.getBoolean(1);
         }
     }
 

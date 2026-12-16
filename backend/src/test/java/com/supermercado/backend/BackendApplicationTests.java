@@ -31,13 +31,26 @@ class BackendApplicationTests {
             var cliente = HttpClient.newBuilder().cookieHandler(cookies).connectTimeout(Duration.ofSeconds(5)).build();
             var json = new ObjectMapper();
             var catalogo = enviar(cliente,servidor,"/api/productos","GET",null,null,null);
-            assertEquals(200,catalogo.statusCode()); assertEquals(20,json.readTree(catalogo.body()).size());
+            assertEquals(200,catalogo.statusCode()); assertEquals(200,json.readTree(catalogo.body()).size());
             assertEquals(400,enviar(cliente,servidor,"/api/productos/no-es-numero","GET",null,null,null).statusCode());
             assertEquals(404,enviar(cliente,servidor,"/api/productos/999999999","GET",null,null,null).statusCode());
             var tokenRespuesta = enviar(cliente,servidor,"/api/gestion/csrf","GET",null,null,null);
             assertTrue(tokenRespuesta.headers().allValues("set-cookie").stream().anyMatch(c -> c.contains("HttpOnly") && c.contains("SameSite=Lax")));
             String token = json.readTree(tokenRespuesta.body()).get("token").asText();
             String cookieAntes = cookies.getCookieStore().getCookies().getFirst().getValue();
+            // La tienda pública puede planificar antes del login y sin clave del proveedor.
+            String preferencias = """
+                    {"personas":2,"presupuesto":60,"cadena":"Comparar las tres","usarIa":false,
+                     "consentimiento":false,"semanaLocal":0,
+                     "electrodomesticos":["Horno","Placa","Microondas","Freidora de aire","Batidora","Robot de cocina","Frigorífico"]}
+                    """;
+            var respuesta = enviar(cliente,servidor,"/api/asistente/menu","POST",preferencias,token,"application/json");
+            assertEquals(200, respuesta.statusCode(), respuesta.body());
+            var semana = json.readTree(respuesta.body());
+            assertEquals(58, semana.get("disponibles").asInt());
+            assertEquals(7, semana.get("dias").size());
+            assertTrue(semana.get("dentroPresupuesto").asBoolean());
+            assertFalse(semana.get("ajustado").asBoolean());
             String consultaIa = "{\"cesta\":{\"presupuesto\":10,\"codigoPostal\":\"41010\",\"productos\":[{\"productoId\":1,\"cantidad\":2}]},\"imprescindibles\":[],\"consentimiento\":true}";
             assertEquals(403,enviar(cliente,servidor,"/api/asistente/ahorro","POST",consultaIa,null,"application/json").statusCode());
             var iaSinClave = enviar(cliente,servidor,"/api/asistente/ahorro","POST",consultaIa,token,"application/json");
@@ -52,7 +65,7 @@ class BackendApplicationTests {
             assertEquals(201,creado.statusCode(),creado.body()); long id = json.readTree(creado.body()).get("id").asLong();
             assertEquals(200,enviar(cliente,servidor,"/api/productos/"+id,"GET",null,null,null).statusCode());
             var auditoria = enviar(cliente,servidor,"/api/gestion/cambios","GET",null,null,null);
-            assertEquals(200,auditoria.statusCode()); assertEquals(1,json.readTree(auditoria.body()).get("elementos").size());
+            assertEquals(200,auditoria.statusCode()); assertEquals(id,json.readTree(auditoria.body()).get("elementos").get(0).get("entidadId").asLong());
             // Recorrido real: crear, poner precio, corregirlo e intentar borrar el PRODUCTO.
             String precio = "{\"tiendaId\":1,\"precio\":2.95,\"fechaConsulta\":\"2026-11-06\",\"codigoPostal\":\"41010\",\"fuenteUrl\":\"https://example.com/prueba\",\"multiploCompra\":1}";
             var precioCreado = enviar(cliente,servidor,"/api/productos/"+id+"/precios","POST",precio,token,"application/json");
@@ -87,7 +100,7 @@ class BackendApplicationTests {
             assertEquals(200,revisionCsv.statusCode(),revisionCsv.body());
             var revisado=json.readTree(revisionCsv.body()); assertTrue(revisado.get("valido").asBoolean());
             assertEquals(1,revisado.get("productosNuevos").asInt()); assertEquals(2,revisado.get("preciosNuevos").asInt());
-            assertEquals(20,json.readTree(enviar(cliente,servidor,"/api/productos","GET",null,null,null).body()).size());
+            assertEquals(200,json.readTree(enviar(cliente,servidor,"/api/productos","GET",null,null,null).body()).size());
             String huella=revisado.get("sha256").asText();
             assertEquals(400,multipart(cliente,servidor,"/api/gestion/importaciones/csv",csv,token,"0".repeat(64)).statusCode());
             var confirmado=multipart(cliente,servidor,"/api/gestion/importaciones/csv",csv,token,huella);
@@ -96,7 +109,7 @@ class BackendApplicationTests {
             assertEquals(200,repetido.statusCode()); assertTrue(json.readTree(repetido.body()).get("repetido").asBoolean());
             assertEquals(json.readTree(confirmado.body()).get("id"),json.readTree(repetido.body()).get("id"));
             var productosCsv=json.readTree(enviar(cliente,servidor,"/api/productos","GET",null,null,null).body());
-            assertEquals(21,productosCsv.size());
+            assertEquals(201,productosCsv.size());
             long productoCsvId=0;
             for(var item:productosCsv) if(item.get("nombre").asText().equals("Producto multipart")) productoCsvId=item.get("id").asLong();
             String cestaCsv="{\"presupuesto\":10,\"codigoPostal\":\"41010\",\"productos\":[{\"productoId\":"+productoCsvId+",\"cantidad\":2}]}";
@@ -110,7 +123,7 @@ class BackendApplicationTests {
             assertEquals(401,enviar(anonimo,servidor,"/api/gestion/importaciones/csv/plantilla","GET",null,null,null).statusCode());
             // Una nueva instancia del inicializador conserva los cambios del recorrido HTTP.
             contexto.getBean(com.supermercado.backend.config.CatalogoInicializador.class).inicializar();
-            assertEquals(21,json.readTree(enviar(cliente,servidor,"/api/productos","GET",null,null,null).body()).size());
+            assertEquals(201,json.readTree(enviar(cliente,servidor,"/api/productos","GET",null,null,null).body()).size());
         } finally {
             if (esquema.matches("super_arranque_test_[a-f0-9]{32}")) {
                 try (var c = DriverManager.getConnection(base,System.getenv("DB_USER"),System.getenv("DB_PASSWORD")); var q = c.createStatement()) { q.execute("DROP DATABASE IF EXISTS `"+esquema+"`"); }

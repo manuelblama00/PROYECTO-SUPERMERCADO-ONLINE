@@ -24,6 +24,19 @@ Ejemplo de comparación con identificador ilustrativo. Consultar primero los ide
 {"presupuesto":12,"productos":[{"productoId":1,"cantidad":2}]}
 ```
 
+## Presupuesto del menú
+
+`POST /api/asistente/menu` es público y exige el token CSRF de la sesión anónima. Enviar también `consentimiento` y `semanaLocal` aunque sus valores sean false y 0.
+
+```json
+{"personas":2,"presupuesto":25,"cadena":"Comparar las tres","usarIa":false,"consentimiento":false,"semanaLocal":0,"electrodomesticos":["Placa","Horno","Frigorífico","Microondas","Freidora de aire","Batidora","Robot de cocina"]}
+```
+
+1. `MenuService.generar` conserva las recetas con formatos disponibles y equipo compatible. Necesita siete platos distintos. La propuesta inicial es clásica o de OpenRouter con consentimiento. Solo se envían nombres y claves de recetas.
+2. `AjusteMenu.elegir` obtiene una única instantánea de precios. Agrupa ingredientes por semana y comensales antes de redondear a envases. Si la compra completa cabe en el presupuesto, incluso por igualdad, conserva la propuesta.
+3. Si no cabe o faltan precios, prueba a sustituir un día. Después conserva parte de la semana o prueba cada receta como inicio y completa por el menor coste adicional de envases en una misma cadena. `ComparacionService` vuelve a comprobar precios y múltiplos. El total se refiere a una cadena que vende la cesta completa.
+4. `ajustado` indica si cambió la propuesta. `conIa` identifica su origen. Si no encuentra una semana dentro del límite, devuelve la alternativa completa más barata que examinó con `dentroPresupuesto=false`. La búsqueda es acotada y no garantiza el óptimo global. Si no hay siete platos compatibles o ninguna cesta completa, responde 409. La cesta del cliente solo cambia cuando lo confirma.
+
 ## IA y servicios externos
 
 AsistenteIaClient usa `openrouter/free`. El modelo concreto y su disponibilidad pueden variar. El servidor valida la respuesta y comprueba los precios con datos propios. El asistente de ahorro requiere consentimiento y protege los imprescindibles. Una respuesta incompleta deja intacta la lista. El planificador también permite generar una semana clásica con el recetario local. Los límites de uso pueden impedir una consulta. Las claves privadas se configuran solo en Spring.

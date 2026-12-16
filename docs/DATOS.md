@@ -3,7 +3,7 @@
 ## Carga de una instalación nueva
 
 
-En una base nueva con la muestra inicial de Spring, abrir /admin → Importar CSV. Revisar y confirmar cada lote por separado. En una instalación con datos previos, comprobar las diferencias y evitar repetir cargas. El ejemplo sintético queda fuera del catálogo.
+Spring prepara la estructura y los 20 productos con 56 precios de los SQL. Después, `CatalogoInicializador.completarCatalogo` recorre estos seis recursos que Maven empaqueta desde `specs`. La tienda y el menú clásico funcionan sin cuenta de administrador. El ejemplo sintético y la plantilla se reservan para la importación manual.
 
 | Orden y archivo | Productos nuevos | Precios nuevos |
 |---|---:|---:|
@@ -14,10 +14,14 @@ En una base nueva con la muestra inicial de Spring, abrir /admin → Importar CS
 | 5. [Ingredientes](../specs/011-recetario/ingredientes.csv) | 27 | 81 |
 | 6. [Ampliación del recetario](../specs/012-recetario-ampliado/ampliacion.csv) | 11 | 33 |
 
-Resultado observado en Resumen tras la carga real en MySQL temporal con React y Spring, sin simular la API. 200 productos, 596 precios actuales, 3 cadenas y 9 categorías. Hay cuatro combinaciones sin precio sobre 600 posibles. La disponibilidad por tienda es un supuesto del proyecto. Tras cerrar sesión se generó un menú clásico desde la interfaz.
+La instalación de referencia queda en **200 productos, 596 precios y tres cadenas**. Cuatro combinaciones carecen de precio. El recetario contiene 58 platos y 55 formatos de ingredientes. Los precios son por cadena y no indican existencias en la sucursal.
 
+### Actualizaciones y reinicios
 
-En instalaciones existentes revisar las cifras antes de confirmar. El catálogo no se sincroniza entre equipos al descargar el código. Los lotes documentan precios de referencia y fuentes, con equivalentes de marca propia identificados por cadena. Se compara el último precio no futuro de cada cadena. Ante dos registros de la misma fecha se toma el identificador mayor. Una observación antigua puede conservar su código postal por compatibilidad.
+- Spring reconoce sus bases de ejemplo por `modo_ejemplo`. Para una muestra anterior sin esa marca, comprueba los 20 productos, las 20 marcas originales y las tres cadenas. La marca `ampliar_muestra` conserva la decisión durante la migración. Las bases personalizadas sin estas condiciones mantienen sus datos.
+- Cada lote usa la validación del importador y una transacción independiente. El recibo SHA-256 evita repetir un archivo ya confirmado. Si el arranque se interrumpe, el siguiente retoma los lotes pendientes. Tras el sexto se registra `catalogo_csv_v1`. Reiniciar no restaura bajas ni sustituye ediciones. La actividad automática figura como `sistema-inicial`.
+- Si hay un conflicto de datos en un lote pendiente, se revierte ese lote y se detiene el arranque. Revisar el dato en conflicto antes de reiniciar. No retirar recibos ni borrar el esquema. Las incorporaciones posteriores se revisan y confirman en **Administración → Importar CSV**.
+- Cada ordenador usa su MySQL. Git distribuye los ficheros de referencia. Los cambios locales posteriores permanecen en la base de cada equipo.
 
 ## Modelo de datos
 
@@ -95,7 +99,7 @@ Maven empaqueta los nueve [scripts SQL](../database/). CatalogoInicializador coo
 
 Se buscaron hasta 500 altas. Se aceptaron 23 tras contrastar marca, variedad, cantidad y pack de las tres cadenas, excluyendo referencias ya registradas y formatos dudosos. La comparación es documental, sin verificación por EAN ni inventario de sucursal. Cada fila conserva precio orientativo, fecha y fuente. Las fotografías proceden de las fichas de Mercadona. Se supone venta por unidad de pack.
 
-En Administración → Importar CSV, revisar ampliacion_23.csv sobre el catálogo de 120 productos. Confirmar si se muestran 23 altas, 69 precios y ningún conflicto. Al repetir, el importador debe identificar el lote. Buscar Cacaolat y comprobar las tres cadenas.
+El segundo lote añade 23 productos y 69 precios sobre las 120 referencias anteriores. Para verificarlo se puede buscar Cacaolat y consultar las tres cadenas. Al revisar ese mismo CSV en Gestión, el importador recupera el recibo anterior.
 
 Fuentes consultadas el 14 de diciembre de 2026. Catálogos de Mercadona y DIA y datos de [CholloSúper](https://chollosuper.com/datos) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se normalizaron unidades y categorías y se cruzaron referencias. La última columna enlaza las fichas de contraste. Los enlaces de cada tienda están en el CSV.
 

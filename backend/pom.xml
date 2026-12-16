@@ -95,6 +95,19 @@
 					<include>*.sql</include>
 				</includes>
 			</resource>
+			<!-- Solo los lotes de referencia, sin la plantilla ni el ejemplo de clase. -->
+			<resource>
+				<directory>${project.basedir}/../specs</directory>
+				<targetPath>catalogo</targetPath>
+				<includes>
+					<include>006-catalogo-general/catalogo_general.csv</include>
+					<include>006-catalogo-general/ampliacion_23.csv</include>
+					<include>006-catalogo-general/ampliacion_11.csv</include>
+					<include>009-ingredientes/basicos.csv</include>
+					<include>011-recetario/ingredientes.csv</include>
+					<include>012-recetario-ampliado/ampliacion.csv</include>
+				</includes>
+			</resource>
 		</resources>
 		<plugins>
 			<plugin>

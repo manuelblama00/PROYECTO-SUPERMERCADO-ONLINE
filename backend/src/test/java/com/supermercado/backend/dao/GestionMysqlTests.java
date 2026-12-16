@@ -16,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named="COMPARACION_TEST_DB_URL",matches=".+")
 class GestionMysqlTests {
+    // Aislar el CRUD sobre la muestra SQL. Los seis lotes se prueban en ImportacionCsvMysqlTests.
+    private final ImportacionCsvService sinLotes = org.mockito.Mockito.mock(ImportacionCsvService.class);
     private String esquema;
     private DriverManagerDataSource fuente;
     private GestionDao dao;
@@ -57,7 +59,7 @@ class GestionMysqlTests {
         assertEquals(0,numero("SELECT COUNT(*) FROM precio_producto WHERE multiplo_compra=6"));
     }
     @Test void reinicioParcialContinuaLaCargaSinDuplicar() throws Exception {
-        var interrumpida = new CatalogoInicializador(fuente) {
+        var interrumpida = new CatalogoInicializador(fuente, sinLotes) {
             @Override protected void ejecutarScript(Connection c,String nombre) throws Exception {
                 super.ejecutarScript(c,nombre);
                 if (nombre.equals("03_datos_productos.sql")) throw new IllegalStateException("Interrupción sintética tras confirmar el script");
@@ -156,9 +158,9 @@ class GestionMysqlTests {
     private PrecioGestionRequest precio(long tienda,String importe,LocalDate fecha,Long version) {
         return new PrecioGestionRequest(tienda,new BigDecimal(importe),fecha,"41010","https://example.com",1L,version);
     }
-    private void iniciar() throws Exception { new CatalogoInicializador(fuente).inicializar(); }
+    private void iniciar() throws Exception { new CatalogoInicializador(fuente, sinLotes).inicializar(); }
     private void estructura() throws Exception {
-        var inicializador = new CatalogoInicializador(fuente) {
+        var inicializador = new CatalogoInicializador(fuente, sinLotes) {
             public void estructura() throws Exception {
                 try (var c = fuente.getConnection()) { ejecutarScript(c,"schema.sql"); ejecutarScript(c,"01_tiendas_y_precios.sql"); ejecutarScript(c,"02_imagen_producto.sql"); }
             }

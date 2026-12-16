@@ -10,6 +10,7 @@ import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -24,6 +25,15 @@ public class ImportacionCsvService {
     public ImportacionCsvService(ArchivoCsvDao archivos,ImportacionCsvDao datos,Validator validador) {
         this.archivos=archivos; this.datos=datos; this.validador=validador;
     }
+    // Exclusivo del arranque. Las cargas del administrador siguen exigiendo revisión y huella.
+    public void importarInicial(String nombre, InputStream entrada) throws SQLException {
+        var lote = validar(archivos.leer(nombre, entrada));
+        if (lote.numeroErrores() > 0) {
+            throw new IllegalStateException("Lote inicial inválido " + nombre + ", registro " + lote.errores().getFirst().registro());
+        }
+        datos.importar(lote, "sistema-inicial");
+    }
+
     public byte[] plantilla() { return archivos.plantilla(); }
     public Revision revisar(MultipartFile archivo) throws SQLException {
         var lote=validar(leer(archivo));

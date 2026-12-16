@@ -29,3 +29,9 @@ Los números conservan la correspondencia con los 23 bloques de desarrollo. [Mat
 | 023 · Auditoría | Verificar compilación, reglas, persistencia aislada y ausencia de credenciales detectables en la entrega. |
 
 La limpieza conserva el código utilizado, pruebas, recursos públicos, scripts, datos y fuentes. Se admite retirar únicamente el ejemplo de comparación y la clase de alta obsoleta. La entrega debe instalarse en una carpeta nueva, compilar y pasar las pruebas de ambas aplicaciones.
+
+## Arranque y presupuesto · 16 de diciembre
+
+- Una instalación nueva o con la muestra de 20 productos debe servir 200 productos, 596 precios y 58 recetas con todo el equipo, sin sesión administrativa. Reintentar tras una interrupción debe respetar recibos, cambios y bajas. No cargar el CSV sintético ni poblar una base ajena.
+- Para 1 a 6 personas, conservar siete platos distintos compatibles con la cocina y la cadena. Comparar envases semanales completos con el límite, incluida la igualdad. Si la primera semana clásica o de IA es cara, buscar alternativas con los mismos precios. Si ninguna de las examinadas encaja, indicar el exceso sin sustituir la cesta.
+- Verificar con MySQL aislado, IA simulada y una petición pública sin credenciales. Mantener el consentimiento y enviar a OpenRouter únicamente identificadores y nombres de platos.

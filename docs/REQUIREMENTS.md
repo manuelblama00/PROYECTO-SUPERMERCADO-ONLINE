@@ -13,4 +13,4 @@ Síntesis de la matriz original del equipo basada en Proyecto final.pdf, apartad
 | WEB-01 a WEB-03 y FUN-01 a FUN-03 | React, CORS, catálogo, cesta, comparación y adaptación a móvil | [Recorrido](DEMO.md) y pruebas de interfaz. Pendiente ensayo en dispositivo físico. |
 | SEC-01 | Permisos, protección CSRF, versiones, secretos y límites de archivo | [Seguridad](API.md). Revisión independiente pendiente. |
 | EQU-01 | Contribuciones y conocimiento compartido | El equipo debe consensuar sus aportaciones y porcentajes reales. |
-| DEF-01 y DEF-02 | Demostración, cambio en directo y reflexión sobre herramientas de IA | [Guion](DEMO.md). Pendientes diapositivas y ensayo. |
+| DEF-01 y DEF-02 | Demostración, cambio en directo y reflexión sobre herramientas de IA | [Guion](DEMO.md). Pendiente ensayo conjunto. |

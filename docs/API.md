@@ -2,7 +2,7 @@
 
 React presenta el catálogo y mantiene la cesta. Los módulos de `frontend/src/api` envían peticiones HTTP a Spring. Los controladores validan la entrada mediante DTO y delegan las reglas de negocio al servicio. Los DAO encapsulan JDBC y las consultas parametrizadas. ApiExceptionHandler convierte los errores en respuestas HTTP.
 
-Por ejemplo, Comparador llama a compararCesta. ComparacionController entrega la petición a ComparacionService, que consulta los precios a través de ComparacionDao. El servidor aplica cantidades, múltiplos y presupuesto. React indica qué cadenas pueden completar la compra. ResultadosComparacion también presenta el resultado de una propuesta de ahorro.
+En la compra, `ListaCompra.jsx` llama a `compararCesta` y `Comparador.jsx` presenta el resultado. ComparacionController entrega la petición a ComparacionService, que consulta los precios a través de ComparacionDao. El servidor aplica cantidades, múltiplos y presupuesto. React indica qué cadenas pueden completar la compra. ResultadosComparacion también presenta el resultado de una propuesta de ahorro.
 
 ## Operaciones de compra
 

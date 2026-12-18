@@ -1,67 +1,25 @@
-# Marco de trabajo, seguridad y calidad
+# Marco de trabajo del equipo
 
-Fecha de preparación: 8 de diciembre de 2026.
-Estado: marco aprobado por Manuel en el chat el 8 de diciembre de 2026 al responder «vamos a ello» a la solicitud de aprobación. Cada entrega conserva la aprobación de su alcance concreto antes de implementar. Las instrucciones previas del usuario mantienen su vigencia.
+El objetivo es que los tres integrantes puedan explicar, ejecutar y modificar el proyecto. El [mapa de requisitos](REQUIREMENTS.md) relaciona cada criterio académico con su evidencia. La [evolución del proyecto](ROADMAP.md) resume las entregas.
 
-## Propósito y autoridad
+## Desarrollo por fases
 
-Completar los mínimos académicos y construir funciones verificables, comprensibles para los tres integrantes. El profesor define los mínimos académicos. Manuel y el equipo deciden el alcance funcional y aprueban las decisiones nuevas. Los permisos técnicos de cada herramienta se aplican además de esa autorización.
+1. Definimos el problema, las entradas, el resultado esperado y los errores que deben gestionarse.
+2. Acordamos el alcance y las pruebas antes de cambiar el diseño, los datos, los permisos o las dependencias.
+3. Implementamos en cambios pequeños. React presenta la información, Spring aplica las reglas de negocio y los DAO separan el acceso a MySQL y a los archivos.
+4. Revisamos los cambios, ejecutamos las pruebas y contrastamos el resultado con el comportamiento de la web. Usamos Git para mantener el historial y GitHub para integrar el trabajo.
+5. Registramos las comprobaciones, sus límites y las tareas pendientes. Una prueba omitida queda pendiente hasta que se ejecute. Distinguimos la autoevaluación de la revisión por otro integrante.
 
-Referencia académica revisada: `Proyecto final.pdf`, 12 páginas, disponible en el equipo de Manuel. Sus apartados 3 a 5 contienen los mínimos y el apartado 9 el guion de defensa. La aclaración trasladada por Manuel excluye NoSQL del alcance obligatorio.
+## Uso de IA
 
-Referencia metodológica: Constitución, AGENTS, SECURITY y QUALITY de Property Management Platform. En PMP sus controles están definidos documentalmente y la implementación del producto sigue pendiente. En supermercado se adaptan prácticas de alcance, seguridad, pruebas y evidencia.
+Durante el desarrollo usamos Codex para analizar problemas, comparar soluciones, implementar tareas acotadas y preparar pruebas. El equipo decide qué incorporar y debe entender el código. Un resultado sin fallos puede ocultar pruebas omitidas. Por eso comprobamos el recuento y repetimos las integraciones con una instancia de MySQL aislada.
 
-## Alcance técnico
+En la aplicación, OpenRouter interviene en la planificación y el ahorro con consentimiento. Spring valida las propuestas con el catálogo y el cliente decide si modifica su cesta.
 
-React con Vite, Java 21, Spring Boot, MySQL, JDBC y DAO. Conservar controladores, servicios, DTO, modelos y acceso a datos con responsabilidades diferenciadas. Evaluar nuevas dependencias según necesidad, compatibilidad, mantenimiento, licencia, permisos y coste, antes de pedir aprobación.
+## Seguridad e integridad
 
-Las funcionalidades nuevas aportadas por el equipo se priorizarán después de cerrar los mínimos y el recorrido real de comparación. Autenticación y permisos se evaluarán junto con las operaciones de gestión y el entorno de exposición. La geolocalización queda aplazada hasta revisarla con el compañero.
-
-## Flujo por entrega
-
-1. Especificar objetivo, entradas, resultados, errores y criterios de aceptación.
-2. Aclarar las decisiones que cambien precios, cantidades, permisos o persistencia.
-3. Presentar un plan concreto con archivos afectados, pruebas, dependencias y decisiones propuestas.
-4. Obtener aprobación para la implementación dentro de ese alcance. Una autorización existente sigue siendo válida para las acciones que cubre.
-5. Implementar y validar la entrega. Conservar evidencia de fallos y pendientes.
-6. Explicar el resultado y actualizar el estado. Commit, push, fusión y despliegue necesitan autorización propia.
-
-Cada entrega puede resolverse en una ficha breve. La documentación tendrá una fuente principal por decisión y referencias desde los demás documentos.
-
-## Seguridad aplicable
-
-- Mantener contraseñas y claves en variables de entorno o configuración local excluida de Git. Revisar código, evidencias y cambios antes de compartirlos.
-- Validar en el backend formato, tamaños, cantidades, referencias y significado de los datos. Mantener mensajes comprensibles sin detalles internos.
-- Mantener PreparedStatement y cierre de recursos. Definir transacciones cuando varios cambios deban confirmarse juntos.
-- Verificar los privilegios de MySQL y separar inicialización y administración de las operaciones ordinarias de ejecución cuando se prepare ese entorno.
-- Definir autorización para gestión e importación según el alcance aprobado. Comprobar acceso permitido y denegado cuando existan operaciones protegidas.
-- Para CSV, acordar formato, tamaño, filas, errores, duplicados, reintentos y política de aceptación antes de implementar. Tratar su contenido como datos no confiables.
-- Para IA, conservar la clave en el servidor, limitar entradas y consumo, validar la salida y obtener confirmación para acciones que modifiquen datos. Los precios y totales proceden de MySQL y reglas del backend.
-- Para APIs externas, acordar tiempo máximo, reintentos y comportamiento ante errores. Mostrar cuándo el resultado sea antiguo si se reutiliza una caché caducada.
-- Antes de exposición pública, revisar autenticación y permisos aplicables, HTTPS, secretos, dependencias y configuración. Las decisiones de alojamiento y consumo de pago requieren aprobación.
-
-Los límites concretos de archivos, cantidades, peticiones, consumo y plazos están pendientes de aprobación en sus entregas. Este documento carece de evidencia de una auditoría exhaustiva de seguridad.
-
-## Integridad de los datos
-
-Definir una identidad de producto que distinga formato, contenido y pack. Conservar fecha y fuente de cada precio. El código postal histórico se admite por compatibilidad y no determina los precios. Acordar qué precio se selecciona cuando existan varias observaciones y cómo se representan ofertas y cantidades mínimas de compra.
-
-Usar BigDecimal y tipos DECIMAL para el cálculo monetario del backend. Especificar redondeo, cantidades y tratamiento de precios ausentes. Separar carga inicial de datos de la edición posterior para conservar las modificaciones del usuario tras un reinicio.
-
-## Calidad y aceptación
-
-Los criterios de cada entrega determinan las comprobaciones necesarias. Priorizar cálculos, errores de importación, persistencia y permisos. Usar pruebas unitarias, integración con MySQL y recorridos de interfaz según el comportamiento que se verifica.
-
-Para dar una entrega por terminada, todos sus criterios deben tener evidencia suficiente. Registrar los estados superado, fallido, bloqueado y no ejecutado. Los ejemplos estáticos o dobles de prueba deben identificarse al presentar sus resultados.
-
-Registrar por ejecución fecha, versión base y cambios locales relevantes, entorno, datos de prueba, comprobación y resultado. Proteger los datos personales y usar datos sintéticos para escenarios de prueba. Los precios públicos recopilados siguen siendo datos de referencia con fecha y fuente.
-
-La cobertura porcentual queda pendiente de una decisión proporcionada al proyecto. El profesor valora pruebas automatizadas y el documento revisado carece de un porcentaje obligatorio. Los umbrales de PMP conservan su ámbito en aquel proyecto.
-
-Para cambios críticos, proponer revisión por otro integrante y separar autoría y revisión. Registrar explícitamente el alcance de cualquier revisión asistida por IA.
-
-## Fuentes del repositorio
-
-- Requisitos y estado académico: `REQUIREMENTS.md`.
-- Orden de entregas: `ROADMAP.md`.
-- Instalación y navegación: `../README.md`.
+- Las credenciales privadas se configuran fuera del repositorio. La clave web de Maps es visible en el navegador y debe restringirse por origen y API. Ver la [configuración](../README.md).
+- Spring comprueba los permisos administrativos y valida las entradas. Las consultas JDBC usan parámetros. Se comprueba la versión de los registros para detectar ediciones concurrentes y se registran los cambios.
+- Los precios se calculan con `BigDecimal` y se guardan en `DECIMAL`. Se conservan la fecha, la fuente y el formato. El código postal sirve para localizar tiendas. Los precios se comparan por cadena.
+- El importador comprueba el archivo, permite revisar las filas antes de guardar y utiliza una transacción por lote. Los recibos evitan repetir una carga. Ver el [modelo de datos](DATOS.md).
+- El [contrato de la API](API.md) describe rutas, límites y errores. La [validación](../specs/VALIDACION.md) indica qué se puede reproducir localmente y qué depende de proveedores externos.

@@ -1,41 +1,31 @@
-# Validación y límites
+# Validación del proyecto
 
-La última [autoevaluación](#catálogo-y-planificador--16-de-diciembre-de-2026) corresponde al 16 de diciembre. Las secciones del 15 conservan el histórico de la copia basada en 455edd5. [Condiciones verificables](ESPECIFICACIONES.md).
+## Resultado de referencia del 16 de diciembre de 2026
 
-## Cómo ejecutar las pruebas
+La autoevaluación de la versión con carga automática y ajuste del menú registró **233 pruebas superadas, sin errores ni omisiones**.
 
-Desde frontend, instalar con `npm ci` y ejecutar `npm run lint`, `npm test` y `npm run build`. En backend usar Java 21 y `sh mvnw test`. En Windows usar `mvnw.cmd test`.
+| Área | Pruebas | Comprobación |
+|---|---:|---|
+| Java 21 y Spring Boot | 176 | Incluyen 32 pruebas con MySQL. Maven generó el archivo ejecutable. |
+| Interfaz web | 57 | También se completaron el análisis de Oxlint y la compilación con Vite. |
 
-Para activar las 32 pruebas de MySQL, definir COMPARACION_TEST_DB_URL con la dirección JDBC de un servidor desechable y una barra final, por ejemplo `jdbc:mysql://127.0.0.1:33781/`. Asignar DB_USER y DB_PASSWORD de esa instancia. Estas pruebas crean y eliminan esquemas. Usar únicamente una instancia aislada y verificar que el resumen indica cero omisiones.
+El total cuenta las pruebas automatizadas. La revisión visual, la comprobación de proveedores reales y el ensayo de la exposición se realizan aparte.
 
-## Prueba de administración
+## Cómo repetirlas
 
-Con un administrador de prueba crear un producto, editarlo, añadir un precio y corregirlo. Comprobar que la baja permanece bloqueada. Retirar primero el precio y después el producto. Comprobar el historial. Revisar y confirmar [el ejemplo sintético](003-csv-import/ejemplo_sintetico.csv) únicamente en esa base de pruebas. Repetir la revisión y verificar que recupera el recibo anterior.
+1. En `frontend`, ejecutar `npm ci`, `npm run lint`, `npm test` y `npm run build`.
+2. Preparar una instancia MySQL **desechable y aislada**. Las pruebas crean y eliminan esquemas. Usar sus propias credenciales en `DB_USER` y `DB_PASSWORD`. Definir `COMPARACION_TEST_DB_URL` con la URL del servidor, el puerto y una barra final, por ejemplo `jdbc:mysql://127.0.0.1:33781/`. Sustituir ese puerto por el de la instancia de pruebas.
+3. En `backend`, usar Java 21 y ejecutar `sh mvnw package` o `mvnw.cmd package` en Windows. Verificar los contadores de errores y omisiones. Sin la configuración de MySQL se pueden omitir las integraciones.
 
-## Auditoría previa a la limpieza
+## Qué cubren las comprobaciones
 
+- **Catálogo e importación.** `ImportacionCsvMysqlTests` comprueba la ampliación de la muestra de 20 a 200 productos con 596 precios, la conservación de ediciones, la recuperación de una carga interrumpida y la detección de duplicados.
+- **Planificación.** `BackendApplicationTests` comprueba el catálogo y la semana clásica sin cuenta administrativa. `AjusteMenuTests` cubre cantidades, envases, comensales, cadena, precios ausentes y presupuestos insuficientes. Una integración verifica el ajuste de una respuesta de IA simulada.
+- **Administración.** Se prueban sesión, permisos, cambios de producto y precio, bloqueo del borrado con precios e historial. Para repetir el recorrido manual, usar productos de prueba en una base aislada. Revisar y confirmar el [CSV sintético](003-csv-import/ejemplo_sintetico.csv) y volver a revisarlo. Debe recuperar el recibo anterior sin repetir las altas.
+- **Interfaz.** El [recorrido de demostración](../docs/DEMO.md) recoge los importes de referencia, el mapa, el planificador y la gestión. Revisar también el teclado, los estados de carga y error y la adaptación a distintos anchos de pantalla.
 
-- Java 21 y Maven. 169 pruebas superadas, ninguna omitida al proporcionar COMPARACION_TEST_DB_URL con un servidor MySQL local aislado y credenciales temporales. Empaquetado correcto. Ejecutar las integraciones solo en un servidor de pruebas que permita crear y eliminar esquemas temporales.
-- React. 57 pruebas superadas sin omisiones, análisis estático limpio y compilación correcta. En la compilación local el JavaScript principal ocupa 98,30 kB comprimido y el CSS 11,35 kB. Las imágenes de pasos ocupan unos 14 MB en disco y las recetas 6,5 MB. Estas cifras no miden la descarga inicial ni la velocidad de carga.
-- Chrome y sesión real de prueba. Alta y modificación de producto, alta y corrección de precio, bloqueo de borrado con precio, eliminación en orden inverso, importación sintética, detección del repetido, actividad y salida. Se corrigió el singular del contador de resultados.
-- Comparación con API local y cesta guiada en 320, 390, 900 y 1440 px. Se verificaron 15,47 € de mínimo, 5,54 € de diferencia y el aviso por múltiplos de seis. En el recorrido visual separado se simularon el fallo inicial, la recuperación y el menú, con datos de catálogo local. Se recorrieron ocho anchuras entre 320 y 1440 px, detalle, cesta, planificador, cocina y tiendas.
-- Seguridad. Revisión de reglas de sesión, acceso administrativo, CSRF y orígenes permitidos. Git ignora frontend/.env.local y .idea/workspace.xml. La búsqueda de patrones comunes de claves de Google, OpenRouter, GitHub, claves privadas y rutas personales en archivos candidatos no detectó coincidencias. Esta comprobación no cubre todo el historial ni garantiza la ausencia de secretos.
-- El usuario confirmó el mapa interactivo en su equipo. La clave web es visible en el navegador. El titular debe verificar las restricciones de dominio y de API en Google Cloud. No se repitieron llamadas de pago ni se verificó la configuración de la cuenta.
+## Alcance y límites
 
+Las pruebas con servicios simulados comprueban cómo responde la aplicación, pero no verifican la cuota, las restricciones de claves ni la disponibilidad de Google Maps u OpenRouter. El equipo comprobó anteriormente el mapa y el asistente de ahorro. Antes de exponer, revisar la [configuración local](../README.md) y repetir el recorrido con las claves propias, sin proyectarlas.
 
-## Limpieza
-
-El ensayo previo sin los dos archivos obsoletos pasó 169 pruebas Java y 57 React. El alcance de la verificación final incluye compilar la copia de entrega, comprobar sus enlaces locales y comparar los recursos, pruebas, CSV y SQL con el respaldo. Las verificaciones automatizadas no sustituyen al ensayo del equipo en clase.
-
-## Resultado de la copia de entrega del 15 de diciembre
-
-Se extrajo el ZIP en una carpeta nueva. Con la caché local se completaron npm ci, análisis estático, compilación web y las 57 pruebas React. Maven empaquetó el backend con Java 21 y ejecutó las 169 pruebas contra un servidor MySQL temporal, sin errores ni omisiones. Se verificaron los enlaces internos y la igualdad de los archivos ejecutables y datos conservados respecto al respaldo. No se repitieron llamadas externas de IA ni Google Maps.
-
-## Catálogo y planificador · 16 de diciembre de 2026
-
-Autoevaluación de los cambios sobre `5192878` en copia aislada. Java 21 y MySQL temporal. `sh mvnw -o package` ejecutó 176 pruebas, 32 con MySQL, sin fallos ni omisiones. `npm ci --offline`, análisis estático, 57 pruebas web y compilación correctos.
-
-- `BackendApplicationTests` verifica el catálogo público de 200 referencias y el menú sin iniciar sesión antes de probar la administración. El primer ensayo HTTP omitió campos obligatorios y recibió 400. La prueba corregida usa el cuerpo que envía React.
-- `ImportacionCsvMysqlTests` verifica el paso de 20 a 200 productos, los 596 precios, las ediciones, la recuperación tras detenerse en el cuarto archivo y la ausencia de duplicados. Las pruebas unitarias de gestión aíslan los scripts SQL simulando el cargador CSV. Las de integración usan archivos y base reales.
-- `AjusteMenuTests` cubre igualdad, envases, comensales, cadena, ausencia de precios y límites imposibles. La integración restringe la cocina a microondas y comprueba el ajuste de una respuesta de IA simulada. No se llamó a OpenRouter ni a Google Maps.
-- Spring empaquetado y Vite se probaron en Chrome sin cuenta administrativa ni clave de IA. La primera búsqueda no ajustó el caso de 15 €. Tras ampliar los puntos de partida, se verificaron los [cinco presupuestos](../docs/DEMO.md) en escritorio y ventana móvil, siete tarjetas por semana y sin desbordamiento horizontal. No se modificó la base de trabajo del equipo.
+Las cifras del catálogo corresponden a una instalación de referencia antes de ediciones manuales. Los [criterios de aceptación](ESPECIFICACIONES.md) detallan el comportamiento previsto.
